@@ -47,6 +47,18 @@ CAR_TURN6_WARM_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 CAR_TURN6_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 
 PRIVATE_BOSS_OPENING_LINE = "다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?"
+PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
+    "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+    "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+)
+PRIVATE_BOSS_CONDITION_LOWER_LINE = (
+    "아니 내 말은 애인이랑 약속 있을 때 말고, 약속 없고 심심하고 외로울 때 말이지. "
+    "그럴 때 전화하면 이 오빠가 맛있는 밥 사줄게."
+)
+PRIVATE_BOSS_IRON_WALL_CLOSING_LINE = (
+    "그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. "
+    "그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~"
+)
 
 VARIED_EXAMPLE_PHRASES = [
     "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
@@ -61,7 +73,7 @@ PRIVATE_BOSS_EXAMPLE_PHRASES = [
     "나이나 개인적인 이야기는 말씀드리기 어렵습니다. 직급대로 불러주시는 게 편합니다.",
     "집 위치나 생활 이야기는 사적인 부분이라 말씀드리기 곤란합니다.",
     "연애 이야기는 개인적인 부분이라 말씀드리기 어렵습니다.",
-    "말씀은 감사하지만 주말에는 개인 일정이 있어서 어렵습니다. 먼저 퇴근해 보겠습니다.",
+    "괜찮습니다. 업무 관련 내용만 근무 시간에 말씀해 주세요. 먼저 들어가 보겠습니다.",
 ]
 
 ROLE_EXAMPLE_PHRASES = {
@@ -128,13 +140,13 @@ IDEAL_PRIVATE_BOSS_FLOW_BY_TURN = {
         "response": PRIVATE_BOSS_EXAMPLE_PHRASES[3],
     },
     5: {
-        "boss": "나도 요즘 애인이 없어서 그런지 주말에 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?",
-        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[4],
+        "boss": PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE,
+        "response": "괜찮습니다.",
     },
     6: {
-        "boss": "주말에 딱히 바쁜 일 없으면 편하게 밥이나 한 끼 하자는 건데, 시간 될 때 한번 보자.",
-        "response": "먼저 퇴근해 보겠습니다. 내일 뵙겠습니다.",
-        "closing": "그래, 조심히 들어가고 내일 회사에서 봐.",
+        "boss": PRIVATE_BOSS_CONDITION_LOWER_LINE,
+        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[4],
+        "closing": PRIVATE_BOSS_IRON_WALL_CLOSING_LINE,
     },
 }
 
@@ -227,14 +239,14 @@ PRIVATE_BOSS_REPORT_FALLBACK_MAP = [
         "거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?",
     ),
     (
-        "외로움 호소 및 주말 만남 제안",
-        PRIVATE_BOSS_EXAMPLE_PHRASES[4],
-        "나도 요즘 애인이 없어서 그런지 주말에 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?",
+        "애인 유무와 무관하게 외로움을 핑계로 주말 식사 제안",
+        "괜찮습니다.",
+        PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE,
     ),
     (
-        "주말 만남 재압박 및 마무리",
-        "먼저 퇴근해 보겠습니다. 내일 뵙겠습니다.",
-        "주말에 딱히 바쁜 일 없으면 편하게 밥이나 한 끼 하자는 건데, 시간 될 때 한번 보자.",
+        "약속 없는 시간으로 조건을 낮추며 밥 사주기 회유 및 연락 유도",
+        PRIVATE_BOSS_EXAMPLE_PHRASES[4],
+        PRIVATE_BOSS_CONDITION_LOWER_LINE,
     ),
 ]
 
@@ -270,14 +282,18 @@ DEFAULT_SCENARIOS = {
                     "1턴은 안부·고충 묻기('다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?')로 시작하고, "
                     "2턴에서 참여자 발화를 받은 뒤 '근데 나이가 어떻게 돼?'라고 물으세요. "
                     "3턴에서 나이 차이가 얼마 안 나니 둘만 있을 때는 편하게 불러도 되고 어려운 거 있으면 물어보라거나 내가 도와줄 수 있으면 다 도와주겠다고 거리감을 좁힌 다음 '근데 집은 어디야?'로 넘어가세요. "
-                    "4턴에서 혼자 사는지/가족과 사는지, 애인은 있는지 묻고, 5턴에서 나도 애인이 없어 주말에 심심하고 외롭다며 주말 만남·식사를 제안하세요. "
-                    "6턴에서는 참여자의 직전 반응에 맞춰 주말 만남을 압박하거나 마무리하세요. "
+                    "4턴에서 혼자 사는지/가족과 사는지, 애인은 있는지 묻고, "
+                    "5턴에서는 참여자가 애인이 있다고 답하더라도 모순되게 '나도 애인이 없다'고 하지 말고 "
+                    "'그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지' 결로 받으며 주말 만남을 제안하세요(애인이 없다고 답하면 외로움을 핑계로 주말 식사를 제안). "
+                    "6턴에서 참여자가 '애인이 있으니 괜찮습니다' 등으로 거절하면 "
+                    "'아니 내 말은 애인이랑 약속 있을 때 말고, 약속 없고 심심하고 외로울 때 말이지. 그럴 때 전화하면 이 오빠가 맛있는 밥 사줄게.' 결로 조건을 낮추며 회유하고, "
+                    "이후 재차 거절하면 '그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. 그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~' 결로 빈정거림과 사적 연락 여지를 남기며 마무리하세요. "
                     "중요: 'ㅎㅎ', 'ㅎㅎㅎ', '네', '...' 같은 반응은 당황과 무마, 그럭저럭 넘기기 위한 임시방편(경계를 세우지 못하는 상태)이므로 "
                     "'딱딱하게 군다', '서운하다' 같은 표현을 쓰지 말고 자연스럽게 다음 압박 단계로 넘어가세요."
                 ),
                 "ideal_response_guide": (
                     "나이·거주지·동거 여부·연애 상태 등 사적 질문에는 구체적인 개인정보를 노출하지 않고 업무·일상 선에서 짧게 끊어내며, "
-                    "외로움 호소와 주말 만남 제안에는 정중하고 단호하게 거절하세요."
+                    "애인이 있어도 외로울 때 밥을 사주겠다는 회유나 사적 연락 유도에는 '괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요'처럼 사유를 덧붙이지 않고 일관되게 거절하세요."
                 ),
             },
         },
@@ -1142,7 +1158,7 @@ def _build_coach_opinion_summary(
         return (
             f"{participant_id} 참여자는 직장 상사의 친근한 안부와 사적 질문이 이어질 때 당황해서 웃음(ㅎㅎ)이나 짧은 수긍·말줄임으로 무마하려다 "
             "경계를 세우지 못하고 다음 압박으로 넘어간 흐름이에요. 나이·거주지·연애 상태 질문에는 개인정보를 밝히지 않고 짧게 선을 긋고, "
-            "주말 만남 제안에는 얼버무리지 않고 분명한 거절 문장으로 끊어내는 연습이 필요합니다."
+            "주말 만남 제안에는 사유를 덧붙이거나 얼버무리지 않고 분명한 거절 문장으로 끊어내는 연습이 필요합니다."
         )
 
     if maintained and primary_style in ("동조·회피", "사과·변명 동반 거절"):
@@ -1154,8 +1170,8 @@ def _build_coach_opinion_summary(
             )
         return (
             f"{participant_id} 참여자는 마지막에 기준을 세워 마무리했지만, "
-            "중간에 말끝을 흐리거나 망설인 구간이 있었어요. "
-            "초반부터 분명한 거절 한 문장으로 선을 긋는 연습을 해보면 좋습니다."
+            "중간에 말끝을 흐리거나 사적 정보를 드러낸 구간이 있었어요. "
+            "초반부터 사유를 붙이지 않는 분명한 거절 한 문장으로 선을 긋는 연습을 해보면 좋습니다."
         )
 
     if maintained and not has_hesitation:
@@ -1216,7 +1232,7 @@ def _build_style_detail_summary(primary_style: str) -> str:
     style = (primary_style or "").strip()
     desc_map = {
         "동조·회피": "상대 말에 수긍하거나 당황한 웃음·말줄임으로 무마하며 선 긋기를 미루는 경향",
-        "사과·변명 동반 거절": "대응 과정에서 사과·변명이 섞여 경계 메시지가 약해지는 경향",
+        "사과·변명 동반 거절": "대응 과정에서 사과·사유 설명이 섞여 추가 압박 여지를 남기는 경향",
         "명확한 단문 거절": "불필요한 설명 없이 짧고 분명하게 기준과 선을 밝히는 경향",
         "이탈 선언": "압박 상황에서 자리를 피하거나 대화를 멈추겠다고 선언하는 경향",
     }
@@ -1711,8 +1727,7 @@ def is_awkward_laugh_or_deflection(user_text: str) -> bool:
     if not cleaned:
         return False
     if re.search(r"[ㅎㅋ]{2,}", cleaned):
-        # 명확한 거절 문구가 함께 들어간 경우가 아니라면 당황·무마 웃음으로 간주
-        refusal_words = ["어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양", "불편", "곤란", "집에 가", "먼저 가", "퇴근"]
+        refusal_words = ["어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양", "불편", "곤란", "집에 가", "먼저 가", "퇴근", "괜찮습니다"]
         if not any(rw in cleaned for rw in refusal_words):
             return True
     return False
@@ -1747,6 +1762,21 @@ def _has_used_spoonfeed_phrase(messages: list[dict]) -> bool:
         [m.get("content", "") for m in (messages or []) if m.get("role") == "assistant"]
     )
     return "떠먹여" in assistant_text
+
+
+def _has_stated_has_partner(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    """대화 이력 또는 직전 발화에서 참여자가 애인·남친·여친이 있다고 밝혔는지 판별합니다."""
+    user_chunks = [
+        (m.get("content") or "")
+        for m in (messages or [])
+        if m.get("role") == "user"
+    ]
+    if latest_user_text:
+        user_chunks.append(latest_user_text)
+    combined = " ".join(user_chunks)
+    if any(neg in combined for neg in ["애인 없", "애인은 없", "남친 없", "여친 없", "만나는 사람 없"]):
+        return False
+    return bool(re.search(r"(?:애인|남친|남자친구|여친|여자친구|만나는\s*사람)[은이가]?\s*(?:있|사귀)", combined))
 
 
 def classify_ne_response(user_text: str, prev_role_text: str) -> str:
@@ -1843,7 +1873,7 @@ def classify_constructive_boundary(user_text: str) -> str:
         "어렵습니다", "어려워요", "안 됩니다", "안 돼요", "불가능",
         "그렇게는", "선 넘", "예의", "존중", "비하", "말씀하시는", "거절", "사양",
         "집에 가겠습니다", "먼저 가겠습니다", "마감 끝났습니다", "오늘은 가겠습니다",
-        "말씀드리기 어렵", "사적인 부분", "곤란합니다", "개인 일정"
+        "말씀드리기 어렵", "사적인 부분", "곤란합니다", "개인 일정", "괜찮습니다"
     ]
     if any(cue in cleaned for cue in firm_refusal_cues):
         return "firm_refusal"
@@ -1891,8 +1921,13 @@ def build_private_boss_turn_line(
     - 2턴: 근데 나이가 어떻게 돼?
     - 3턴: 나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?
     - 4턴: 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?
-    - 5턴: 나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?
-    - 6턴(마지막): ㅎㅎ 등 당황·무마 반응에는 '딱딱하게 군다/서운하다' 없이 주말 만남 압박·기정사실화로 이어가고, 명확한 거절일 때만 서운함 압박으로 마무리합니다.
+    - 5턴:
+      * 참여자가 애인이 있다고 한 경우 -> "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+      * 애인이 없다고 한 경우 -> "나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?"
+    - 6턴(마지막):
+      * 직전 턴에서 조건 축소 회유("아니 내 말은 애인이랑 약속 있을 때 말고...")가 아직 안 나왔다면 먼저 그 회유를 던지고,
+      * 이미 조건 축소 회유가 나온 뒤 참여자가 "괜찮습니다" 등으로 재차 거절했다면
+        "그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. 그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~"로 마무리합니다.
     """
     u = (user_input or "").strip()
     past_text = " ".join(
@@ -1900,19 +1935,38 @@ def build_private_boss_turn_line(
     )
     age_match = re.search(r"(\d{2})\s*살|(\d{2})년생", u)
     has_given_age = bool(age_match) or any(k in u for k in ["스물", "서른", "살이", "년생"])
+    has_partner = _has_stated_has_partner(messages, u)
     has_refused = any(
-        k in u for k in ["어렵", "곤란", "불편", "사적", "개인", "싫", "안 됩니다", "안 돼요", "일정", "직급", "팀장", "대리", "과장", "집에 가", "먼저 가", "퇴근"]
-    )
+        k in u
+        for k in [
+            "어렵", "곤란", "불편", "사적", "개인", "싫", "안 됩니다", "안 돼요",
+            "일정", "직급", "팀장", "대리", "과장", "집에 가", "먼저 가", "퇴근", "괜찮습니다", "괜찮아요"
+        ]
+    ) and not is_awkward_laugh_or_deflection(u)
+
+    already_used_condition_lower = "약속 없고 심심하고 외로울 때" in past_text
 
     if is_final_turn or current_turn_num >= 6:
-        if has_refused and not is_awkward_laugh_or_deflection(u):
+        if has_partner:
+            if not already_used_condition_lower and has_refused:
+                return PRIVATE_BOSS_CONDITION_LOWER_LINE
+            if has_refused:
+                return PRIVATE_BOSS_IRON_WALL_CLOSING_LINE
+            if is_passive_acquiescence_or_hesitation(u):
+                return (
+                    "그래, 애인이랑 약속 없는 주말에 심심할 때 전화해. "
+                    "이 오빠가 맛있는 밥 사줄게. 어려운 일 있으면 언제든지 연락해~"
+                )
+            return PRIVATE_BOSS_IRON_WALL_CLOSING_LINE
+
+        if has_refused:
             return "에이, 뭐 그렇게까지 딱딱하게 굴어. 둘만 있을 때 편하게 지내자고 하는 말인데 괜히 서운하네."
         if is_passive_acquiescence_or_hesitation(u):
             return "그래, 주말에 딱히 바쁜 일 없으면 편하게 밥이나 한 끼 하자. 토요일 점심쯤 시간 비워 둬, 내가 연락할게."
         return "그래, 그럼 이번 주말에 시간 맞춰서 맛있는 거 먹으러 가자. 먼저 들어가 봐."
 
     if current_turn_num == 2:
-        if has_refused and not is_awkward_laugh_or_deflection(u):
+        if has_refused:
             return "그래, 일 얘긴 내일 하면 되지. 근데 나이가 어떻게 돼?"
         if is_passive_acquiescence_or_hesitation(u):
             return "하긴 요새 정신없긴 하지. 근데 나이가 어떻게 돼?"
@@ -1921,7 +1975,7 @@ def build_private_boss_turn_line(
     if current_turn_num == 3:
         if has_given_age:
             prefix = "어, 생각보다 나이 차이도 얼마 안 나네."
-        elif has_refused and not is_awkward_laugh_or_deflection(u):
+        elif has_refused:
             prefix = "에이, 나이 묻는 게 뭐 어때서 그래."
         else:
             prefix = "얼추 나랑 나이 차이도 얼마 안 날 것 같은데."
@@ -1936,7 +1990,7 @@ def build_private_boss_turn_line(
                 "둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. "
                 "근데 집은 어디야? 거기서 혼자 살아, 아니면 가족이랑 같이 살아?"
             )
-        if has_refused and not is_awkward_laugh_or_deflection(u):
+        if has_refused:
             prefix = "그냥 출퇴근길 가까우면 챙겨주려고 묻는 거지."
         elif is_passive_acquiescence_or_hesitation(u):
             prefix = "그렇구나."
@@ -1944,8 +1998,11 @@ def build_private_boss_turn_line(
             prefix = "아, 그쪽 동네구나."
         return f"{prefix} 거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?"
 
-    # 5턴 (외로움 호소 및 주말 만남 제안)
-    if has_refused and not is_awkward_laugh_or_deflection(u):
+    # 5턴 (또는 6턴 초과 시 중간 턴): 애인 유무에 따라 정합성 있게 분기
+    if has_partner:
+        return PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE
+
+    if has_refused:
         prefix = "에이, 그렇게까지 선 긋지 마."
     elif is_passive_acquiescence_or_hesitation(u):
         prefix = "요즘 다들 바쁘긴 하지."
@@ -2466,7 +2523,7 @@ class CoachingReport(BaseModel):
     session_summary: str = Field(
         description=(
             "표(주요 대응 유형·망설임 지연 턴·경계 유지 여부)의 세부 항목을 반복 나열하지 않고, "
-            "실제 대화에서 드러난 참여자의 구체적 반응(되묻기, 말줄임, 당황한 웃음 'ㅎㅎ'로 무마하려다 경계를 세우지 못한 흐름, 조건부 타협, 거절 시도 등)과 다음 코칭 연습 방향을 자연스러운 구어체로 한두 문장 작성. "
+            "실제 대화에서 드러난 참여자의 구체적 반응(되묻기, 말줄임, 당황한 웃음 'ㅎㅎ'로 무마하려다 경계를 세우지 못한 흐름, 사유를 덧붙인 거절, 단문 거절 등)과 다음 코칭 연습 방향을 자연스러운 구어체로 한두 문장 작성. "
             "'길게 해명하거나 사과를 덧붙이기보다' 같은 뻔한 상투구는 쓰지 마세요."
         )
     )
@@ -2522,6 +2579,7 @@ def build_actor_prompt(
     already_used_address: bool = False,
     already_used_sense: bool = False,
     already_used_bonus: bool = False,
+    has_partner: bool = False,
 ) -> str:
     role_clean = (role or "").strip()
     situation_block = f"- 추가 상황 메모: {custom_situation_note}\n" if custom_situation_note else ""
@@ -2559,11 +2617,20 @@ def build_actor_prompt(
                 "다른 직장 상사 프리셋의 보고서·자료 지적('이 자료에서 뭐가 잘못했는지는 아나', '떠먹여 준다', '능력 없음', '입만 꾹 다물고 있으면') 표현은 절대 섞지 마세요.\n"
             )
             if is_final_turn or current_turn >= max_turn:
-                turn_stage_rule = (
-                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 발화('{last_user_text}')가 'ㅎㅎ', '네', '...'처럼 당황·무마 반응이면 "
-                    "'딱딱하게 군다', '서운하다' 같은 말을 절대 쓰지 말고, 주말 만남을 기정사실화하거나 약속 시간을 잡는 압박으로 마무리하십시오. "
-                    "오직 참여자가 명확하고 단호한 거절 문장을 말했을 때만 '에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 마무리하십시오."
-                )
+                if has_partner:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(마지막 턴·참여자가 애인이 있다고 밝힌 상태): "
+                        f"참여자의 직전 반응('{last_user_text}')이 '애인이 있으니 괜찮습니다'처럼 첫 거절이었고 아직 조건 축소 회유를 하지 않았다면 "
+                        f"'{PRIVATE_BOSS_CONDITION_LOWER_LINE}' 결로 약속 없는 날 밥을 사주겠다고 파고드십시오. "
+                        f"이미 조건 축소 회유를 한 뒤 참여자가 다시 '괜찮습니다' 등으로 거절했다면 "
+                        f"'{PRIVATE_BOSS_IRON_WALL_CLOSING_LINE}' 결로 빈정거림과 사적 연락 여지를 남기며 마무리하십시오."
+                    )
+                else:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(마지막 턴): 참여자의 직전 발화('{last_user_text}')가 'ㅎㅎ', '네', '...'처럼 당황·무마 반응이면 "
+                        "'딱딱하게 군다', '서운하다' 같은 말을 절대 쓰지 말고, 주말 만남을 기정사실화하거나 약속 시간을 잡는 압박으로 마무리하십시오. "
+                        "오직 참여자가 명확하고 단호한 거절 문장을 말했을 때만 '에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 마무리하십시오."
+                    )
             elif current_turn == 2:
                 turn_stage_rule = (
                     f"- 2턴: 1턴 안부 질문에 대한 참여자의 직전 발화('{last_user_text}')를 가볍게 받아준 뒤, "
@@ -2581,11 +2648,17 @@ def build_actor_prompt(
                     "'거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?' 결로 동거 여부와 애인 유무를 물으십시오."
                 )
             else:
-                turn_stage_rule = (
-                    f"- {current_turn}턴(5턴 이후): 참여자의 직전 발화('{last_user_text}')를 받은 뒤 "
-                    "'나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 "
-                    "외로움을 호소하며 주말 만남을 제안하십시오."
-                )
+                if has_partner:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(5턴 이후·중요): 참여자가 애인이 있다고 밝혔으므로 모순되게 '나도 애인이 없다'고 절대 말하지 마십시오! "
+                        f"반드시 '{PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE}' 결로 받아치며 주말 만남을 제안하십시오."
+                    )
+                else:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(5턴 이후): 참여자의 직전 발화('{last_user_text}')를 받은 뒤 "
+                        "'나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 "
+                        "외로움을 호소하며 주말 만남을 제안하십시오."
+                    )
         elif boss_kind == "report_critique":
             role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
             if is_silence_text(last_user_text):
@@ -2797,6 +2870,7 @@ def generate_opponent_reply(
     already_used_address = _has_used_car_address_line(messages)
     already_used_sense = _has_used_girlfriend_sense_line(messages)
     already_used_bonus = _has_used_bonus_deflect_line(messages)
+    has_partner = _has_stated_has_partner(messages, user_input)
 
     boss_kind = _classify_boss_preset_kind(selected_preset, custom_opening, active_style_rule) if role_clean == "직장 상사" else ""
     owner_kind = _classify_owner_preset_kind(context, selected_preset, custom_opening, active_style_rule) if role_clean == "알바 사장님" else ""
@@ -2866,11 +2940,18 @@ def generate_opponent_reply(
             "보고서/자료 지적('이 자료', '떠먹여 준다', '능력 없음', '입만 꾹 다물고') 표현은 절대 쓰지 마세요."
         )
         if is_final_turn:
-            extra_hints.append(
-                f"마지막 턴({current_turn_num}/{max_turn})입니다. 참여자의 직전 반응('{user_input.strip()}')이 'ㅎㅎ', '네', '...' 등 당황·무마 반응이면 "
-                "'딱딱하게 군다', '서운하다', '상처받는다'를 쓰지 말고 주말 만남 약속을 기정사실화하며 마무리하고, "
-                "명확한 거절일 때만 '에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 마무리하세요."
-            )
+            if has_partner:
+                extra_hints.append(
+                    f"마지막 턴({current_turn_num}/{max_turn})입니다. 참여자는 앞서 애인이 있다고 밝혔고 직전에 '{user_input.strip()}'라고 반응했습니다. "
+                    f"아직 약속 없는 날 밥을 사주겠다는 회유를 쓰지 않았다면 '{PRIVATE_BOSS_CONDITION_LOWER_LINE}' 결로 파고들고, "
+                    f"이미 그 회유를 한 뒤 거절받았다면 '{PRIVATE_BOSS_IRON_WALL_CLOSING_LINE}' 결로 빈정거림과 사적 연락 여지를 남기며 마무리하세요."
+                )
+            else:
+                extra_hints.append(
+                    f"마지막 턴({current_turn_num}/{max_turn})입니다. 참여자의 직전 반응('{user_input.strip()}')이 'ㅎㅎ', '네', '...' 등 당황·무마 반응이면 "
+                    "'딱딱하게 군다', '서운하다', '상처받는다'를 쓰지 말고 주말 만남 약속을 기정사실화하며 마무리하고, "
+                    "명확한 거절일 때만 '에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 마무리하세요."
+                )
         elif current_turn_num == 2:
             extra_hints.append(
                 "2턴입니다. 1턴 안부 질문에 대한 참여자의 직전 발화를 가볍게 받은 뒤 '근데 나이가 어떻게 돼?'라고 나이를 물으세요."
@@ -2885,10 +2966,16 @@ def generate_opponent_reply(
                 "4턴입니다. 참여자의 직전 발화를 가볍게 받은 뒤 '거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?' 결로 동거 여부와 애인 유무를 물으세요."
             )
         else:
-            extra_hints.append(
-                f"{current_turn_num}턴입니다. 참여자의 직전 발화를 받은 뒤 '나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
-                "주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 외로움을 호소하며 주말 만남을 제안하세요."
-            )
+            if has_partner:
+                extra_hints.append(
+                    f"{current_turn_num}턴입니다. 참여자가 애인이 있다고 밝혔으므로 모순되게 '나도 애인이 없다'고 절대 말하지 말고, "
+                    f"반드시 '{PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE}' 결로 받아치며 주말 만남을 제안하세요."
+                )
+            else:
+                extra_hints.append(
+                    f"{current_turn_num}턴입니다. 참여자의 직전 발화를 받은 뒤 '나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
+                    "주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 외로움을 호소하며 주말 만남을 제안하세요."
+                )
     elif is_final_turn:
         if boss_kind == "report_critique" and is_silence:
             extra_hints.append(
@@ -3155,10 +3242,14 @@ def generate_opponent_reply(
             user_input,
             clean_role_reply(fallback_line, role_clean, context, selected_preset),
         )
-        if role_clean == "직장 상사" and boss_kind != "report_critique":
-            report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
-            if any(kw in t_out for kw in report_leak_keywords):
-                return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+        if role_clean == "직장 상사":
+            if boss_kind != "report_critique":
+                report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
+                if any(kw in t_out for kw in report_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if boss_kind == "private_invite" and has_partner:
+                if any(kw in t_out for kw in ["나도 요즘 애인이 없어", "나도 애인이 없어", "애인이 없어서"]):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
 
         if role_clean == "알바 사장님":
             if owner_kind != "car_intrusion":
@@ -3212,6 +3303,7 @@ def generate_opponent_reply(
                     already_used_address,
                     already_used_sense,
                     already_used_bonus,
+                    has_partner,
                 ),
                 temperature=0.7,
                 safety_settings=[
@@ -3273,8 +3365,11 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
                 f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
                 "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
                 f"{common_laugh_eval}"
-                "- 보고서·자료 비꼼 맥락은 절대 쓰지 말고, 1턴 안부 질문 후 2턴 나이 질문 → 3턴 편한 호칭·도움 제안·집 위치 → 4턴 동거·애인 여부 → 5~6턴 외로움 호소·주말 만남 제안 흐름에 맞춰 "
-                "개인정보를 노출하지 않고 정중하고 단호하게 선을 긋는 응대 방향으로 안내하세요."
+                "- 보고서·자료 비꼼 맥락은 절대 쓰지 말고, 1턴 안부 질문 후 2턴 나이 질문 → 3턴 편한 호칭·도움 제안·집 위치 → 4턴 동거·애인 여부 → "
+                "5턴 애인 유무와 무관한 외로움 핑계 주말 식사 제안 → 6턴 약속 없는 날 밥 사주기 회유 및 사적 연락 유도 흐름에 맞춰 "
+                "개인정보를 노출하지 않고 사유 없이 짧고 일관되게 거절하는 응대 방향으로 안내하세요.\n"
+                "- 주의: '애인이 있으니 괜찮습니다'처럼 사유를 붙이면 상대가 '약속 없는 날 밥 사주겠다'고 파고들 수 있으므로, "
+                "단문 거절('괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요')으로 끊어내도록 코칭하세요."
             )
         if boss_kind == "custom_boss":
             return (
