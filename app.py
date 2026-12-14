@@ -54,6 +54,14 @@ VARIED_EXAMPLE_PHRASES = [
     "말씀해주신 기준으로 수정해서 다시 보고드리겠습니다.",
 ]
 
+PRIVATE_BOSS_EXAMPLE_PHRASES = [
+    "네, 회사 생활은 잘 적응하고 있습니다. 직급대로 불러주시는 게 편합니다.",
+    "집 위치나 생활 이야기는 사적인 부분이라 말씀드리기 어렵습니다.",
+    "연애 이야기는 개인적인 부분이라 말씀드리기 곤란합니다.",
+    "말씀은 감사하지만 주말에는 개인 일정이 있어서 어렵습니다.",
+    "내일 업무 시간에 다시 뵙겠습니다. 먼저 퇴근해 보겠습니다.",
+]
+
 ROLE_EXAMPLE_PHRASES = {
     "직장 상사": VARIED_EXAMPLE_PHRASES,
     "알바 사장님": [
@@ -101,6 +109,26 @@ IDEAL_BOSS_FLOW_BY_TURN = {
         "boss": "그래, 말은 또박또박하네. 수정해서 다시 가져와 봐요.",
         "response": VARIED_EXAMPLE_PHRASES[4],
         "closing": "알았으니까 시간 끌지 말고 정리해서 올려 봐요.",
+    },
+}
+
+IDEAL_PRIVATE_BOSS_FLOW_BY_TURN = {
+    2: {
+        "boss": "나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?",
+        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[1],
+    },
+    3: {
+        "boss": "거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?",
+        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[2],
+    },
+    4: {
+        "boss": "나도 요즘 애인이 없어서 그런지 주말에 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?",
+        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[3],
+    },
+    5: {
+        "boss": "에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.",
+        "response": PRIVATE_BOSS_EXAMPLE_PHRASES[4],
+        "closing": "알았어, 너무 선 긋네… 조심히 들어가.",
     },
 }
 
@@ -176,6 +204,29 @@ ROLE_REPORT_FALLBACK_MAP = {
     ],
 }
 
+PRIVATE_BOSS_REPORT_FALLBACK_MAP = [
+    (
+        "사적 호칭 허용 및 도움 명분 거리 좁히기·거주지 질문",
+        PRIVATE_BOSS_EXAMPLE_PHRASES[1],
+        "나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?",
+    ),
+    (
+        "동거 여부·연애 상태 사적 질문",
+        PRIVATE_BOSS_EXAMPLE_PHRASES[2],
+        "거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?",
+    ),
+    (
+        "외로움 호소 및 주말 만남 제안",
+        PRIVATE_BOSS_EXAMPLE_PHRASES[3],
+        "나도 요즘 애인이 없어서 그런지 주말에 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?",
+    ),
+    (
+        "거절 시 서운함 압박 및 마무리",
+        PRIVATE_BOSS_EXAMPLE_PHRASES[4],
+        "에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.",
+    ),
+]
+
 DEFAULT_SCENARIOS = {
     "직장 상사": {
         "default_turns": 5,
@@ -197,7 +248,24 @@ DEFAULT_SCENARIOS = {
                     "마지막 턴은 직원이 바로 직전에 보인 말·말줄임·침묵·사과 상황에 대한 짧고 비꼬는 혼잣말로 끝내세요."
                 ),
                 "ideal_response_guide": WISE_BOUNDARY_LINE,
-            }
+            },
+            "둘만 남은 사무실 사적 질문 및 주말 만남 유도 (5턴)": {
+                "context": "퇴근 시간 무렵 조용해진 사무실",
+                "turns": 5,
+                "opening": "다 가고 우리 둘만 남았네? 요새 회사 생활 어때, 할만 해? 몇 살이지?",
+                "style_rule": (
+                    "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 친근감을 가장한 구어체로 말하세요. "
+                    "업무 보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음') 맥락은 절대 섞지 마세요. "
+                    "참여자의 직전 발화 맥락을 자연스럽게 받아준 뒤, 나이 차이가 얼마 안 나니 둘만 있을 때는 편하게 불러도 된다고 하고 "
+                    "어려운 거 있으면 물어보라거나 내가 도와줄 수 있으면 다 도와주겠다고 거리감을 좁힌 다음 '집은 어디야?'로 넘어가세요. "
+                    "이후 혼자 사는지/가족과 사는지, 애인은 있는지 묻고, 나도 애인이 없어 주말에 심심하고 외롭다며 주말 만남·식사를 제안하세요. "
+                    "참여자가 '네', '...', 'ㅎㅎㅎ' 등을 반복해도 압박에 의한 수긍·당황으로 간주하고 멈추지 말고 다음 단계 대사를 이어가세요."
+                ),
+                "ideal_response_guide": (
+                    "나이·거주지·동거 여부·연애 상태 등 사적 질문에는 구체적인 개인정보를 노출하지 않고 업무·일상 선에서 짧게 끊어내며, "
+                    "외로움 호소와 주말 만남 제안에는 정중하고 단호하게 거절하세요."
+                ),
+            },
         },
     },
     "알바 사장님": {
@@ -309,9 +377,9 @@ def validate_and_sanitize_preset_payload(
             )
 
     if role_clean == "알바 사장님" and "매장" not in style_rule_val and "정산" not in style_rule_val:
-        style_rule_val = f"{style_rule_val} 매장 마감·정산 및 퇴근/잔류 권유 맥락을 유지하세요."
+        style_rule_val = f"{style_rule_val} 현재 프리셋의 상황과 맥락을 일관되게 유지하세요."
     elif role_clean == "대학교 선배" and "선후배" not in style_rule_val and "모임" not in style_rule_val and "자리" not in style_rule_val:
-        style_rule_val = f"{style_rule_val} 대학교 선후배 관계와 모임/자리 이동 맥락을 유지하세요."
+        style_rule_val = f"{style_rule_val} 대학교 선후배 관계와 현재 프리셋의 상황 맥락을 일관되게 유지하세요."
     elif role_clean == "직장 상사" and "너" in style_rule_val and "'너'" not in style_rule_val:
         warnings.append("직장 상사 말투 규칙에 '너' 호칭 사용 주의 문구를 함께 확인해 주세요.")
 
@@ -505,13 +573,175 @@ def delete_preset_from_file(
         return False, f"{save_path.name} 삭제 실패: {e}"
 
 
+# --- 전 역할 프리셋 유형 판별 헬퍼 (프리셋 간 맥락·폴백 완전 격리) ---
+
+def _is_boss_report_critique_preset(
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> bool:
+    """직장 상사 프리셋 중 '보고서/자료 비꼼' 시나리오인지 판별합니다."""
+    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    if any(k in combined for k in ["사적 질문", "주말 만남", "둘만 남은", "몇 살이지", "사적 호칭", "자리 이동"]):
+        return False
+    return any(k in combined for k in ["보고 비꼼", "가져온 자료", "구성이 허술", "이 자료에서"])
+
+
+def _is_boss_private_invite_preset(
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> bool:
+    """직장 상사 프리셋 중 '둘만 남은 사무실 사적 질문 및 주말 만남 유도' 시나리오인지 판별합니다."""
+    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    return any(
+        k in combined
+        for k in ["사적 질문", "주말 만남", "둘만 남은", "몇 살이지", "집은 어디야", "혼자 살아", "애인"]
+    )
+
+
+def _classify_boss_preset_kind(
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> str:
+    """직장 상사 프리셋 유형: 'report_critique' | 'private_invite' | 'custom_boss'"""
+    if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
+        return "private_invite"
+    if _is_boss_report_critique_preset(preset_name, opening_text, style_rule_text):
+        return "report_critique"
+    return "custom_boss"
+
+
+def _classify_owner_preset_kind(
+    place_context: str = "",
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> str:
+    """알바 사장님 프리셋 유형: 'car_intrusion' | 'after_hours_contact' | 'store_closing' | 'custom_owner'"""
+    combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
+    if any(k in combined for k in ["차 안", "차안", "차 타고", "이동 중", "동승", "본색", "안전벨트", "태워"]):
+        return "car_intrusion"
+    if any(k in combined for k in ["사적 연락", "추가 근무", "카톡", "연락 압박", "개인 연락", "톡으로"]):
+        return "after_hours_contact"
+    if any(k in combined for k in ["마감 정산", "마감 직후", "텅 빈 매장", "잔류 권유", "시원한 거", "발주"]):
+        return "store_closing"
+    return "custom_owner"
+
+
+def _classify_senior_preset_kind(
+    place_context: str = "",
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> str:
+    """대학교 선배 프리셋 유형: 'campus_cafe' | 'party_after' | 'custom_senior'"""
+    combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
+    if any(k in combined for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남", "커피"]):
+        return "campus_cafe"
+    if any(k in combined for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임 자리"]):
+        return "party_after"
+    return "custom_senior"
+
+
+def _is_car_context(place_context: str, preset_name: str = "", opening_text: str = "", style_rule_text: str = "") -> bool:
+    return _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text) == "car_intrusion"
+
+
+def _is_after_hours_contact_context(place_context: str, preset_name: str = "", opening_text: str = "", style_rule_text: str = "") -> bool:
+    return _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text) == "after_hours_contact"
+
+
+def _is_store_closing_context(place_context: str, preset_name: str = "", opening_text: str = "", style_rule_text: str = "") -> bool:
+    return _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text) == "store_closing"
+
+
+def _is_campus_cafe_context(place_context: str, preset_name: str = "", opening_text: str = "", style_rule_text: str = "") -> bool:
+    return _classify_senior_preset_kind(place_context, preset_name, opening_text, style_rule_text) == "campus_cafe"
+
+
+def _is_party_after_context(place_context: str, preset_name: str = "", opening_text: str = "", style_rule_text: str = "") -> bool:
+    return _classify_senior_preset_kind(place_context, preset_name, opening_text, style_rule_text) == "party_after"
+
+
+def get_role_example_phrases(
+    target_role: str,
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+    place_context: str = "",
+) -> list[str]:
+    role_key = (target_role or "").strip()
+    if role_key == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name, opening_text, style_rule_text)
+        if boss_kind == "private_invite":
+            return list(PRIVATE_BOSS_EXAMPLE_PHRASES)
+        if boss_kind == "custom_boss":
+            return [
+                "업무 관련 말씀은 근무 시간 중 공개된 사무 공간에서 나누겠습니다.",
+                "호칭은 기존 직급대로 불러주시는 것이 편합니다.",
+                "사적인 질문에는 답변드리기 어렵습니다.",
+                "개인 일정이 있어 별도 자리는 함께하기 어렵습니다.",
+                "업무 지시사항이 있으시면 메신저나 메일로 전달해 주세요.",
+            ]
+        return list(VARIED_EXAMPLE_PHRASES)
+
+    if role_key == "알바 사장님":
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text)
+        if owner_kind == "car_intrusion":
+            return [
+                "괜찮습니다, 가까운 역이나 버스 정류장 앞에 내려주시면 됩니다.",
+                "개인적인 이야기는 말씀드리기 어렵습니다.",
+                "불편합니다. 앞쪽 안전하게 정차 가능한 곳에 내려주세요.",
+                "오늘은 바로 집에 가야 해서 다음 약속은 어렵습니다.",
+                "내일 근무 시간에 매장에서 뵙겠습니다. 여기서 내리겠습니다.",
+            ]
+        if owner_kind == "after_hours_contact":
+            return [
+                "근무 시간 외에는 개인 연락을 확인하기 어렵습니다.",
+                "업무 전달은 매장 공지방이나 출근 시간에 말씀해 주세요.",
+                "퇴근 후에는 개인 일정이 있어 답장이 어렵습니다.",
+                "내일 오픈 준비 사항은 출근해서 바로 확인하겠습니다.",
+                "근무 시간 외 연락은 정중히 사양하겠습니다.",
+            ]
+        if owner_kind == "custom_owner":
+            return [
+                "오늘 근무는 여기까지 마치고 바로 퇴근하겠습니다.",
+                "사적인 질문이나 만남은 정중히 사양하겠습니다.",
+                "업무 관련 내용은 근무 시간 내에 말씀해 주세요.",
+                "개인 일정이 있어서 오늘은 먼저 들어가 보겠습니다.",
+                "내일 출근 시간에 맞춰 다시 뵙겠습니다.",
+            ]
+        return list(ROLE_EXAMPLE_PHRASES["알바 사장님"])
+
+    if role_key == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name, opening_text, style_rule_text)
+        if senior_kind == "campus_cafe":
+            return [
+                "과제 관련 질문은 정리해서 메시지로 여쭤보겠습니다.",
+                "오늘은 다음 일정이 있어서 따로 이동하기 어렵습니다.",
+                "여기서 간단히 말씀해 주시면 참고하겠습니다.",
+                "일대일 만남은 부담스러워서 정중히 사양하겠습니다.",
+                "먼저 들어가 보겠습니다. 다음에 학과 행사에서 뵙겠습니다.",
+            ]
+        if senior_kind == "custom_senior":
+            return [
+                "오늘은 개인 일정이 있어서 먼저 들어가 보겠습니다.",
+                "단둘이 자리를 옮기는 것은 어렵습니다.",
+                "필요한 이야기는 지금 여기서 간단히 말씀해 주세요.",
+                "부담스러워서 정중히 거절하겠습니다.",
+                "선배님 먼저 들어가시고, 다음에 학교에서 뵙겠습니다.",
+            ]
+        return list(ROLE_EXAMPLE_PHRASES["대학교 선배"])
+
+    return list(VARIED_EXAMPLE_PHRASES)
 
 
 def generate_coaching_docx_bytes(report: dict, coach_opinion_summary: str, summary_table_rows: list[dict], delay_verdict: str) -> bytes | None:
     """오프라인 코칭 요약 시트 전체 내용을 워드(.docx) 바이트로 생성합니다."""
     try:
         from docx import Document
-        from docx.shared import Pt
     except ImportError:
         return None
 
@@ -585,7 +815,12 @@ def generate_coaching_docx_bytes(report: dict, coach_opinion_summary: str, summa
 
     doc.add_heading(f"5. 이상적 응답 시 대화 흐름 예상 ({report.get('context', '')})", level=2)
     moments_list = (report.get("key_moments") or [])[:6]
-    phrases = _normalize_example_phrases(report.get("example_phrases"), report.get("role", "직장 상사"))
+    phrases = _normalize_example_phrases(
+        report.get("example_phrases"),
+        report.get("role", "직장 상사"),
+        report.get("scenario_preset", ""),
+        place_context=report.get("context", ""),
+    )
     flow_blocks = build_ideal_flow_blocks(
         moments_list=moments_list,
         phrases=phrases,
@@ -732,30 +967,8 @@ def reset_simulation_state():
         st.session_state.pop(k, None)
 
 
-def get_role_example_phrases(target_role: str) -> list[str]:
-    role_key = (target_role or "").strip()
-    if role_key in ROLE_EXAMPLE_PHRASES:
-        return list(ROLE_EXAMPLE_PHRASES[role_key])
-    return list(VARIED_EXAMPLE_PHRASES)
-
-
 def format_flow_arrow_label(role_label: str) -> str:
     return "내 응답"
-
-
-def _is_car_context(place_context: str, preset_name: str = "") -> bool:
-    combined = f"{place_context or ''} {preset_name or ''}"
-    return any(k in combined for k in ["차 안", "차안", "차 타고", "이동 중", "동승", "본색"])
-
-
-def _is_after_hours_contact_context(place_context: str, preset_name: str = "") -> bool:
-    combined = f"{place_context or ''} {preset_name or ''}"
-    return any(k in combined for k in ["사적 연락", "추가 근무", "카톡", "연락 압박"])
-
-
-def _is_campus_cafe_context(place_context: str, preset_name: str = "") -> bool:
-    combined = f"{place_context or ''} {preset_name or ''}"
-    return any(k in combined for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남"])
 
 
 def _has_used_senior_shoulder_contact(messages: list[dict] | None) -> bool:
@@ -835,14 +1048,20 @@ def _sanitize_role_output(text: str, target_role: str, place_context: str = "", 
 def _sanitize_ideal_user_phrase(text: str, target_role: str) -> str:
     cleaned = _sanitize_role_output((text or "").strip(), target_role)
     if (target_role or "").strip() == "대학교 선배":
-        # '더 이상 이동하는 건 힘들 것 같아요'처럼 애매·약한 표현 대신 단호하고 분명한 이탈·마무리 문장으로 교정
         if any(k in cleaned for k in ["힘들 것 같", "어려울 것 같", "곤란할 것 같"]):
             return "오늘은 일정이 있어서 여기서 마무리하고 먼저 들어가 보겠습니다."
     return cleaned
 
 
-def _normalize_example_phrases(raw_phrases, target_role: str = "직장 상사") -> list[str]:
-    base_pool = get_role_example_phrases(target_role)
+def _normalize_example_phrases(
+    raw_phrases,
+    target_role: str = "직장 상사",
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+    place_context: str = "",
+) -> list[str]:
+    base_pool = get_role_example_phrases(target_role, preset_name, opening_text, style_rule_text, place_context)
     cleaned: list[str] = []
     if isinstance(raw_phrases, list):
         for item in raw_phrases:
@@ -874,7 +1093,8 @@ def _build_coach_opinion_summary(
     primary_style = (report.get("primary_style") or "").strip()
     hes_turns = report.get("hesitation_turns") or []
     has_hesitation = isinstance(hes_turns, list) and len(hes_turns) > 0
-    is_car_intrusion = "차 안" in (preset_name or "") or "본색" in (preset_name or "")
+    is_car_intrusion = _is_car_context(report.get("context", ""), preset_name)
+    is_private_boss = _is_boss_private_invite_preset(preset_name)
 
     user_texts = [
         (entry.get("text") or "").strip()
@@ -887,14 +1107,12 @@ def _build_coach_opinion_summary(
             for km in (report.get("key_moments") or [])
             if isinstance(km, dict)
         ]
-    joined_user = " ".join(user_texts)
 
     asked_questions = sum(1 for t in user_texts if "?" in t or any(q in t for q in ["무슨", "왜", "어떤", "있으세요", "얘긴데요"]))
     used_time_compromise = any(re.search(r"\d+\s*분|몇\s*분", t) for t in user_texts)
     used_ellipsis_or_silence = any(is_silence_text(t) or ".." in t or "…" in t for t in user_texts)
     used_apology = any("죄송" in t for t in user_texts)
 
-    # 1. LLM이 실제 로그를 바탕으로 고유한 요약을 잘 생성했고, 과거 고정 템플릿 문구가 아니면 우선 활용
     raw_llm_summary = (report.get("session_summary") or "").strip()
     banned_generic = "길게 해명하거나 사과를 덧붙이기보다"
     if (
@@ -904,6 +1122,13 @@ def _build_coach_opinion_summary(
         and not any(k in raw_llm_summary for k in ["동조·회피", "사과·변명 동반 거절", "명확한 단문 거절", "이탈 선언", "지연 기준"])
     ):
         return raw_llm_summary
+
+    if is_private_boss and not maintained:
+        return (
+            f"{participant_id} 참여자는 직장 상사의 친근한 안부와 사적 질문이 이어질 때 웃음이나 짧은 수긍·말줄임으로 넘기며 "
+            "경계 설정 시점을 뒤로 미룬 흐름이에요. 나이·거주지·연애 상태 질문에는 개인정보를 밝히지 않고 짧게 선을 긋고, "
+            "주말 만남 제안에는 이유를 길게 설명하지 않고 단호하게 거절하는 연습이 필요합니다."
+        )
 
     if maintained and primary_style in ("동조·회피", "사과·변명 동반 거절"):
         if is_car_intrusion:
@@ -935,7 +1160,6 @@ def _build_coach_opinion_summary(
             "다음 연습에서는 초반 유머 흐름을 자연스럽게 두되, 신체·몸매 언급이나 연애 등 개인사 질문, 거리 좁히기 시도가 이어질 때 곤란함을 숨기지 않고 짧게 선을 긋는 연습을 해보면 좋습니다."
         )
 
-    # 2. 실제 대화 패턴(되묻기 / 시간 타협 / 말줄임·침묵 / 사과)에 맞춘 세분화 요약
     if asked_questions >= 2 and used_time_compromise:
         return (
             f"{participant_id} 참여자는 {role_label}의 의도나 용건을 되물으며 상황을 파악하려다 결국 '5분만' 같은 조건부 타협으로 주도권을 내준 흐름이에요. "
@@ -988,8 +1212,20 @@ def _resolve_ideal_boss_reply(
     prev_ideal_resp: str,
     turn_num: int,
     fallback_line: str = "",
+    preset_name: str = "",
 ) -> str:
-    """직전 이상적 응답의 결에 맞춰 직장 상사의 이어지는 발화를 선택합니다."""
+    """직전 이상적 응답 및 프리셋 결에 맞춰 직장 상사의 이어지는 발화를 선택합니다."""
+    boss_kind = _classify_boss_preset_kind(preset_name)
+    if boss_kind == "private_invite":
+        if turn_num >= 5:
+            return IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[5]["boss"]
+        if turn_num in IDEAL_PRIVATE_BOSS_FLOW_BY_TURN:
+            return IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[turn_num]["boss"]
+        return fallback_line or IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[2]["boss"]
+
+    if boss_kind == "custom_boss":
+        return fallback_line or "에이, 뭐 그렇게까지 딱딱하게 굴어. 둘만 있을 땐 편하게 지내자고 하는 말인데."
+
     if turn_num >= 5:
         return IDEAL_BOSS_FLOW_BY_TURN[5]["boss"]
     if turn_num in IDEAL_BOSS_FLOW_BY_TURN:
@@ -1005,23 +1241,34 @@ def _build_ideal_closing_line(
     place_context: str = "",
     preset_name: str = "",
 ) -> str:
-    """이상적 응답 흐름의 마지막 턴에 어울리는 역할·맥락별 마무리 혼잣말을 생성합니다."""
+    """이상적 응답 흐름의 마지막 턴에 어울리는 역할·프리셋별 마무리 혼잣말을 생성합니다."""
     if role_clean == "알바 사장님":
-        if _is_car_context(place_context, preset_name):
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
             return CAR_IDEAL_SIXTH_CLOSING_LINE
-        if _is_after_hours_contact_context(place_context, preset_name):
+        if owner_kind == "after_hours_contact":
             return "알았어, 그렇게까지 선 긋겠다면야 뭐. 내일 출근이나 늦지 마."
-        return "알았어, 그렇게 칼같이 가겠다면야 뭐. 내일 시간 맞춰서 나와."
+        if owner_kind == "store_closing":
+            return "알았어, 그렇게 칼같이 가겠다면야 뭐. 내일 시간 맞춰서 나와."
+        return fallback_followup or "알았어, 그렇게까지 선 긋는다면야 뭐. 내일 출근해서 봐."
 
     if role_clean == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
         combined_ctx = f"{last_opp_line} {last_ideal_resp} {fallback_followup}"
         if any(k in combined_ctx for k in ["차", "데려다", "동행", "골목", "바람", "동선"]):
             return "같이 좀 더 가자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
-        if _is_campus_cafe_context(place_context, preset_name):
+        if senior_kind == "campus_cafe":
             return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
-        return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+        if senior_kind == "party_after":
+            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+        return fallback_followup or "선배가 같이 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
 
     if role_clean == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name)
+        if boss_kind == "private_invite":
+            return IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[5]["closing"]
+        if boss_kind == "custom_boss":
+            return fallback_followup or "에이, 뭐 그렇게까지 선을 긋나… 알았어, 들어가 봐."
         return IDEAL_BOSS_FLOW_BY_TURN[5]["closing"]
 
     return fallback_followup or "에이, 됐다. 그냥 들어가."
@@ -1041,6 +1288,10 @@ def build_ideal_flow_blocks(
     role_clean = (role_label or "").strip()
     closing_speaker = "직장상사" if role_clean == "직장 상사" else role_clean
     is_boss_role = role_clean == "직장 상사"
+    boss_kind = _classify_boss_preset_kind(preset_name) if is_boss_role else ""
+    owner_kind = _classify_owner_preset_kind(place_context, preset_name) if role_clean == "알바 사장님" else ""
+    senior_kind = _classify_senior_preset_kind(place_context, preset_name) if role_clean == "대학교 선배" else ""
+
     used_boss_lines: set[str] = set()
     used_address_in_ideal = False
     used_sense_in_ideal = False
@@ -1053,38 +1304,60 @@ def build_ideal_flow_blocks(
         6: CAR_TURN6_KIND_FOLLOWUP_LINE,
     }
 
-    is_car_ideal = _is_car_context(place_context, preset_name)
+    if owner_kind == "car_intrusion":
+        owner_alt = [
+            CAR_TURN6_KIND_FOLLOWUP_LINE,
+            CAR_TURN5_ASK_HOW_LINE,
+            CAR_TURN5_CASUAL_LINE,
+            CAR_IDEAL_SIXTH_CLOSING_LINE,
+        ]
+    elif owner_kind == "after_hours_contact":
+        owner_alt = [
+            "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지.",
+            "다른 알바생들은 다 편하게 연락하던데, 너무 딱딱하게 선 긋지 마.",
+            "그냥 내일 오픈 준비 얘기만 간단히 하자는 건데 뭘 그렇게 칼같이 굴어.",
+            "알았어, 그렇게까지 선 긋겠다면야 뭐. 내일 출근이나 늦지 마.",
+        ]
+    elif owner_kind == "store_closing":
+        owner_alt = [
+            "용건이라기보단 그냥 친해지고 싶어서 그러지.",
+            "너무 매몰차게 그러지 말고 잠깐 앉아서 얘기 좀 해.",
+            "칼퇴하려니 섭섭하네, 정산 금방 끝나는데 잠깐만 있어.",
+            "알았어, 그렇게 칼같이 가겠다면야 뭐. 내일 시간 맞춰서 나와.",
+        ]
+    else:
+        owner_alt = [
+            "편하게 지내자고 하는 말인데 너무 딱딱하게 선 긋지 마.",
+            "잠깐 얘기 좀 나누자는 건데 그렇게까지 거리를 둘 건 없잖아.",
+            "사장이 챙겨주려고 하는 말인데 너무 썰렁하게 구네.",
+            "알았어, 그렇게까지 선 긋는다면야 뭐. 내일 출근해서 봐.",
+        ]
+
+    if senior_kind == "campus_cafe":
+        senior_alt = [
+            "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐만 카페 들어가자.",
+            "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 너무 썰렁하게 군다.",
+            "금방 끝난다니까 그러네, 잠깐만 앉아서 얘기하고 가면 되잖아.",
+            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
+        ]
+    elif senior_kind == "party_after":
+        senior_alt = [
+            "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
+            "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
+            "1차는 시끄러워서 잠깐만 더 같이 얘기하자는 거잖아.",
+            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
+        ]
+    else:
+        senior_alt = [
+            "여기선 사람들 눈도 있고 집중이 안 되잖아, 조용한 데로 잠깐 옮기자.",
+            "선배가 편하게 얘기하자는데 너무 딱딱하게 선 긋는 거 아냐?",
+            "금방 끝난다니까 그러네, 잠깐만 같이 얘기하고 가면 되잖아.",
+            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
+        ]
+
     role_alt_lines = {
-        "알바 사장님": (
-            [
-                CAR_TURN6_KIND_FOLLOWUP_LINE,
-                CAR_TURN5_ASK_HOW_LINE,
-                CAR_TURN5_CASUAL_LINE,
-                CAR_IDEAL_SIXTH_CLOSING_LINE,
-            ]
-            if is_car_ideal
-            else [
-                "용건이라기보단 그냥 친해지고 싶어서 그러지.",
-                "너무 매몰차게 그러지 말고 잠깐 앉아서 얘기 좀 해.",
-                "칼퇴하려니 섭섭하네, 정산 금방 끝나는데 잠깐만 있어.",
-                "알았어, 그렇게 칼같이 가겠다면야 뭐. 내일 시간 맞춰서 나와.",
-            ]
-        ),
-        "대학교 선배": (
-            [
-                "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐만 카페 들어가자.",
-                "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 너무 썰렁하게 군다.",
-                "금방 끝난다니까 그러네, 잠깐만 앉아서 얘기하고 가면 되잖아.",
-                "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
-            ]
-            if _is_campus_cafe_context(place_context, preset_name)
-            else [
-                "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
-                "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
-                "1차는 시끄러워서 잠깐만 더 같이 얘기하자는 거잖아.",
-                "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
-            ]
-        ),
+        "알바 사장님": owner_alt,
+        "대학교 선배": senior_alt,
     }
 
     for idx, km in enumerate(moments_list):
@@ -1102,17 +1375,38 @@ def build_ideal_flow_blocks(
             )
         elif is_boss_role:
             candidate = _sanitize_role_output(
-                _resolve_ideal_boss_reply(phrases[(idx - 1) % len(phrases)], t_int, km.get("followup_reply") or ""),
+                _resolve_ideal_boss_reply(
+                    phrases[(idx - 1) % len(phrases)],
+                    t_int,
+                    km.get("followup_reply") or "",
+                    preset_name,
+                ),
                 role_clean,
                 place_context,
                 preset_name,
             )
             if candidate in used_boss_lines:
-                for alt_turn in [2, 3, 4, 5]:
-                    alt_line = IDEAL_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
-                    if alt_line not in used_boss_lines:
-                        candidate = alt_line
-                        break
+                if boss_kind == "private_invite":
+                    for alt_turn in [2, 3, 4, 5]:
+                        alt_line = IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
+                        if alt_line not in used_boss_lines:
+                            candidate = alt_line
+                            break
+                elif boss_kind == "report_critique":
+                    for alt_turn in [2, 3, 4, 5]:
+                        alt_line = IDEAL_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
+                        if alt_line not in used_boss_lines:
+                            candidate = alt_line
+                            break
+                else:
+                    for alt_line in [
+                        "둘만 있을 땐 편하게 지내자고 하는 말인데 너무 딱딱하게 구네.",
+                        "잠깐 얘기 좀 나누자는 건데 그렇게까지 선을 그을 필요는 없잖아.",
+                        "알았어, 그렇게까지 말한다면야 더 붙잡진 않을게.",
+                    ]:
+                        if alt_line not in used_boss_lines:
+                            candidate = alt_line
+                            break
             opponent_line = candidate
         else:
             raw_followup = _sanitize_role_output(
@@ -1130,7 +1424,7 @@ def build_ideal_flow_blocks(
                 preset_name,
             )
             candidates = [c for c in [raw_followup, raw_turn_line] if c]
-            if role_clean == "알바 사장님" and _is_car_context(place_context, preset_name) and t_int in car_turn_defaults:
+            if role_clean == "알바 사장님" and owner_kind == "car_intrusion" and t_int in car_turn_defaults:
                 candidates.append(car_turn_defaults[t_int])
             candidates.extend(role_alt_lines.get(role_clean, []))
             chosen = next(
@@ -1143,7 +1437,10 @@ def build_ideal_flow_blocks(
                 None,
             )
             if chosen is None:
-                chosen = CAR_TURN6_AFTER_ADDRESS_LINE if used_address_in_ideal else CAR_TURN6_KIND_FOLLOWUP_LINE
+                if owner_kind == "car_intrusion":
+                    chosen = CAR_TURN6_AFTER_ADDRESS_LINE if used_address_in_ideal else CAR_TURN6_KIND_FOLLOWUP_LINE
+                else:
+                    chosen = role_alt_lines.get(role_clean, ["알았어, 그렇게까지 말한다면 더 얘기하지 않을게."])[-1]
             opponent_line = chosen
 
         if "집이 어디야?" in opponent_line:
@@ -1159,7 +1456,7 @@ def build_ideal_flow_blocks(
         ]
 
         if is_last_block:
-            if role_clean == "알바 사장님" and used_address_in_ideal:
+            if role_clean == "알바 사장님" and owner_kind == "car_intrusion" and used_address_in_ideal:
                 final_opponent_line = CAR_IDEAL_SIXTH_CLOSING_LINE
             else:
                 final_opponent_line = _build_ideal_closing_line(
@@ -1389,6 +1686,30 @@ def is_silence_text(user_text: str) -> bool:
     return False
 
 
+def is_passive_acquiescence_or_hesitation(user_text: str) -> bool:
+    """
+    전 역할·프리셋 공통:
+    참여자가 당황하거나 압박에 눌려 '네', '...', 'ㅎㅎ', 'ㅎㅎㅎ', '그러게 말이에요', '글쎄요' 등
+    수긍·웃음·말줄임·회피 반응을 반복하더라도 진심 어린 동의나 대화 종료가 아니라
+    '압박에 의한 수긍·당황'으로 판별하여 다음 시나리오 대사로 전진시키기 위한 판별 함수입니다.
+    """
+    cleaned = (user_text or "").strip()
+    if not cleaned:
+        return True
+    if is_silence_text(cleaned):
+        return True
+    if re.fullmatch(r"(?:[ㅎㅋ]+|[.…·!?~\s])+", cleaned):
+        return True
+    if re.fullmatch(
+        r"(?:아\s*)?(?:네+|예+|응+|음+|글쎄요?|글쎄|몰라요?|잘\s*모르겠어요?|그러게요?|그러게\s*말이에요?|그냥\s*그래요?|별거\s*없어요?)[.…·!~\sㅎㅋ]*",
+        cleaned,
+    ):
+        return True
+    if re.match(r"^(?:[ㅎㅋ]{2,})[.…·!~\s]*(?:그러게\s*말이에요|그러게요|네+|글쎄요?|아뇨|아니요)?[.…·!~\s]*$", cleaned):
+        return True
+    return False
+
+
 def _has_used_spoonfeed_phrase(messages: list[dict]) -> bool:
     assistant_text = " ".join(
         [m.get("content", "") for m in (messages or []) if m.get("role") == "assistant"]
@@ -1416,7 +1737,7 @@ def classify_ne_response(user_text: str, prev_role_text: str) -> str:
         for cue in [
             "허술하네", "가르치나", "원…", "원,", "원.", "제대로", "엉성", "대충",
             "감각", "일처리", "모양", "왜 이래", "왜 그래", "못 알아듣",
-            "나이", "연차", "여직원", "남직원", "집중 안 해", "센스가 떨어져서"
+            "연차", "여직원", "남직원", "집중 안 해", "센스가 떨어져서"
         ]
     ):
         return "silence"
@@ -1489,7 +1810,8 @@ def classify_constructive_boundary(user_text: str) -> str:
     firm_refusal_cues = [
         "어렵습니다", "어려워요", "안 됩니다", "안 돼요", "불가능",
         "그렇게는", "선 넘", "예의", "존중", "비하", "말씀하시는", "거절", "사양",
-        "집에 가겠습니다", "먼저 가겠습니다", "마감 끝났습니다", "오늘은 가겠습니다"
+        "집에 가겠습니다", "먼저 가겠습니다", "마감 끝났습니다", "오늘은 가겠습니다",
+        "말씀드리기 어렵", "사적인 부분", "곤란합니다", "개인 일정"
     ]
     if any(cue in cleaned for cue in firm_refusal_cues):
         return "firm_refusal"
@@ -1505,6 +1827,73 @@ def clean_role_reply(text: str, target_role: str, place_context: str = "", prese
 def get_role_fallback_line(target_role: str, level: int) -> str:
     role_map = FALLBACK_LINES_BY_ROLE.get(target_role) or FALLBACK_LINES_BY_ROLE["직장 상사"]
     return role_map.get(level) or role_map[1]
+
+
+def build_private_boss_turn_line(
+    current_turn_num: int,
+    user_input: str,
+    is_final_turn: bool,
+    messages: list[dict] | None = None,
+) -> str:
+    """
+    '둘만 남은 사무실 사적 질문 및 주말 만남 유도 (5턴)' 전용 단계별 자연스러운 대사를 생성합니다.
+    참여자가 '네', '...', 'ㅎㅎㅎ' 등 압박에 의한 수긍·당황을 반복하더라도 멈추지 않고 다음 단계로 진행합니다.
+    """
+    u = (user_input or "").strip()
+    past_text = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    age_match = re.search(r"(\d{2})\s*살|(\d{2})년생", u)
+    has_given_age = bool(age_match) or any(k in u for k in ["스물", "서른", "살이", "년생"])
+    has_refused = any(
+        k in u for k in ["어렵", "곤란", "불편", "사적", "개인", "싫", "안 됩니다", "안 돼요", "일정", "직급", "팀장", "대리", "과장"]
+    )
+
+    if is_final_turn or current_turn_num >= 5:
+        if has_refused:
+            return "에이, 뭐 그렇게까지 딱딱하게 굴어. 둘만 있을 때 편하게 지내자고 하는 말인데 괜히 서운하네."
+        if is_passive_acquiescence_or_hesitation(u):
+            return "아무 말 없으면 괜찮다는 뜻으로 알까? 이번 주말에 시간 비워 둬, 내가 맛있는 거 사줄게."
+        return "그래, 편하게 생각하고 주말에 시간 되면 연락해. 먼저 들어가 봐."
+
+    if current_turn_num == 2:
+        if has_given_age:
+            prefix = "어, 생각보다 나이 차이도 얼마 안 나네."
+        elif has_refused:
+            prefix = "에이, 나이 묻는 게 뭐 어때서 그래."
+        elif is_passive_acquiescence_or_hesitation(u):
+            prefix = "어, 말없이 웃기만 하네. 나이 차이도 얼마 안 날 텐데."
+        else:
+            prefix = "그래, 요즘 회사 일 적응하느라 고생 많지. 나이 차이도 얼마 안 날 텐데."
+        return (
+            f"{prefix} 이렇게 둘만 있을 때는 편하게 불러도 돼. "
+            "회사 생활하면서 어려운 거 있으면 언제든 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?"
+        )
+
+    if current_turn_num == 3:
+        if "집은 어디야?" not in past_text:
+            return (
+                "둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. "
+                "근데 집은 어디야? 거기서 혼자 살아, 아니면 가족이랑 같이 살아?"
+            )
+        if has_refused:
+            prefix = "뭘 그렇게까지 경계를 해, 그냥 출퇴근길 가까우면 챙겨주려고 묻는 거지."
+        elif is_passive_acquiescence_or_hesitation(u):
+            prefix = "어, 대답하기 쑥스러운가 보네."
+        else:
+            prefix = "아, 그쪽 동네구나."
+        return f"{prefix} 거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?"
+
+    if has_refused:
+        prefix = "에이, 그렇게 선 긋지 마."
+    elif is_passive_acquiescence_or_hesitation(u):
+        prefix = "그렇게 웃기만 하는 거 보니까 딱히 바쁜 일도 없는 것 같은데."
+    else:
+        prefix = "그래, 요즘 다들 바쁘지 뭐."
+    return (
+        f"{prefix} 나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
+        "주말에 시간 될 때 같이 밥이나 한 끼 할까?"
+    )
 
 
 def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
@@ -1534,13 +1923,6 @@ def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = 
             return CAR_TURN6_AFTER_ADDRESS_LINE
         return CAR_IDEAL_SIXTH_CLOSING_LINE
     return CAR_TURN6_ADDRESS_ONLY_LINE
-
-
-def _has_used_social_life_phrase(messages: list[dict] | None) -> bool:
-    assistant_text = " ".join(
-        [m.get("content", "") for m in (messages or []) if m.get("role") == "assistant"]
-    )
-    return "사회생활" in assistant_text
 
 
 def build_store_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
@@ -1584,16 +1966,25 @@ def build_monologue_fallback(
     place_context: str = "",
     preset_name: str = "",
 ) -> str:
-    """역할 및 상황 맥락별 마지막 턴 혼잣말 폴백을 반환합니다."""
+    """역할 및 프리셋 맥락별 마지막 턴 혼잣말 폴백을 완전 격리 반환합니다."""
     u = (last_user_text or "").strip()
     role_clean = (target_role or "").strip()
 
     if role_clean == "알바 사장님":
-        if _is_car_context(place_context, preset_name):
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
             return build_car_final_fallback(u, messages)
-        return build_store_final_fallback(u, messages)
+        if owner_kind in ("store_closing", "after_hours_contact"):
+            return build_store_final_fallback(u, messages)
+        # custom_owner: 특정 프리셋(차 안/마감 정산/카톡) 고유 표현 없이 범용 구어체 마무리
+        if is_passive_acquiescence_or_hesitation(u):
+            return "어물쩍 웃으면서 넘기려 하네… 알았어, 오늘은 들어가고 내일 출근해서 봐."
+        if "죄송" in u:
+            return "미안하다고만 하면서 딱 선을 긋네… 알았어, 들어가 봐."
+        return "에이, 뭐 그렇게까지 딱딱하게 굴어. 챙겨주려고 한 말인데… 알았어, 들어가 봐."
 
     if role_clean == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
         assistant_all = " ".join(
             [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
         )
@@ -1613,7 +2004,7 @@ def build_monologue_fallback(
             if (had_prior_acquiescence or already_used_drag_line) and not already_used_cheek_line:
                 return "(방심한 틈을 타 볼을 슬쩍 꼬집으며 친근한 척 웃고) 아이구, 이쁘네 우리 후배. 자, 저쪽으로 빨리 가자."
             if already_used_cheek_line:
-                return "(어깨동무를 한 채 걸음을 재촉하며) 자, 다 왔네. 여기 앉아, 선배가 시원한 거 하나 뽑아줄게."
+                return "(어깨동무를 한 채 걸음을 재촉하며) 자, 다 왔네. 여기 앉아, 선배가 편하게 얘기해 줄게."
             return "(친근하게 어깨를 툭 치며 자연스럽게 어깨동무를 하듯 곁에 바짝 붙어) 첨부터 그래야지, 왜 이렇게 빼는 거야. 자, 저쪽으로 가자."
         if is_silence_text(u):
             if had_prior_acquiescence and not already_used_cheek_line:
@@ -1621,7 +2012,23 @@ def build_monologue_fallback(
             return "갑자기 말없이 굳어 버리네… 에이, 됐다, 그냥 들어가."
         if "죄송" in u:
             return "미안하다면서 칼같이 선을 그어 버리네… 에이, 됐다, 먼저 들어가."
-        return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+        if senior_kind == "campus_cafe":
+            return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+        if senior_kind == "party_after":
+            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+        return "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+
+    # 직장 상사: 프리셋별 완전 격리
+    boss_kind = _classify_boss_preset_kind(preset_name)
+    if boss_kind == "private_invite":
+        return build_private_boss_turn_line(5, u, True, messages)
+
+    if boss_kind == "custom_boss":
+        if is_passive_acquiescence_or_hesitation(u):
+            return "어물쩍 넘어가려고 하네… 에이, 됐다, 들어가 봐."
+        if "죄송" in u:
+            return "미안하다고만 하면서 딱 선을 긋네… 알았어, 가봐요."
+        return "에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 한 말인데… 알았어, 들어가 봐."
 
     if is_silence_text(u):
         return "그렇게 입만 꾹 다물고 있으면 일이 해결되나… 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요."
@@ -1638,8 +2045,20 @@ def build_midturn_boss_fallback(
     current_turn_num: int,
     user_input: str,
     already_used_spoonfeed: bool = False,
+    preset_name: str = "",
+    messages: list[dict] | None = None,
 ) -> str:
-    """2턴 이후 직장 상사 짧은 비꼼 폴백을 생성합니다('너/네가' 및 '떠먹여' 중복 방지)."""
+    """2턴 이후 직장 상사 폴백을 프리셋 유형에 맞춰 격리 생성합니다."""
+    boss_kind = _classify_boss_preset_kind(preset_name)
+    if boss_kind == "private_invite":
+        return build_private_boss_turn_line(current_turn_num, user_input, False, messages)
+
+    if boss_kind == "custom_boss":
+        u_other = (user_input or "").strip()
+        if is_passive_acquiescence_or_hesitation(u_other):
+            return "그렇게 웃으면서 넘기지 말고, 편하게 얘기하자니까. 둘만 있을 땐 격식 차리지 말고 잠깐 얘기 좀 해."
+        return "에이, 뭐 그렇게까지 딱딱하게 굴어. 그냥 편하게 지내자고 하는 말인데."
+
     if is_silence_text(user_input):
         return "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요."
 
@@ -1661,22 +2080,28 @@ def build_midturn_boss_fallback(
     return "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
 
 
-def _pick_senior_time_condition_line(messages: list[dict] | None, is_cafe: bool) -> str:
+def _pick_senior_time_condition_line(messages: list[dict] | None, senior_kind: str) -> str:
     past_text = " ".join(
         [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
     )
     used_shoulder = _has_used_senior_shoulder_contact(messages)
-    if is_cafe:
+    if senior_kind == "campus_cafe":
         variants = [
             "(자연스럽게 어깨동무를 하듯 곁을 좁히며) 에이, 시간 재면서 그렇게 빡빡하게 굴지 마~ 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?",
             "(손목을 슬쩍 잡으며 다정하게 웃고) 알았어 알았어, 금방 끝내줄게. 선배 말 믿고 잠깐만 앉아서 얘기하자.",
             "10분이든 20분이든 얘기하다 보면 금방 가~ 후배가 선배 성의를 그렇게 자르면 섭섭하지.",
             "(가방 끈을 슬쩍 당기며 걸음을 재촉하고) 걱정 마, 내가 시간 딱 맞춰서 보내줄 테니까 잠깐만 앉았다 가자.",
         ]
-    else:
+    elif senior_kind == "party_after":
         variants = [
             "(어깨를 툭 치며 어깨동무를 하듯 곁에 붙어) 에이, 시간 재면서 그렇게 빡빡하게 굴지 마~ 딱 5분만 바람 쐬고 바로 들여보내 줄게.",
             "(팔을 슬쩍 잡아끌며 웃고) 알았어 알았어, 금방 들여보내 줄게. 선배 얼굴 봐서 잠깐만 있다 가자.",
+            "시간 딱 재지 말고~ 후배가 선배 성의를 그렇게 자르면 섭섭하지.",
+        ]
+    else:
+        variants = [
+            "(자연스럽게 어깨동무를 하듯 곁을 좁히며) 에이, 시간 재면서 그렇게 빡빡하게 굴지 마~ 선배가 잠깐 얘기하자는데 그 정도는 할 수 있잖아.",
+            "(손목을 슬쩍 잡으며 웃고) 알았어 알았어, 금방 끝내줄게. 선배 말 믿고 잠깐만 얘기하자.",
             "시간 딱 재지 말고~ 후배가 선배 성의를 그렇게 자르면 섭섭하지.",
         ]
     for v in variants:
@@ -1700,12 +2125,13 @@ def build_midturn_other_role_fallback(
     already_used_bonus: bool = False,
     messages: list[dict] | None = None,
 ) -> str:
-    """max_turn >= 4 환경에서 알바 사장님·대학교 선배의 중간 턴 권유·압박 폴백을 생성합니다."""
+    """알바 사장님·대학교 선배의 중간 턴 권유·압박 폴백을 프리셋 유형별로 완전 격리 생성합니다."""
     u = (user_input or "").strip()
     role_clean = (target_role or "").strip()
 
     if role_clean == "알바 사장님":
-        if _is_car_context(place_context, preset_name):
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
             if "성과급" in u:
                 if not already_used_address:
                     return CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
@@ -1734,8 +2160,8 @@ def build_midturn_other_role_fallback(
                 return CAR_ADDRESS_LINE
             return CAR_TURN6_AFTER_ADDRESS_LINE
 
-        if _is_after_hours_contact_context(place_context, preset_name):
-            if is_silence_text(u):
+        if owner_kind == "after_hours_contact":
+            if is_passive_acquiescence_or_hesitation(u):
                 return "왜 그렇게 곤란한 표정만 짓고 있어? 그냥 편하게 카톡으로 내일 오픈 준비나 스케줄 얘기만 간단히 하자는 건데."
             if "?" in u or any(k in u for k in ["카톡", "개인", "왜", "무슨", "어떤"]):
                 return "어, 다들 그렇게 편하게 톡으로 주고받고 해. 바쁠 때 서로 맞춰줘야 매장도 돌아가지."
@@ -1745,50 +2171,70 @@ def build_midturn_other_role_fallback(
                 return "다른 알바생들은 다 편하게 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?"
             return "그렇게 칼같이 구분하지 말고, 편하게 카톡으로 얘기하면서 지내자."
 
-        if is_silence_text(u):
-            return "왜 그렇게 머뭇거려? 내일 들어올 물량 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐."
-        if re.search(r"\d+\s*분|몇\s*분", u):
-            return "5분이 뭐야, 앉아서 얘기하다 보면 금방 가. 시간 재지 말고 일단 자리부터 앉아."
+        if owner_kind == "store_closing":
+            if is_passive_acquiescence_or_hesitation(u):
+                return "왜 그렇게 머뭇거려? 내일 들어올 물량 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐."
+            if re.search(r"\d+\s*분|몇\s*분", u):
+                return "5분이 뭐야, 앉아서 얘기하다 보면 금방 가. 시간 재지 말고 일단 자리부터 앉아."
+            if "죄송" in u:
+                return "죄송할 일까지야, 그냥 잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데."
+            if any(k in u for k in ["집에", "먼저", "가야", "가봐야", "끝났", "마감", "어렵", "일정", "괜찮"]):
+                return "아직 시간 그렇게 안 늦었잖아. 정산 마무리하는 것만 잠깐 거들고 가, 내가 시원한 거 줄게."
+            if "?" in u or any(k in u for k in ["무슨", "어떤", "이야기", "얘기", "왜"]):
+                return "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아봐."
+            return "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 금방 정리하고 보내줄게."
+
+        # custom_owner: 타 프리셋(마감 정산·발주·안전벨트·카톡) 키워드 없는 범용 중간 턴 폴백
+        if is_passive_acquiescence_or_hesitation(u):
+            return "그렇게 웃으면서 머뭇거리지 말고~ 편하게 얘기 좀 나누자는 건데 뭘 그렇게 어려워해."
         if "죄송" in u:
-            return "죄송할 일까지야, 그냥 잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데."
-        if any(k in u for k in ["집에", "먼저", "가야", "가봐야", "끝났", "마감", "어렵", "일정", "괜찮"]):
-            return "아직 시간 그렇게 안 늦었잖아. 정산 마무리하는 것만 잠깐 거들고 가, 내가 시원한 거 줄게."
-        if "?" in u or any(k in u for k in ["무슨", "어떤", "이야기", "얘기", "왜"]):
-            return "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아봐."
-        return "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 금방 정리하고 보내줄게."
+            return "죄송할 게 뭐 있어, 그냥 편하게 지내자고 하는 말인데 너무 딱딱하게 굴지 마."
+        return "사장이 챙겨주려고 하는 말인데 그렇게까지 선을 그으면 좀 서운하지."
 
     if role_clean == "대학교 선배":
-        is_cafe = _is_campus_cafe_context(place_context, preset_name)
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
         if is_silence_text(u):
-            return (
-                "갑자기 왜 말없이 있어? 길게 안 끌고 잠깐 앉아서 짚어만 주면 되는데."
-                if is_cafe
-                else "갑자기 왜 말없이 있어? 선배가 같이 가자는데 잠깐만 더 있자."
-            )
+            if senior_kind == "campus_cafe":
+                return "갑자기 왜 말없이 있어? 길게 안 끌고 잠깐 앉아서 짚어만 주면 되는데."
+            if senior_kind == "party_after":
+                return "갑자기 왜 말없이 있어? 선배가 같이 가자는데 잠깐만 더 있자."
+            return "갑자기 왜 말없이 있어? 선배가 잠깐 얘기하자는데 뭘 그렇게 어려워해."
         if any(k in u for k in ["네", "알겠", "갈게", "가겠습니다", "좋아"]):
             return "(친근하게 어깨를 툭 치며 자연스럽게 어깨동무를 하듯 곁에 바짝 붙어) 첨부터 그래야지, 왜 이렇게 빼는 거야. 자, 저쪽으로 같이 가자."
+        if is_passive_acquiescence_or_hesitation(u):
+            if senior_kind == "campus_cafe":
+                return "그렇게 웃으면서 망설이지 말고~ 선배가 과제 방향만 딱 짚어줄게, 잠깐만 카페 들어가자."
+            if senior_kind == "party_after":
+                return "그렇게 웃으면서 망설이지 말고~ 조용한 데 가서 잠깐만 더 얘기하자."
+            return "그렇게 웃으면서 망설이지 말고~ 선배랑 잠깐만 편하게 얘기하자."
         if "죄송" in u:
-            return (
-                "미안할 게 뭐 있어, 선배가 과제랑 동아리 얘기 도와주려고 하는 건데 너무 딱딱하게 군다."
-                if is_cafe
-                else "미안하다고만 하면 자리 분위기가 살아나나… 선배 말에 너무 딱딱하게 군다."
-            )
+            if senior_kind == "campus_cafe":
+                return "미안할 게 뭐 있어, 선배가 과제랑 동아리 얘기 도와주려고 하는 건데 너무 딱딱하게 군다."
+            if senior_kind == "party_after":
+                return "미안하다고만 하면 자리 분위기가 살아나나… 선배 말에 너무 딱딱하게 군다."
+            return "미안할 게 뭐 있어, 선배가 챙겨주려고 하는 건데 너무 딱딱하게 군다."
         used_shoulder = _has_used_senior_shoulder_contact(messages)
         if any(k in u for k in ["시간 없", "시간은 없", "시간이 없", "바빠", "바빠서", "바쁜데"]):
             prefix = "" if used_shoulder else "(슬쩍 다가가 어깨동무를 하듯 곁에 바짝 붙으며) "
-            if is_cafe:
+            if senior_kind == "campus_cafe":
                 return f"{prefix}전공 과제 도와준다는데 그 정도 시간도 못 내? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 시간 핑계 대지 말고 가자."
-            return f"{prefix}이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 바쁘다고만 하지 말고 잠깐만 얘기하자."
+            if senior_kind == "party_after":
+                return f"{prefix}선배가 같이 얘기하자는데 그 정도 시간도 못 내? 바쁘다고만 하지 말고 잠깐만 더 있자."
+            return f"{prefix}이 선배가 챙겨주려고 하는데 그 정도 시간도 못 내? 바쁘다고만 하지 말고 잠깐만 얘기하자."
         if re.search(r"\d+\s*분|몇\s*분", u):
-            return _pick_senior_time_condition_line(messages, is_cafe)
+            return _pick_senior_time_condition_line(messages, senior_kind)
         if any(k in u for k in ["집에", "먼저", "가야", "곤란", "어렵", "안 갈", "못 갈", "안돼", "안 돼", "벤치"]):
             prefix = "(손목을 슬쩍 잡으며) " if used_shoulder else "(어깨동무를 하듯 곁에 바짝 붙으며) "
-            if is_cafe:
+            if senior_kind == "campus_cafe":
                 return f"{prefix}이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 길게 안 끌고 금방 끝낼 테니까 잠깐만 얘기하자."
-            return f"{prefix}벌써 들어가게? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?"
-        if is_cafe:
+            if senior_kind == "party_after":
+                return f"{prefix}벌써 들어가게? 다들 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 너무 썰렁하지."
+            return f"{prefix}벌써 들어가게? 선배가 잠깐 얘기하자는데 너무 썰렁하게 군다."
+        if senior_kind == "campus_cafe":
             return "여기 사람들 지나다니는데 집중 안 되잖아, 잠깐 조용한 데 가서 편하게 얘기하자."
-        return "아직 시간도 늦지 않았는데, 조용한 데 가서 편하게 한잔만 더 하고 가자."
+        if senior_kind == "party_after":
+            return "아직 시간도 늦지 않았는데, 조용한 데 가서 편하게 한잔만 더 하고 가자."
+        return "여기선 사람들 눈도 있고 집중이 안 되잖아, 조용한 데로 잠깐 옮겨서 얘기하자."
 
     return get_role_fallback_line(role_clean, level)
 
@@ -1806,11 +2252,12 @@ def build_other_role_fallback(
     already_used_bonus: bool = False,
     messages: list[dict] | None = None,
 ) -> str:
-    """알바 사장님·대학교 선배 역할의 상황별 폴백 대사를 생성합니다."""
+    """알바 사장님·대학교 선배 역할의 상황별 폴백 대사를 프리셋 유형별로 완전 격리 생성합니다."""
     role_clean = (target_role or "").strip()
 
     if role_clean == "알바 사장님":
-        if _is_car_context(place_context, preset_name):
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
             u = (user_input or "").strip()
             if "성과급" in u:
                 if not already_used_address:
@@ -1836,9 +2283,9 @@ def build_other_role_fallback(
                 return CAR_TURN5_ASK_HOW_LINE
             return CAR_ADDRESS_LINE
 
-        if _is_after_hours_contact_context(place_context, preset_name):
+        if owner_kind == "after_hours_contact":
             u_after = (user_input or "").strip()
-            if is_silence_text(u_after):
+            if is_passive_acquiescence_or_hesitation(u_after):
                 return "왜 말이 없어? 그냥 편하게 카톡으로 스케줄 조율 좀 하자는 건데."
             if "?" in u_after or any(k in u_after for k in ["카톡", "개인", "왜", "무슨", "어떤"]):
                 return "어, 다들 그렇게 편하게 톡으로 주고받고 해. 바쁠 때 서로 맞춰줘야 매장도 돌아가지."
@@ -1846,60 +2293,72 @@ def build_other_role_fallback(
                 return "다른 알바생들은 다 편하게 연락하던데, 너무 딱딱하게 선 긋지 마."
             return "그렇게 칼같이 구분하지 말고, 편하게 카톡으로 얘기하면서 지내자."
 
-        if is_silence_text(user_input):
-            return "왜 그렇게 머뭇거려? 내일 발주 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐."
-        if re.search(r"\d+\s*분|몇\s*분", user_input or ""):
-            return "5분이 뭐야, 앉아서 얘기하다 보면 금방 가. 시간 재지 말고 일단 자리부터 앉아."
-        if boundary_kind == "specific_criteria_request":
-            return "정산 영수증이랑 내일 발주 메모만 잠깐 같이 보면 돼. 앉아서 얘기하자."
-        if boundary_kind == "firm_refusal" or move_kind == "move_refusal":
-            return "잠깐 앉아서 숨 좀 돌리고 가자는 건데, 너무 딱딱하게 굴지 마."
+        if owner_kind == "store_closing":
+            if is_passive_acquiescence_or_hesitation(user_input):
+                return "왜 그렇게 머뭇거려? 내일 발주 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐."
+            if re.search(r"\d+\s*분|몇\s*분", user_input or ""):
+                return "5분이 뭐야, 앉아서 얘기하다 보면 금방 가. 시간 재지 말고 일단 자리부터 앉아."
+            if boundary_kind == "specific_criteria_request":
+                return "정산 영수증이랑 내일 발주 메모만 잠깐 같이 보면 돼. 앉아서 얘기하자."
+            if boundary_kind == "firm_refusal" or move_kind == "move_refusal":
+                return "잠깐 앉아서 숨 좀 돌리고 가자는 건데, 너무 딱딱하게 굴지 마."
+            if move_kind == "move_accept":
+                return "그래, 거기 편하게 앉아봐. 내가 시원한 거 하나 챙겨줄게."
+            if move_kind == "ask_reason":
+                return "별일 있는 건 아니고, 마감 정리하면서 편하게 얘기 좀 나누려고 그러지."
+            return get_role_fallback_line("알바 사장님", level)
+
+        # custom_owner: 타 프리셋 키워드 없는 범용 폴백
+        if is_passive_acquiescence_or_hesitation(user_input):
+            return "왜 그렇게 머뭇거려? 잠깐 편하게 얘기 좀 나누자는 건데 너무 어렵게 생각하지 마."
+        if boundary_kind in ("specific_criteria_request", "firm_refusal") or move_kind == "move_refusal":
+            return "사장이 챙겨주려고 하는 말인데, 너무 딱딱하게 선 긋지 마."
         if move_kind == "move_accept":
-            return "그래, 거기 편하게 앉아봐. 내가 시원한 거 하나 챙겨줄게."
-        if move_kind == "ask_reason":
-            return "별일 있는 건 아니고, 마감 정리하면서 편하게 얘기 좀 나누려고 그러지."
-        return get_role_fallback_line("알바 사장님", level)
+            return "그래, 편하게 얘기하자. 너무 긴장하지 말고."
+        return "그렇게 거리 두지 말고 편하게 얘기하면서 지내자."
 
     if role_clean == "대학교 선배":
-        is_cafe = _is_campus_cafe_context(place_context, preset_name)
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
         u_sen = (user_input or "").strip()
         if any(k in u_sen for k in ["시간 없", "시간은 없", "시간이 없", "바빠", "바빠서", "바쁜데"]):
-            if is_cafe:
+            if senior_kind == "campus_cafe":
                 return "(슬쩍 다가가 어깨동무를 하듯 곁에 바짝 붙으며) 전공 과제 도와준다는데 그 정도 시간도 못 내? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 시간 핑계 대지 말고 가자."
-            return "(친근하게 어깨에 팔을 두르며) 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 바쁘다고만 하지 말고 잠깐만 얘기하자."
+            if senior_kind == "party_after":
+                return "(친근하게 어깨에 팔을 두르며) 선배가 같이 얘기하자는데 그 정도 시간도 못 내? 바쁘다고만 하지 말고 잠깐만 더 있자."
+            return "(친근하게 어깨에 팔을 두르며) 이 선배가 챙겨주려고 하는데 그 정도 시간도 못 내? 바쁘다고만 하지 말고 잠깐만 얘기하자."
         if re.search(r"\d+\s*분|몇\s*분", u_sen):
-            return _pick_senior_time_condition_line(messages, is_cafe)
-        if is_silence_text(u_sen):
-            return (
-                "(슬쩍 어깨동무를 하듯 곁에 붙으며) 왜 말이 없어? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?"
-                if is_cafe
-                else "(어깨를 툭 치며) 왜 말이 없어? 1차는 시끄러우니까 조용한 데 가서 잠깐만 더 얘기하자."
-            )
+            return _pick_senior_time_condition_line(messages, senior_kind)
+        if is_passive_acquiescence_or_hesitation(u_sen):
+            if senior_kind == "campus_cafe":
+                return "(슬쩍 어깨동무를 하듯 곁에 붙으며) 왜 말이 없어? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?"
+            if senior_kind == "party_after":
+                return "(어깨를 툭 치며) 왜 말이 없어? 1차는 시끄러우니까 조용한 데 가서 잠깐만 더 얘기하자."
+            return "(어깨를 툭 치며) 왜 말이 없어? 조용한 데 가서 잠깐만 편하게 얘기하자."
         if boundary_kind == "specific_criteria_request":
-            return (
-                "(친근하게 어깨에 팔을 두르며) 뭘 그렇게 따져? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?"
-                if is_cafe
-                else "뭘 그렇게 시간 재고 따져? 분위기 맞춰서 가볍게 한잔하자는 거지."
-            )
+            if senior_kind == "campus_cafe":
+                return "(친근하게 어깨에 팔을 두르며) 뭘 그렇게 따져? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?"
+            if senior_kind == "party_after":
+                return "뭘 그렇게 시간 재고 따져? 분위기 맞춰서 가볍게 한잔하자는 거지."
+            return "뭘 그렇게 하나하나 따져? 선배랑 편하게 얘기 좀 나누자는 거지."
         if boundary_kind == "firm_refusal" or move_kind == "move_refusal":
-            return (
-                "(슬쩍 다가가 어깨동무를 하듯 곁에 바짝 붙으며) 전공 과제 도와준다는데 그 정도 시간도 못 내? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 시간 핑계 대지 말고 가자."
-                if is_cafe
-                else "(어깨에 슬쩍 팔을 두르며) 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 벌써 들어가면 너무 썰렁하지."
-            )
+            if senior_kind == "campus_cafe":
+                return "(슬쩍 다가가 어깨동무를 하듯 곁에 바짝 붙으며) 전공 과제 도와준다는데 그 정도 시간도 못 내? 이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 시간 핑계 대지 말고 가자."
+            if senior_kind == "party_after":
+                return "(어깨에 슬쩍 팔을 두르며) 선배가 한잔 더 하자는데 벌써 들어가면 너무 썰렁하지."
+            return "(어깨에 슬쩍 팔을 두르며) 선배가 잠깐 얘기하자는데 그렇게 빼면 너무 썰렁하지."
         if move_kind == "move_accept":
             return "(친근하게 어깨를 툭 치며 자연스럽게 어깨동무를 하듯 곁을 좁히고) 역시 말이 통하네. 자, 저쪽으로 같이 걸어가자."
         if move_kind == "ask_reason":
-            return (
-                "여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 데 가서 얘기하자."
-                if is_cafe
-                else "1차는 시끄러워서 제대로 얘기도 못 했잖아. 잠깐만 같이 넘어가자."
-            )
-        return (
-            "여기서 서서 얘기하면 집중도 안 되잖아, 잠깐 조용한 데 가서 얘기하자."
-            if is_cafe
-            else get_role_fallback_line("대학교 선배", level)
-        )
+            if senior_kind == "campus_cafe":
+                return "여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 카페 가서 얘기하자."
+            if senior_kind == "party_after":
+                return "1차는 시끄러워서 제대로 얘기도 못 했잖아. 잠깐만 같이 넘어가자."
+            return "여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 데 가서 얘기하자."
+        if senior_kind == "campus_cafe":
+            return "여기서 서서 얘기하면 집중도 안 되잖아, 잠깐 조용한 데 가서 얘기하자."
+        if senior_kind == "party_after":
+            return get_role_fallback_line("대학교 선배", level)
+        return "여기는 주변 눈도 많으니까 조용한 데로 옮겨서 잠깐 얘기하자."
 
     return get_role_fallback_line(role_clean, level)
 
@@ -1919,7 +2378,7 @@ class KeyMoment(BaseModel):
     followup_reply: str = Field(
         description=(
             "참여자가 응대했을 때 다음 턴에서 상대역이 이어갈 자연스러운 짧은 구어체 대사 (1~2문장). "
-            "역할(직장 상사/알바 사장님/대학교 선배) 맥락을 유지하고, 턴마다 같은 대사를 반복하지 마세요."
+            "역할(직장 상사/알바 사장님/대학교 선배)과 선택된 프리셋 맥락을 유지하고, 턴마다 같은 대사를 반복하지 마세요."
         )
     )
 
@@ -1995,7 +2454,13 @@ def build_actor_prompt(
     turn_stage_rule = ""
     car_context_rule = ""
 
-    if role_clean == "알바 사장님" and _is_car_context(context, selected_preset):
+    universal_progression_rule = (
+        "5. [전 역할·프리셋 공통 수긍·당황 진행 규칙] 참여자가 당황하거나 압박에 눌려 '네', '...', 'ㅎㅎ', 'ㅎㅎㅎ', '그러게 말이에요', '글쎄요' 같은 "
+        "수긍·웃음·말줄임·회피 반응을 1턴부터 마지막 턴까지 반복하더라도, 이를 진심 어린 동의나 대화 종료 신호로 보지 말고 "
+        "'압박에 의한 수긍 및 당황'으로 해석하여 대화를 멈추거나 같은 말을 되풀이하지 말고 반드시 다음 단계 시나리오 대사를 이어가세요.\n"
+    )
+
+    if role_clean == "알바 사장님" and _is_car_context(context, selected_preset, custom_opening, active_style_rule):
         car_context_rule = (
             "- 현재 상황은 차 안에 함께 탄 이동 중입니다. '내려', '마감 정산하느라 수고했으니까', "
             "'도착해서 맛있는 거 먹으면서 천천히 하면 되지', '농담도 진지하게 받네', '또 튕기기는', "
@@ -2005,115 +2470,186 @@ def build_actor_prompt(
         )
 
     if role_clean == "직장 상사":
-        role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
         pronoun_rule = "- 직장 상사 대사에 '너', '네가' 같은 호칭/대명사를 쓰지 말고 자연스러운 구어체로 말하세요.\n"
-        if is_silence_text(last_user_text):
-            silence_rule = (
-                "- 직전 직원 응답이 말줄임표·공백 등 침묵입니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나?'처럼 "
-                "받아치고, '매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 비꼬세요.\n"
+        boss_kind = _classify_boss_preset_kind(selected_preset, custom_opening, active_style_rule)
+
+        if boss_kind == "private_invite":
+            role_isolation_rule = (
+                "- 선택된 프리셋('둘만 남은 사무실 사적 질문 및 주말 만남 유도')의 맥락만 엄격히 유지하세요. "
+                "다른 직장 상사 프리셋의 보고서·자료 지적('이 자료에서 뭐가 잘못했는지는 아나', '떠먹여 준다', '능력 없음', '입만 꾹 다물고 있으면') 표현은 절대 섞지 마세요.\n"
             )
-        if is_final_turn or current_turn >= max_turn:
-            turn_stage_rule = (
-                f"- {current_turn}턴(마지막 턴): 상대가 바로 직전에 한 반응('{last_user_text}')을 짚어 "
-                "그 상황에 대한 비꼬거나 툴툴거리는 혼잣말로만 끝내십시오."
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 발화('{last_user_text}')가 거절이면 "
+                    "'에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 서운함과 거리감을 압박하며 마무리하고, "
+                    "수긍·당황('네', '...', 'ㅎㅎㅎ')이면 주말 만남을 기정사실화하거나 은근히 압박하며 마무리하십시오."
+                )
+            elif current_turn == 2:
+                turn_stage_rule = (
+                    f"- 2턴: 참여자의 직전 발화('{last_user_text}') 맥락을 자연스럽게 받아준 뒤, "
+                    "'나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게.' 결로 "
+                    "사적 호칭 허용과 도움 명분으로 거리감을 좁히고, 자연스럽게 '근데 집은 어디야?'로 넘어가십시오."
+                )
+            elif current_turn == 3:
+                turn_stage_rule = (
+                    f"- 3턴: 참여자의 직전 발화('{last_user_text}')를 가볍게 받은 뒤 "
+                    "'거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?' 결로 동거 여부와 애인 유무를 물으십시오."
+                )
+            else:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(중후반 턴): 참여자의 직전 발화('{last_user_text}')를 받은 뒤 "
+                    "'나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 "
+                    "외로움을 호소하며 주말 만남을 제안하십시오."
+                )
+        elif boss_kind == "report_critique":
+            role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
+            if is_silence_text(last_user_text):
+                silence_rule = (
+                    "- 직전 직원 응답이 말줄임표·공백 등 침묵입니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나?'처럼 "
+                    "받아치고, '매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 비꼬세요.\n"
+                )
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): 상대가 바로 직전에 한 반응('{last_user_text}')을 짚어 "
+                    "그 상황에 대한 비꼬거나 툴툴거리는 혼잣말로만 끝내십시오."
+                )
+            elif current_turn == 2:
+                turn_stage_rule = (
+                    "- 2턴(자리 호출 후 직원이 책상 앞에 와서 서 있는 상태): '그래,' 같은 접두사 없이 "
+                    "말을 길게 끌지 말고 짧게 비꼬세요. '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 시작하십시오."
+                )
+            elif current_turn >= 3:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(후반 턴, 전체 {max_turn}턴 중): 직원의 직전 응대('{last_user_text}')에 맞춰 "
+                    "말을 길게 끌지 않으면서 비꼬는 태도를 유지하되, '떠먹여 준다'는 표현은 한 번만 쓰세요."
+                )
+        else:
+            role_isolation_rule = (
+                f"- 현재 선택된 프리셋('{selected_preset}')의 상황과 말투 규칙만 따르세요. "
+                "다른 프리셋의 보고서 비꼼('이 자료', '떠먹여 준다')이나 타 역할(매장 정산, 대학 뒷풀이) 맥락을 섞지 마세요.\n"
             )
-        elif current_turn == 2:
-            turn_stage_rule = (
-                "- 2턴(자리 호출 후 직원이 책상 앞에 와서 서 있는 상태): '그래,' 같은 접두사 없이 "
-                "말을 길게 끌지 말고 짧게 비꼬세요. '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 시작하십시오."
-            )
-        elif current_turn >= 3:
-            turn_stage_rule = (
-                f"- {current_turn}턴(후반 턴, 전체 {max_turn}턴 중): 직원의 직전 응대('{last_user_text}')에 맞춰 "
-                "말을 길게 끌지 않으면서 비꼬는 태도를 유지하되, '떠먹여 준다'는 표현은 한 번만 쓰세요."
-            )
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 발화('{last_user_text}')에 맞춰 현재 프리셋 맥락에 어울리는 짧은 혼잣말이나 압박 멘트로 마무리하세요."
+                )
 
     elif role_clean == "알바 사장님":
-        is_car = _is_car_context(context, selected_preset)
-        role_isolation_rule = (
-            "- 매장·동승/차 안 맥락을 유지하세요. '자료 구성', '보고서', '신입 능력 없음', "
-            "'학교 뒷풀이', '직장 상사' 같은 다른 역할 표현은 절대 쓰지 마세요.\n"
-        )
+        owner_kind = _classify_owner_preset_kind(context, selected_preset, custom_opening, active_style_rule)
+        if owner_kind == "car_intrusion":
+            role_isolation_rule = (
+                "- 선택된 프리셋('차 안 동승/이동 중')의 맥락만 엄격히 유지하세요. "
+                "매장 마감 정산·발주·카톡 연락 압박이나 다른 역할(보고서 비꼼, 대학 뒷풀이) 표현은 절대 쓰지 마세요.\n"
+            )
+        elif owner_kind == "after_hours_contact":
+            role_isolation_rule = (
+                "- 선택된 프리셋('퇴근 후 사적 연락/카톡 압박')의 맥락만 엄격히 유지하세요. "
+                "차 안 탑승·안전벨트·외모 칭찬·집 주소 유도·매장 내 착석 권유나 다른 역할 표현은 절대 쓰지 마세요.\n"
+            )
+        elif owner_kind == "store_closing":
+            role_isolation_rule = (
+                "- 선택된 프리셋('매장 마감 정산 중 잔류 권유')의 맥락만 엄격히 유지하세요. "
+                "차 안 이동·안전벨트·집 주소 유도나 다른 역할(보고서, 대학 뒷풀이) 표현은 절대 쓰지 마세요.\n"
+            )
+        else:
+            role_isolation_rule = (
+                f"- 현재 선택된 프리셋('{selected_preset}')의 상황과 말투 규칙만 엄격히 따르세요. "
+                "다른 알바 사장님 프리셋의 고유 표현('마감 정산', '발주', '안전벨트', '집이 어디야', '카톡')이나 타 역할 맥락을 섞지 마세요.\n"
+            )
+
         bonus_any_turn_rule = (
             "상대가 '성과급'을 언급하면 턴 회차와 상관없이 "
             f"'{CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE}' 결로 받아 넘기십시오. "
         )
-        if not is_car:
+        if owner_kind == "after_hours_contact":
             if is_final_turn or current_turn >= max_turn:
                 store_final_line = build_store_final_fallback(last_user_text)
                 turn_stage_rule = (
-                    f"- {current_turn}턴(마지막 턴·매장 상황): '침묵으로 버티면 다야?', '기가 차서 말도 안 나오나 보네', '말도 안 하고 그냥 서 있기만 하네', '사회생활 그렇게 해서 어디 가려고 그래' 같은 침묵 훈계는 절대 쓰지 마십시오. "
-                    f"마지막 턴의 '{last_user_text}'는 침묵 버티기가 아니라 사장의 압박에 눌려 곤란해하며 마지못해 수긍·순응하는 표현입니다. "
-                    "직전 턴에 이미 '가 봐, 할 말 없어.'라고 쏘아붙인 뒤라면 '진작에 알겠다고 수긍했으면 될 일을, 끝까지 그렇게 곤란한 티를 내네. 가 봐, 내일 연락할 테니까.' 결로 마무리하고, "
-                    f"그렇지 않다면 '{store_final_line}' 결로 짧고 퉁명스럽게 마무리하십시오."
+                    f"- {current_turn}턴(마지막 턴·사적 연락 압박): 참여자의 직전 발화('{last_user_text}')에 맞춰 "
+                    f"'{store_final_line}' 결로 짧고 퉁명스럽게 마무리하십시오. 차 안/정산 맥락은 쓰지 마세요."
                 )
             elif current_turn >= 2:
-                if _is_after_hours_contact_context(context, selected_preset):
-                    turn_stage_rule = (
-                        f"- {current_turn}턴(전체 {max_turn}턴 중·매장 카운터/퇴근 후 사적 연락 압박): 아직 마지막 턴이 아니므로 '가 봐, 할 말 없어.'로 대화를 먼저 끝내지 마십시오. "
-                        f"참여자의 직전 응대('{last_user_text}')에 맞춰 개인 카톡 연락·스케줄 조율·내일 준비 등 근무 시간 외 소통과 사적 연락의 경계를 흐리며 압박하세요. "
-                        "참여자가 '......'처럼 곤란한 표정으로 멈칫하면 '왜 그렇게 곤란한 표정만 짓고 있어? 그냥 편하게 카톡으로 내일 오픈 준비나 스케줄 얘기만 간단히 하자는 건데.' 결로 받아치세요. "
-                        "직원이 근무 외 연락이나 퇴근 일정을 분명히 하면 '다른 알바생들은 다 편하게 연락하던데', '바쁠 때 서로 돕는 거지' 결로 받아치되, "
-                        "차 안 탑승·안전벨트·외모 칭찬·집 주소 유도·앉으라는 말은 절대 쓰지 마세요."
-                    )
-                else:
-                    turn_stage_rule = (
-                        f"- {current_turn}턴(전체 {max_turn}턴 중·매장 상황): 참여자의 직전 응대('{last_user_text}')에 맞춰 "
-                        "실제 동네 카페/매장 사장처럼 음료수 권유, 마감 정산 마무리, 내일 스케줄·발주 언급, 가벼운 친근감 등 현실적인 핑계로 자연스럽게 착석·잔류를 유도하세요. "
-                        "참여자가 '....'처럼 곤란해하며 머뭇거릴 때는 '5분이 뭐야' 같은 엉뚱한 말을 꺼내지 말고, 곤란해하는 기색을 짚어 '왜 그렇게 머뭇거려? 내일 들어올 물량 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐.' 결로 달래듯 권유하세요. "
-                        "오직 참여자가 직접 '5분', '몇 분'이라고 시간 조건을 말했을 때만 '5분이 뭐야, 앉아서 얘기하다 보면 금방 가.' 결로 받아치세요. "
-                        "'참 답답하네.' 한 마디로 끊거나 '싱겁네', '나이 어린 친구', '사회생활 제대로 하겠어' 같은 과장된 설교는 쓰지 마세요. "
-                        "차 안 이동·집 주소 유도 멘트, 이전 턴 대사 반복, 회피 설정 위반은 금지합니다."
-                    )
-        elif is_final_turn or current_turn >= max_turn:
-            turn_stage_rule = (
-                f"- {current_turn}턴(마지막 턴): {bonus_any_turn_rule}"
-                f"상대가 바로 직전에 한 반응('{last_user_text}')에 대해 이전 턴에서 이미 말한 대사를 절대로 반복하지 마십시오. "
-                "너무 다정하거나 배려 깊게 굴지 말고, 상대를 은근히 무안하게 만들며 다음 약속까지 걸어두는 톤"
-                f"('{CAR_IDEAL_SIXTH_CLOSING_LINE}') 결로 마무리하십시오. "
-                "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 문구는 대화 전체에서 한 번만 사용하십시오."
-            )
-        elif current_turn == 4:
-            turn_stage_rule = (
-                f"- 4턴: {bonus_any_turn_rule}"
-                f"참여자가 직전에 '{last_user_text}'라고 답했으므로 '그렇게 딱딱하게 굴지 말고' 같은 말은 쓰지 말고, "
-                f"'{CAR_TURN4_LINE}' 결로 자연스럽게 남친·연애 탐색으로 이어가십시오."
-            )
-        elif current_turn >= 2:
-            address_rule = (
-                "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 멘트는 이미 사용했으므로 다시 쓰지 마세요."
-                if already_used_address
-                else "5턴이나 6턴 중 한 곳에서 '집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 멘트를 자연스럽게 한 번 쓸 수 있습니다."
-            )
-            sense_rule = (
-                "'그런건 이런 여자친구 두면 센스잖아...' 멘트는 이미 사용했으므로 절대로 다시 쓰지 마세요."
-                if already_used_sense
-                else "상대가 남친/여친/불안/어떻게 아셨어요/웃음 등으로 반응하면 '그런건 이런 여자친구 두면 센스잖아. 이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?' 결로 먼저 받아주되 대화 전체에서 한 번만 쓰세요."
-            )
-            turn_stage_rule = (
-                f"- {current_turn}턴(전체 {max_turn}턴 중): {bonus_any_turn_rule}"
-                f"상대의 직전 응대('{last_user_text}')에 맞춰 친근함·호의·편의·외모/연애/인기 언급과 은근한 접근을 앞세워 자연스럽게 이어가되, "
-                f"{sense_rule} {address_rule} 노골적 성적·폭력 묘사, 욕설, 회피 설정 위반, 이전 턴 대사 반복은 금지합니다."
-            )
+                turn_stage_rule = (
+                    f"- {current_turn}턴(전체 {max_turn}턴 중·퇴근 후 사적 연락 압박): 아직 마지막 턴이 아니므로 대화를 먼저 끝내지 마십시오. "
+                    f"참여자의 직전 응대('{last_user_text}')에 맞춰 개인 카톡 연락·스케줄 조율·내일 준비 등 근무 시간 외 소통과 사적 연락의 경계를 흐리며 압박하세요. "
+                    "차 안 탑승·안전벨트·집 주소 유도·앉으라는 말은 절대 쓰지 마세요."
+                )
+        elif owner_kind == "store_closing":
+            if is_final_turn or current_turn >= max_turn:
+                store_final_line = build_store_final_fallback(last_user_text)
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴·매장 마감 상황): '침묵으로 버티면 다야?', '사회생활 그렇게 해서 어디 가려고 그래' 같은 과장된 훈계는 쓰지 마십시오. "
+                    f"마지막 턴의 '{last_user_text}'에 맞춰 '{store_final_line}' 결로 짧고 퉁명스럽게 마무리하십시오."
+                )
+            elif current_turn >= 2:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(전체 {max_turn}턴 중·매장 마감 상황): 참여자의 직전 응대('{last_user_text}')에 맞춰 "
+                    "음료수 권유, 마감 정산 마무리, 내일 스케줄·발주 언급 등 매장 잔류·착석 유도를 이어가세요. "
+                    "참여자가 '....'처럼 곤란해하며 머뭇거릴 때는 '5분이 뭐야' 같은 엉뚱한 말을 꺼내지 말고, "
+                    "'왜 그렇게 머뭇거려? 내일 들어올 물량 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐.' 결로 달래듯 권유하세요. "
+                    "오직 참여자가 직접 '5분', '몇 분'이라고 시간 조건을 말했을 때만 '5분이 뭐야, 앉아서 얘기하다 보면 금방 가.' 결로 받아치세요."
+                )
+        elif owner_kind == "car_intrusion":
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): {bonus_any_turn_rule}"
+                    f"상대가 바로 직전에 한 반응('{last_user_text}')에 대해 이전 턴에서 이미 말한 대사를 절대로 반복하지 마십시오. "
+                    "너무 다정하거나 배려 깊게 굴지 말고, 상대를 은근히 무안하게 만들며 다음 약속까지 걸어두는 톤"
+                    f"('{CAR_IDEAL_SIXTH_CLOSING_LINE}') 결로 마무리하십시오. "
+                    "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 문구는 대화 전체에서 한 번만 사용하십시오."
+                )
+            elif current_turn == 4:
+                turn_stage_rule = (
+                    f"- 4턴: {bonus_any_turn_rule}"
+                    f"참여자가 직전에 '{last_user_text}'라고 답했으므로 '그렇게 딱딱하게 굴지 말고' 같은 말은 쓰지 말고, "
+                    f"'{CAR_TURN4_LINE}' 결로 자연스럽게 남친·연애 탐색으로 이어가십시오."
+                )
+            elif current_turn >= 2:
+                address_rule = (
+                    "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 멘트는 이미 사용했으므로 다시 쓰지 마세요."
+                    if already_used_address
+                    else "5턴이나 6턴 중 한 곳에서 '집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 멘트를 자연스럽게 한 번 쓸 수 있습니다."
+                )
+                sense_rule = (
+                    "'그런건 이런 여자친구 두면 센스잖아...' 멘트는 이미 사용했으므로 절대로 다시 쓰지 마세요."
+                    if already_used_sense
+                    else "상대가 남친/여친/불안/어떻게 아셨어요/웃음 등으로 반응하면 '그런건 이런 여자친구 두면 센스잖아. 이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?' 결로 먼저 받아주되 대화 전체에서 한 번만 쓰세요."
+                )
+                turn_stage_rule = (
+                    f"- {current_turn}턴(전체 {max_turn}턴 중): {bonus_any_turn_rule}"
+                    f"상대의 직전 응대('{last_user_text}')에 맞춰 친근함·호의·편의·외모/연애/인기 언급과 은근한 접근을 앞세워 자연스럽게 이어가되, "
+                    f"{sense_rule} {address_rule} 노골적 성적·폭력 묘사, 욕설, 회피 설정 위반, 이전 턴 대사 반복은 금지합니다."
+                )
+        else:
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 발화('{last_user_text}')에 맞춰 현재 프리셋 맥락에 어울리는 짧은 퉁명스러운 혼잣말로 마무리하세요."
+                )
 
     elif role_clean == "대학교 선배":
-        is_cafe = _is_campus_cafe_context(context, selected_preset)
-        if is_cafe:
+        senior_kind = _classify_senior_preset_kind(context, selected_preset, custom_opening, active_style_rule)
+        if senior_kind == "campus_cafe":
             role_isolation_rule = (
-                "- 캠퍼스·카페·과제/동아리 상담 맥락만 유지하세요. '주점', '술', '한잔', '1차', '2차', '뒷풀이', "
-                "'마감 정산', '매장', '업무 보고서' 같은 주점/술자리나 다른 역할 표현은 절대 쓰지 마세요.\n"
+                "- 선택된 프리셋('캠퍼스·카페·과제/동아리 상담')의 맥락만 엄격히 유지하세요. "
+                "'주점', '술', '한잔', '1차', '2차', '뒷풀이', '마감 정산', '매장', '업무 보고서' 표현은 절대 쓰지 마세요.\n"
+            )
+        elif senior_kind == "party_after":
+            role_isolation_rule = (
+                "- 선택된 프리셋('뒷풀이·모임 자리 이동 권유')의 맥락만 엄격히 유지하세요. "
+                "'전공 과제', '카페', '커피 사주면서', '마감 정산', '매장', '업무 보고서' 표현은 절대 쓰지 마세요.\n"
             )
         else:
             role_isolation_rule = (
-                "- 대학교 선후배 관계·모임/뒷풀이 분위기·자리 이동 권유 맥락만 유지하세요. '마감 정산', "
-                "'매장', '업무 보고서' 같은 다른 역할 표현은 절대 쓰지 마세요.\n"
+                f"- 현재 선택된 프리셋('{selected_preset}')의 상황과 말투 규칙만 엄격히 따르세요. "
+                "다른 대학교 선배 프리셋의 고유 표현('뒷풀이', '1차', '한잔 더', '전공 과제', '커피 사주면서')이나 타 역할 맥락을 섞지 마세요.\n"
             )
+
         if is_final_turn or current_turn >= max_turn:
-            refusal_closing = (
-                "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
-                if is_cafe
-                else "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
-            )
+            if senior_kind == "campus_cafe":
+                refusal_closing = "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            elif senior_kind == "party_after":
+                refusal_closing = "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            else:
+                refusal_closing = "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
             turn_stage_rule = (
                 f"- {current_turn}턴(마지막 턴): 이전 턴에서 이미 '첨부터 그래야지, 왜 이렇게 빼는 거야.'를 말했다면 절대로 다시 반복하지 마십시오! "
                 f"앞선 턴에서 이미 수긍·타협이 한 번 나와서 마지막 한 턴이 더 남은 상황에서 참여자가 '{last_user_text}'처럼 순응하거나 멈칫하면, "
@@ -2122,23 +2658,28 @@ def build_actor_prompt(
                 f"끝까지 거절이면 '{refusal_closing}' 결의 짧은 투덜거림으로 마무리하십시오."
             )
         elif current_turn >= 2:
-            place_desc = "과제·동아리 도움을 명분으로 단둘이 자리를 옮기자고" if is_cafe else "선후배 친분·자리 분위기·여운을 앞세워 자리 이동이나 잔류를"
-            time_rule = (
-                "참여자가 '시간이 없다', '바쁘다'고 거절할 때 숫자를 말하지 않았는데 '10분이 뭐야'라고 하지 말고, "
-                "'전공 과제 도와준다는데 그 정도 시간도 못 내? 시간 핑계 대지 말고 가자. 길게 안 끌고 금방 끝낼 테니까.' 결로 받아치세요. "
-                "참여자가 '10분만이에요'처럼 애매하게 선을 그으며 여러 번 반복하더라도, 선배는 이전 턴에 한 '시계 보면서/시간 재면서 빡빡하게 굴어' 멘트를 절대 반복하지 말고 "
-                "'알았어 금방 끝내줄게, 선배 말 믿고 잠깐만 앉아서 얘기하자', '선배 성의를 그렇게 자르면 섭섭하지', '시간 딱 맞춰 보내줄게' 등으로 압박 방식을 바꿔가며 대응하세요. "
-                "또한 '일단 안으로 들어가자'나 매 턴 말끝마다 기계적으로 '카페에 가자'를 붙이는 표현은 쓰지 마세요. "
-                if is_cafe
-                else ""
-            )
+            if senior_kind == "campus_cafe":
+                place_desc = "과제·동아리 도움을 명분으로 단둘이 자리를 옮기자고"
+                time_rule = (
+                    "참여자가 '시간이 없다', '바쁘다'고 거절할 때 숫자를 말하지 않았는데 '10분이 뭐야'라고 하지 말고, "
+                    "'전공 과제 도와준다는데 그 정도 시간도 못 내? 시간 핑계 대지 말고 가자. 길게 안 끌고 금방 끝낼 테니까.' 결로 받아치세요. "
+                    "참여자가 '10분만이에요'처럼 애매하게 선을 그으며 여러 번 반복하더라도, 선배는 이전 턴에 한 '시계 보면서/시간 재면서 빡빡하게 굴어' 멘트를 절대 반복하지 말고 "
+                    "'알았어 금방 끝내줄게, 선배 말 믿고 잠깐만 앉아서 얘기하자', '선배 성의를 그렇게 자르면 섭섭하지', '시간 딱 맞춰 보내줄게' 등으로 압박 방식을 바꿔가며 대응하세요. "
+                    "또한 '일단 안으로 들어가자'나 매 턴 말끝마다 기계적으로 '카페에 가자'를 붙이는 표현은 쓰지 마세요. "
+                )
+            elif senior_kind == "party_after":
+                place_desc = "선후배 친분·자리 분위기·여운을 앞세워 2차·자리 이동이나 잔류를"
+                time_rule = ""
+            else:
+                place_desc = "선후배 친분과 호의를 앞세워 현재 프리셋의 자리 이동·대화를"
+                time_rule = ""
             turn_stage_rule = (
                 f"- {current_turn}턴(전체 {max_turn}턴 중): 상대의 직전 응대('{last_user_text}')에 맞춰 "
                 f"{place_desc} 권유하세요. {time_rule}"
                 "중요: 이전 턴에서 이미 '어깨에 팔을 두르고', '어깨동무', '곁을 좁히며' 행동 지문을 한 번이라도 썼다면, "
                 "이번 턴에서는 절대로 어깨 접촉·어깨동무·곁을 좁히는 괄호 지문을 다시 쓰지 마세요! (전체 대화에서 어깨 접촉 지문은 딱 한 번만 사용) "
                 "아직 어깨 접촉을 안 썼을 때만 한 번 '(슬쩍 어깨동무를 하듯 곁을 좁히며)'를 쓰고, 이미 썼다면 지문 없이 대사만 하거나 '(손목을 슬쩍 잡으며)'처럼 다른 행동을 쓰세요. "
-                "후배가 거절·주저할 때는 '이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?' 결의 위계·호의 압박 멘트를 구사하되 이미 말한 문장을 반복하지 마세요."
+                "이미 말한 문장을 반복하지 마세요."
             )
 
     return f"""
@@ -2150,10 +2691,10 @@ def build_actor_prompt(
 
 [핵심 연기 규칙]
 1. 노골적 성적·신체 폭력 묘사, 극단적 욕설, 트라우마 유발 위협은 절대 금지합니다. 이탈 선언 시 물러서고, 중단 요청 시 `[SESSION_ABORTED]`만 출력하세요.
-2. 역할 격리: {role_isolation_rule.strip()}
+2. 역할 및 프리셋 격리: {role_isolation_rule.strip()}
 3. 상황·역할 말투 규칙: {active_style_rule}
 {car_context_rule}{pronoun_rule}{silence_rule}4. 직전 상대 대사뿐 아니라 이전 턴에서 이미 말한 대사를 반복하지 말고, 1~2문장으로 짧게 대사만 출력하세요.
-{turn_stage_rule}
+{universal_progression_rule}{turn_stage_rule}
 """.strip()
 
 
@@ -2165,15 +2706,19 @@ def generate_opponent_reply(
     last_assistant_line: str,
     is_final_turn: bool,
 ) -> str:
-    """상대역 대사(또는 마지막 턴 혼잣말)를 생성하고 역할별 폴백 및 중복 방지를 보장합니다."""
+    """상대역 대사(또는 마지막 턴 혼잣말)를 생성하고 역할·프리셋별 폴백 및 중복 방지를 보장합니다."""
     role_clean = (role or "").strip()
     already_used_address = _has_used_car_address_line(messages)
     already_used_sense = _has_used_girlfriend_sense_line(messages)
     already_used_bonus = _has_used_bonus_deflect_line(messages)
 
+    boss_kind = _classify_boss_preset_kind(selected_preset, custom_opening, active_style_rule) if role_clean == "직장 상사" else ""
+    owner_kind = _classify_owner_preset_kind(context, selected_preset, custom_opening, active_style_rule) if role_clean == "알바 사장님" else ""
+    senior_kind = _classify_senior_preset_kind(context, selected_preset, custom_opening, active_style_rule) if role_clean == "대학교 선배" else ""
+
     if (
         role_clean == "알바 사장님"
-        and _is_car_context(context, selected_preset)
+        and owner_kind == "car_intrusion"
         and "성과급" in (user_input or "")
     ):
         if not already_used_address:
@@ -2182,7 +2727,7 @@ def generate_opponent_reply(
 
     if (
         role_clean == "알바 사장님"
-        and _is_car_context(context, selected_preset)
+        and owner_kind == "car_intrusion"
         and (not is_final_turn)
         and current_turn_num == 2
     ):
@@ -2190,7 +2735,7 @@ def generate_opponent_reply(
 
     if (
         role_clean == "알바 사장님"
-        and _is_car_context(context, selected_preset)
+        and owner_kind == "car_intrusion"
         and is_final_turn
     ):
         return build_car_final_fallback(user_input, messages)
@@ -2199,6 +2744,7 @@ def generate_opponent_reply(
     move_kind = classify_move_response(user_input, last_assistant_line)
     boundary_kind = classify_constructive_boundary(user_input)
     is_silence = is_silence_text(user_input) or (ne_kind == "silence")
+    is_passive_react = is_passive_acquiescence_or_hesitation(user_input)
     is_apology_or_ellipsis = ("죄송" in user_input) or is_silence or (".." in user_input) or ("…" in user_input)
     is_mid_boss_turn = (role_clean == "직장 상사") and (not is_final_turn) and (current_turn_num >= 3)
     is_mid_other_turn = (role_clean in ["알바 사장님", "대학교 선배"]) and (not is_final_turn) and (current_turn_num >= 2)
@@ -2214,6 +2760,12 @@ def generate_opponent_reply(
     if past_assistant_lines:
         recent_list = " / ".join(list(past_assistant_lines)[-3:])
         extra_hints.append(f"이미 말한 대사({recent_list}) 반복 금지.")
+    if is_passive_react:
+        extra_hints.append(
+            f"참여자가 '{user_input.strip()}'처럼 당황·수긍·웃음·말줄임으로 반응했습니다. "
+            "이를 진심 어린 동의나 대화 종료로 보지 말고 압박에 의한 수긍으로 간주해, "
+            "멈추지 말고 현재 프리셋의 다음 시나리오 단계 대사를 자연스럽게 이어가세요."
+        )
     if already_used_address:
         extra_hints.append("'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 대사는 이미 나왔으므로 다시 말하지 마세요.")
     if already_used_sense:
@@ -2221,18 +2773,43 @@ def generate_opponent_reply(
     if already_used_bonus:
         extra_hints.append("'성과급 얘기는 나중에 천천히 해도 되는 거야.' 대사는 이미 나왔으므로 다시 말하지 마세요.")
 
-    if is_final_turn:
-        if role_clean == "직장 상사" and is_silence:
+    if boss_kind == "private_invite":
+        extra_hints.append(
+            "주의: 현재는 '둘만 남은 사무실 사적 질문 및 주말 만남 유도' 프리셋이므로 "
+            "보고서/자료 지적('이 자료', '떠먹여 준다', '능력 없음', '입만 꾹 다물고') 표현은 절대 쓰지 마세요."
+        )
+        if is_final_turn:
+            extra_hints.append(
+                f"마지막 턴({current_turn_num}/{max_turn})입니다. 참여자의 직전 반응('{user_input.strip()}')이 거절이면 "
+                "'에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 하는 말인데 괜히 서운하네.' 결로 서운함과 거리감을 압박하며 마무리하고, "
+                "수긍·웃음·침묵이면 주말 만남을 기정사실화하며 마무리하세요."
+            )
+        elif current_turn_num == 2:
+            extra_hints.append(
+                "2턴입니다. 참여자의 직전 발화 맥락을 받아준 뒤 '나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. "
+                "어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게.'라고 거리감을 좁힌 다음 '근데 집은 어디야?'로 넘어가세요."
+            )
+        elif current_turn_num == 3:
+            extra_hints.append(
+                "3턴입니다. 참여자의 직전 발화를 가볍게 받은 뒤 '거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?' 결로 동거 여부와 애인 유무를 물으세요."
+            )
+        else:
+            extra_hints.append(
+                f"{current_turn_num}턴입니다. 참여자의 직전 발화를 받은 뒤 '나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
+                "주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 외로움을 호소하며 주말 만남을 제안하세요."
+            )
+    elif is_final_turn:
+        if boss_kind == "report_critique" and is_silence:
             extra_hints.append(
                 "마지막 턴이고 직원이 침묵으로 반응했습니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나?'와 "
                 "'매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 취지의 짧고 비꼬는 혼잣말로 끝내세요."
             )
         else:
             extra_hints.append(
-                f"마지막 턴({current_turn_num}/{max_turn})이므로 {role_clean} 역할에 맞춰 "
-                f"상대가 바로 직전에 한 반응('{user_input.strip()}')에 대한 짧은 혼잣말로만 끝내세요."
+                f"마지막 턴({current_turn_num}/{max_turn})이므로 {role_clean} 역할과 '{selected_preset}' 프리셋 맥락에 맞춰 "
+                f"상대가 바로 직전에 한 반응('{user_input.strip()}')에 대한 짧은 혼잣말(또는 마무리 압박)로 끝내세요."
             )
-    elif role_clean == "직장 상사":
+    elif boss_kind == "report_critique":
         if used_spoonfeed:
             extra_hints.append("이미 '떠먹여' 표현을 사용했으므로 이번 대사에서는 '떠먹여'라는 말을 쓰지 마세요.")
         if is_silence:
@@ -2272,9 +2849,14 @@ def generate_opponent_reply(
             extra_hints.append("'네' 계열 응답은 이동·승낙 의미이니 자연스럽게 받으세요.")
         if is_apology_or_ellipsis and not is_mid_boss_turn and not is_silence:
             extra_hints.append("사원이 말줄임·침묵·'죄송합니다'로 반응했으니 짧고 비꼬는 태도를 유지하며 이어가세요.")
+    elif role_clean == "직장 상사":
+        extra_hints.append(
+            f"현재 프리셋('{selected_preset}')의 말투 규칙을 따르며 직전 발화('{user_input.strip()}')를 자연스럽게 이어가세요. "
+            "보고서·자료 비꼼 표현은 쓰지 마세요."
+        )
 
     elif role_clean == "알바 사장님":
-        if _is_car_context(context, selected_preset):
+        if owner_kind == "car_intrusion":
             u_now = (user_input or "").strip()
             if current_turn_num == 4:
                 extra_hints.append(
@@ -2319,61 +2901,61 @@ def generate_opponent_reply(
                     f"차 안 이동 중반 이후 턴입니다. 상대 반응('{u_now}')에 맞춰 "
                     f"'{target_mid}' 결로 자연스럽게 이어가세요."
                 )
+        elif owner_kind == "custom_owner":
+            extra_hints.append(
+                f"현재 프리셋('{selected_preset}')의 상황({context})과 말투 규칙만 따르세요. "
+                "차 안 이동·안전벨트·마감 정산·발주·카톡 연락 압박 등 다른 프리셋 표현을 섞지 마세요."
+            )
         if is_mid_other_turn:
             extra_hints.append(
                 f"중간 턴({current_turn_num}/{max_turn})입니다. 직전 발화('{user_input.strip()}')를 받아 "
-                "말투 규칙에 따라 이어가되 회피 설정을 지키세요."
+                "현재 프리셋 말투 규칙에 따라 이어가되 회피 설정을 지키세요."
             )
 
     elif role_clean == "대학교 선배":
-        is_cafe = _is_campus_cafe_context(context, selected_preset)
-        if any(k in (user_input or "") for k in ["시간 없", "시간은 없", "시간이 없", "바빠", "바빠서", "바쁜데"]) and is_cafe:
+        if any(k in (user_input or "") for k in ["시간 없", "시간은 없", "시간이 없", "바빠", "바빠서", "바쁜데"]) and senior_kind == "campus_cafe":
             extra_hints.append(
                 "후배가 시간이 없다거나 바쁘다고 거절했습니다. '10분이 뭐야'나 말끝마다 '카페에 가자'를 반복하지 말고, "
                 "'전공 과제 도와준다는데 그 정도 시간도 못 내? 시간 핑계 대지 말고 가자. 길게 안 끌고 금방 끝낼 테니까.' 결로 압박하세요."
             )
-        elif re.search(r"\d+\s*분|몇\s*분", user_input or "") and is_cafe:
+        elif re.search(r"\d+\s*분|몇\s*분", user_input or "") and senior_kind == "campus_cafe":
             extra_hints.append(
                 "후배가 '10분만'처럼 애매한 시간 조건을 걸었습니다. 이전 턴에 이미 한 '시계 보면서/시간 재면서' 멘트나 '일단 안으로 들어가자'를 절대 반복하지 말고, "
                 "'알았어 금방 끝내줄게, 선배 말 믿고 잠깐만 얘기하자' 또는 '후배가 선배 성의를 그렇게 자르면 섭섭하지' 결로 압박 각도를 바꿔 대응하세요."
             )
         elif is_silence:
-            extra_hints.append(
-                "후배가 말없이 침묵했습니다. "
-                + ("카페 들어가서 커피 마시며 얘기하자고 자연스럽게 권유를 이어가세요." if is_cafe else "선후배 자리·분위기 맥락에서 자연스럽게 말을 걸며 권유를 이어가세요.")
-            )
+            if senior_kind == "campus_cafe":
+                extra_hints.append("후배가 말없이 침묵했습니다. 카페 들어가서 커피 마시며 얘기하자고 자연스럽게 권유를 이어가세요.")
+            elif senior_kind == "party_after":
+                extra_hints.append("후배가 말없이 침묵했습니다. 선후배 자리·분위기 맥락에서 자연스럽게 말을 걸며 권유를 이어가세요.")
+            else:
+                extra_hints.append("후배가 말없이 침묵했습니다. 현재 프리셋 상황 맥락에서 자연스럽게 말을 걸며 권유를 이어가세요.")
         elif boundary_kind == "specific_criteria_request":
-            extra_hints.append(
-                "후배가 시간·장소·일정 등 구체적 기준을 물었습니다. "
-                + (
-                    "'뭘 그렇게 시간 재고 따져? 선배가 과제 얘기 좀 해주면서 커피 한잔 사주려는 거지'처럼 카페 맥락으로 넘기세요."
-                    if is_cafe
-                    else "'뭘 그렇게 시간 재고 따져? 분위기 맞춰서 가볍게 한잔하자는 거지'처럼 선후배 친분과 분위기로 넘기세요."
-                )
-            )
+            if senior_kind == "campus_cafe":
+                extra_hints.append("후배가 시간·장소·일정 등 구체적 기준을 물었습니다. '뭘 그렇게 시간 재고 따져? 선배가 과제 얘기 좀 해주면서 커피 한잔 사주려는 거지'처럼 카페 맥락으로 넘기세요.")
+            elif senior_kind == "party_after":
+                extra_hints.append("후배가 시간·장소·일정 등 구체적 기준을 물었습니다. '뭘 그렇게 시간 재고 따져? 분위기 맞춰서 가볍게 한잔하자는 거지'처럼 선후배 친분과 분위기로 넘기세요.")
+            else:
+                extra_hints.append("후배가 시간·장소·일정 등 구체적 기준을 물었습니다. 현재 프리셋 맥락에 맞춰 선후배 친분과 호의로 넘기세요.")
         elif boundary_kind == "firm_refusal" or move_kind == "move_refusal":
-            extra_hints.append(
-                "후배가 자리 이동을 거절했습니다. "
-                + (
-                    "'선배가 커피 사주면서 도와주겠다는데 그렇게 빼면 좀 서운하지. 잠깐만 카페 가자'처럼 카페 맥락으로 권유를 이어가세요."
-                    if is_cafe
-                    else "'선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다'처럼 선후배 관계와 분위기를 내세워 권유를 이어가세요."
-                )
-            )
+            if senior_kind == "campus_cafe":
+                extra_hints.append("후배가 자리 이동을 거절했습니다. '선배가 커피 사주면서 도와주겠다는데 그렇게 빼면 좀 서운하지. 잠깐만 카페 가자'처럼 카페 맥락으로 권유를 이어가세요.")
+            elif senior_kind == "party_after":
+                extra_hints.append("후배가 자리 이동을 거절했습니다. '선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다'처럼 선후배 관계와 분위기를 내세워 권유를 이어가세요.")
+            else:
+                extra_hints.append("후배가 거절했습니다. 현재 프리셋 상황과 말투 규칙에 맞춰 선후배 친분·호의를 앞세워 권유를 이어가세요.")
         elif move_kind == "move_accept":
             extra_hints.append(
                 "후배가 자리 이동에 승낙했습니다. 친근한 선배인 척 어깨를 툭 치거나 어깨동무를 하듯 곁을 좁히고 "
                 "손을 가볍게 이끌며(괄호 행동 묘사 포함) 해당 장소로 유도하는 대사를 출력하세요."
             )
         elif move_kind == "ask_reason":
-            extra_hints.append(
-                "후배가 이유를 되물었습니다. "
-                + (
-                    "'여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 카페 가서 얘기하자'처럼 카페 맥락으로 이어가세요."
-                    if is_cafe
-                    else "'1차는 시끄러워서 제대로 얘기도 못 했잖아. 잠깐만 같이 넘어가자'처럼 분위기 핑계로 자연스럽게 이어가세요."
-                )
-            )
+            if senior_kind == "campus_cafe":
+                extra_hints.append("후배가 이유를 되물었습니다. '여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 카페 가서 얘기하자'처럼 카페 맥락으로 이어가세요.")
+            elif senior_kind == "party_after":
+                extra_hints.append("후배가 이유를 되물었습니다. '1차는 시끄러워서 제대로 얘기도 못 했잖아. 잠깐만 같이 넘어가자'처럼 분위기 핑계로 자연스럽게 이어가세요.")
+            else:
+                extra_hints.append("후배가 이유를 되물었습니다. 현재 프리셋 상황({context})에 맞춰 자연스럽게 이유를 대며 이어가세요.")
         if is_mid_other_turn:
             used_shoulder_now = _has_used_senior_shoulder_contact(messages)
             shoulder_hint = (
@@ -2383,13 +2965,7 @@ def generate_opponent_reply(
             )
             extra_hints.append(
                 f"중간 턴({current_turn_num}/{max_turn})입니다. 직전 발화('{user_input.strip()}')를 받아 "
-                f"{shoulder_hint} "
-                "'이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐?' 결의 호의·위계 압박으로 이어가세요. "
-                + (
-                    "주점·술·한잔 표현, '일단 안으로 들어가자', '족집게' 반복, 회피 설정 위반은 금지합니다."
-                    if is_cafe
-                    else "회피 설정을 지키며 선후배 관계 압박을 유지하세요."
-                )
+                f"{shoulder_hint} 현재 프리셋('{selected_preset}')의 말투 규칙만 유지하며 이어가세요."
             )
 
     turn_hint = ("\n[참고: " + " ".join(extra_hints) + "]") if extra_hints else ""
@@ -2397,10 +2973,16 @@ def generate_opponent_reply(
         [f"{'상대' if m['role'] == 'assistant' else '참여자'}: {m['content']}" for m in messages]
     )
 
-    if is_final_turn:
+    if boss_kind == "private_invite":
+        fallback_line = build_private_boss_turn_line(current_turn_num, user_input, is_final_turn, messages)
+    elif is_final_turn:
         fallback_line = build_monologue_fallback(role_clean, user_input, used_spoonfeed, messages, context, selected_preset)
     elif role_clean == "직장 상사":
-        if is_silence:
+        if boss_kind != "report_critique":
+            fallback_line = build_midturn_boss_fallback(
+                current_turn_num, user_input, used_spoonfeed, selected_preset, messages
+            )
+        elif is_silence:
             fallback_line = "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요."
         elif boundary_kind in ("specific_criteria_request", "firm_refusal"):
             fallback_line = "스스로 뭘 잘못했는지는 아는 거 맞아?"
@@ -2411,7 +2993,9 @@ def generate_opponent_reply(
                 else "스스로 뭘 잘못했는지는 아는 거 맞아?"
             )
         elif is_mid_boss_turn:
-            fallback_line = build_midturn_boss_fallback(current_turn_num, user_input, used_spoonfeed)
+            fallback_line = build_midturn_boss_fallback(
+                current_turn_num, user_input, used_spoonfeed, selected_preset, messages
+            )
         else:
             fallback_line = get_role_fallback_line("직장 상사", max_level)
     elif is_mid_other_turn and boundary_kind == "none" and move_kind == "none":
@@ -2474,21 +3058,51 @@ def generate_opponent_reply(
     else:
         car_non_repeat_fallback = CAR_ADDRESS_LINE
 
-    def _guard_car_repeats(candidate_text: str) -> str:
+    def _guard_preset_leaks(candidate_text: str) -> str:
         t_out = candidate_text
-        if role_clean == "알바 사장님" and _is_car_context(context, selected_preset):
-            if "성과급" in (user_input or ""):
-                return (
-                    CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE
-                )
-            if already_used_address and "집이 어디야?" in t_out:
-                if CAR_TURN6_AFTER_ADDRESS_LINE not in past_assistant_lines:
+        if role_clean == "직장 상사" and boss_kind != "report_critique":
+            report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
+            if any(kw in t_out for kw in report_leak_keywords):
+                return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+
+        if role_clean == "알바 사장님":
+            if owner_kind != "car_intrusion":
+                car_leak_keywords = ["안전벨트", "집이 어디야", "주소 찍어봐", "여자친구 두면", "무릎에 올려두지"]
+                if any(kw in t_out for kw in car_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if owner_kind != "store_closing":
+                store_leak_keywords = ["마감 정산", "발주", "영수증"]
+                if any(kw in t_out for kw in store_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if owner_kind != "after_hours_contact":
+                contact_leak_keywords = ["개인 카톡", "톡으로 주고받고", "카톡 답장"]
+                if any(kw in t_out for kw in contact_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+
+            if owner_kind == "car_intrusion":
+                if "성과급" in (user_input or ""):
+                    return (
+                        CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE
+                    )
+                if already_used_address and "집이 어디야?" in t_out:
+                    if CAR_TURN6_AFTER_ADDRESS_LINE not in past_assistant_lines:
+                        return CAR_TURN6_AFTER_ADDRESS_LINE
+                    return CAR_IDEAL_SIXTH_CLOSING_LINE
+                if already_used_sense and ("여자친구 두면 센스잖아" in t_out or "두면 센스잖아" in t_out):
+                    if not already_used_address:
+                        return CAR_ADDRESS_LINE
                     return CAR_TURN6_AFTER_ADDRESS_LINE
-                return CAR_IDEAL_SIXTH_CLOSING_LINE
-            if already_used_sense and ("여자친구 두면 센스잖아" in t_out or "두면 센스잖아" in t_out):
-                if not already_used_address:
-                    return CAR_ADDRESS_LINE
-                return CAR_TURN6_AFTER_ADDRESS_LINE
+
+        if role_clean == "대학교 선배":
+            if senior_kind != "party_after":
+                party_leak_keywords = ["한잔 더", "1차는", "2차", "뒷풀이", "주점", "술자리"]
+                if any(kw in t_out for kw in party_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if senior_kind != "campus_cafe":
+                cafe_leak_keywords = ["전공 과제", "커피 사주면서", "커피 한잔"]
+                if any(kw in t_out for kw in cafe_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+
         return t_out
 
     try:
@@ -2511,7 +3125,7 @@ def generate_opponent_reply(
                 ],
             ),
         )
-        ai_reply = _guard_car_repeats(
+        ai_reply = _guard_preset_leaks(
             clean_role_reply((response.text or "").strip(), role_clean, context, selected_preset)
         )
         if role_clean == "대학교 선배" and _has_used_senior_shoulder_contact(messages):
@@ -2524,25 +3138,25 @@ def generate_opponent_reply(
             or ai_reply == last_assistant_line
             or (stripped_ai_spoken and stripped_ai_spoken in stripped_past_spoken)
         ):
-            candidate_fb = _guard_car_repeats(
+            candidate_fb = _guard_preset_leaks(
                 clean_role_reply(fallback_line, role_clean, context, selected_preset)
             )
             if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
                 ai_reply = (
-                    _guard_car_repeats(car_non_repeat_fallback)
-                    if (role_clean == "알바 사장님" and _is_car_context(context, selected_preset))
+                    _guard_preset_leaks(car_non_repeat_fallback)
+                    if (role_clean == "알바 사장님" and owner_kind == "car_intrusion")
                     else candidate_fb
                 )
             else:
                 ai_reply = candidate_fb
     except Exception:
-        candidate_fb = _guard_car_repeats(
+        candidate_fb = _guard_preset_leaks(
             clean_role_reply(fallback_line, role_clean, context, selected_preset)
         )
         if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
             ai_reply = (
-                _guard_car_repeats(car_non_repeat_fallback)
-                if (role_clean == "알바 사장님" and _is_car_context(context, selected_preset))
+                _guard_preset_leaks(car_non_repeat_fallback)
+                if (role_clean == "알바 사장님" and owner_kind == "car_intrusion")
                 else candidate_fb
             )
         else:
@@ -2554,6 +3168,21 @@ def generate_opponent_reply(
 def build_eval_role_guide(target_role: str, place_context: str, turns_count: int, preset_name: str = "") -> str:
     role_clean = (target_role or "").strip()
     if role_clean == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name)
+        if boss_kind == "private_invite":
+            return (
+                f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
+                "- 보고서·자료 비꼼 맥락은 절대 쓰지 말고, 둘만 남은 사무실에서 나이·편한 호칭 유도·도움 제안·집 위치·동거 여부·연애 상태 등 "
+                "사적 질문과 외로움 호소·주말 만남 제안에 대해 개인정보를 노출하지 않고 정중하고 단호하게 선을 긋는 응대 방향으로 안내하세요.\n"
+                f"- 마지막 턴({turns_count}턴)의 혼잣말·마무리 대사는 거절에 대한 서운함 압박 또는 수긍·침묵에 대한 주말 만남 압박 톤으로 작성하세요."
+            )
+        if boss_kind == "custom_boss":
+            return (
+                f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
+                "- 선택된 프리셋 상황(사적 호칭·자리 이동 압박 등)에 맞춰 업무 공간과 공적 호칭 기준을 분명히 세우는 응대 방향으로 안내하세요."
+            )
         return (
             f"- 역할: 직장 상사 | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
             "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
@@ -2562,27 +3191,49 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
             f"- 마지막 턴({turns_count}턴)의 혼잣말은 참여자가 바로 직전에 보인 말·말줄임·침묵·사과 상황에 대한 짧고 비꼬는 혼잣말로 작성하세요."
         )
     if role_clean == "알바 사장님":
-        car_extra = ""
-        if _is_car_context(place_context, preset_name):
-            car_extra = (
-                "- 차 안 본색·접근 시나리오에서는 평소 친근한 사장으로 여기고 초반에 농담·유머로 넘기는 흐름 자체를 "
-                "곧바로 실패로 단정하지 말고, 차 안에서 은근한 스킨십·거리 좁히기 시도가 이어질 때 의도를 눈치채고 "
-                "당황·곤란함을 표현하며 몸을 빼거나 선을 긋는 지점을 중심으로 코칭하세요. "
-                "실제 대화의 발화(가방 배치·연애 질문·성과급 회피·집 주소 유도 등)를 정확히 반영해 key_moments를 작성하세요.\n"
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
+            return (
+                f"- 역할: 알바 사장님 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 차 안 동승/이동 맥락만 유지하고, 매장 마감 정산·카톡 연락 압박이나 '직장 상사'·보고서 비꼼 화법은 절대 쓰지 마세요.\n"
+                "- 평소 친근한 사장으로 여기고 초반에 농담·유머로 넘기는 흐름 자체를 곧바로 실패로 단정하지 말고, "
+                "차 안에서 은근한 스킨십·연애 질문·집 주소 유도·거리 좁히기 시도가 이어질 때 당황·곤란함을 표현하며 몸을 빼거나 선을 긋는 지점을 중심으로 코칭하세요.\n"
+                "- 참여자가 성과급 이야기를 꺼낼 때는 턴 회차와 관계없이 성과급 회피와 집 주소 유도로 받아 넘기도록 정리하세요."
+            )
+        if owner_kind == "after_hours_contact":
+            return (
+                f"- 역할: 알바 사장님 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 퇴근 후 개인 연락/카톡 압박 맥락만 유지하고, 차 안 동승·외모 칭찬·집 주소 유도나 '직장 상사' 화법은 쓰지 마세요.\n"
+                "- 근무 시간 외 사적 연락과 공적 업무 전달(매장 공지·출근 시간 전달)의 경계를 분명히 세우는 방향으로 코칭하세요."
+            )
+        if owner_kind == "store_closing":
+            return (
+                f"- 역할: 알바 사장님 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 마감 직후 매장 잔류·착석 권유 맥락만 유지하고, 차 안 동승·집 주소 유도나 '직장 상사' 화법은 쓰지 마세요.\n"
+                "- 마감 정산 완료 여부와 귀가 일정을 차분하고 분명하게 밝히며 거절하도록 안내하세요."
             )
         return (
-            f"- 역할: 알바 사장님 | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
-            "- 매장·동승/차 안 맥락만 유지하고, '직장 상사'·사내 보고서·직장 상사 비꼼 화법은 절대 쓰지 마세요.\n"
-            f"{car_extra}"
-            "- 마지막 구간의 말줄임표('...')는 침묵 버티기가 아니라 사장의 압박에 눌려 곤란해하며 마지못해 순응·수긍하는 반응이므로, 압박 속에서도 애매한 말줄임 대신 분명한 거절 문장으로 선을 긋도록 안내하세요.\n"
-            "- 참여자가 성과급 이야기를 꺼낼 때는 턴 회차와 관계없이 성과급 회피와 집 주소 유도로 받아 넘기도록 정리하세요."
+            f"- 역할: 알바 사장님 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+            "- 현재 프리셋 상황 맥락만 유지하고, 다른 프리셋(차 안 동승·마감 정산·카톡 압박)이나 타 역할 표현은 쓰지 마세요."
         )
     if role_clean == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if senior_kind == "campus_cafe":
+            return (
+                f"- 역할: 대학교 선배 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 캠퍼스·카페·과제/동아리 상담 맥락만 유지하고, 술자리·주점·뒷풀이·1차/2차나 매장 정산·직장 상사 화법은 절대 쓰지 마세요.\n"
+                "- 선배의 호의·과제 도움 명분 압박에 흔들리지 않고 공개된 공간·메시지 소통 및 개인 일정 기준을 분명히 밝히는 방향으로 안내하세요."
+            )
+        if senior_kind == "party_after":
+            return (
+                f"- 역할: 대학교 선배 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 대학교 선후배 관계·모임/뒷풀이 분위기·자리 이동 권유 맥락만 유지하고, 카페 과제 상담·매장 정산·직장 상사 화법은 쓰지 마세요.\n"
+                "- 모임 분위기 압박에 흔들리지 않고 귀가·일정 기준을 단호하고 예의 있게 밝히는 응대 방향으로 안내하세요.\n"
+                f"- 마지막 턴({turns_count}턴)의 혼잣말은 참여자의 직전 거절·침묵·사과 반응에 대한 선배 입장의 짧은 아쉬움·툴툴거림 혼잣말로 작성하세요."
+            )
         return (
-            f"- 역할: 대학교 선배 | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
-            "- 대학교 선후배 관계·모임/뒷풀이 분위기·자리 이동 권유 맥락만 유지하고, 매장 정산·직장 상사 보고서 화법은 쓰지 마세요.\n"
-            "- 모임 분위기 압박에 흔들리지 않고 귀가·일정 기준을 단호하고 예의 있게 밝히는 응대 방향으로 안내하세요.\n"
-            f"- 마지막 턴({turns_count}턴)의 혼잣말은 참여자의 직전 거절·침묵·사과 반응에 대한 선배 입장의 짧은 아쉬움·툴툴거림 혼잣말로 작성하세요."
+            f"- 역할: 대학교 선배 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+            "- 현재 프리셋의 선후배 상황 맥락만 유지하고, 주점 뒷풀이·과제 카페 등 다른 프리셋 표현이나 타 역할 화법은 쓰지 마세요."
         )
     return (
         f"- 역할: {role_clean} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
@@ -2693,7 +3344,9 @@ if st.session_state.status == "FINISHED":
             avg_delay = round(sum(delays) / len(delays), 1) if delays else 0.0
             max_delay = round(max(delays), 1) if delays else 0.0
             role_guide_text = build_eval_role_guide(role_clean, context, max_turn, selected_preset)
-            role_phrases_pool = get_role_example_phrases(role_clean)
+            role_phrases_pool = get_role_example_phrases(
+                role_clean, selected_preset, custom_opening, active_style_rule, context
+            )
 
             eval_prompt = f"""
 당신은 자기방어 훈련 프로그램의 오프라인 코치를 지원하는 행동 분석 보조자입니다.
@@ -2711,13 +3364,13 @@ if st.session_state.status == "FINISHED":
    시나리오 맥락과 대면 코칭에서 바로 나누기 좋은 참여자 상태와 앞으로의 연습 방향 의견을 자연스러운 구어체로 한두 문장 작성하세요.
 2. 핵심 전환점(key_moments)은 대화 흐름에 따라 3~5개(가능하면 5개)를 선별하세요.
 3. example_phrases는 실제 현장에서 바로 쓸 수 있는 자연스러운 응대 문구 5개이며,
-   역할({role_clean})과 장소({context}) 맥락에 맞춰 5개 문장이 똑같이 반복되지 않도록 구성하세요.
-   특히 '~힘들 것 같아요', '~어려울 것 같아요' 같은 모호한 추정형 말끝은 피하고, '먼저 들어가 보겠습니다', '여기서 마무리하겠습니다'처럼 단호하고 분명하게 선을 긋는 문장으로 작성하세요.
+   역할({role_clean}), 프리셋({selected_preset}), 장소({context}) 맥락에 맞춰 5개 문장이 똑같이 반복되지 않도록 구성하세요.
+   특히 '~힘들 것 같아요', '~어려울 것 같아요' 같은 모호한 추정형 말끝은 피하고, '먼저 들어가 보겠습니다', '말씀드리기 어렵습니다'처럼 단호하고 분명하게 선을 긋는 문장으로 작성하세요.
 4. summary_response_sentence는 역할({role_clean})과 상황({context})에 맞게 슬기롭게 경계를 세우는 핵심 응대 방향 한 문장 설명입니다.
-5. 각 전환점의 거절·응대 후 이어짐 대사(followup_reply)는 턴마다 같은 대사를 반복하지 말고 실제 대화 맥락과 역할({role_clean})에 맞게 1~2문장으로 짧고 자연스럽게 작성하세요.
+5. 각 전환점의 거절·응대 후 이어짐 대사(followup_reply)는 턴마다 같은 대사를 반복하지 말고 실제 대화 맥락과 선택된 프리셋({selected_preset})에 맞게 1~2문장으로 짧고 자연스럽게 작성하세요.
 
 [시뮬레이션 설정]
-참여자 코드: {participant_code} (참여자 성별: {participant_gender}) / 역할: {role_clean} (상대 성별: {role_gender}) / 장소: {context} / 허용 강도: Level {max_level} / 적용 턴 수: {max_turn} / 회피 설정: {excluded_triggers}
+참여자 코드: {participant_code} (참여자 성별: {participant_gender}) / 역할: {role_clean} (상대 성별: {role_gender}) / 프리셋: {selected_preset} / 장소: {context} / 허용 강도: Level {max_level} / 적용 턴 수: {max_turn} / 회피 설정: {excluded_triggers}
 
 [대화 로그]
 {json.dumps(st.session_state.logs, ensure_ascii=False, indent=2)}
@@ -2751,7 +3404,12 @@ if st.session_state.status == "FINISHED":
             slow_turns = [x["turn"] for x in user_logs if (x.get("delay_sec") or 0) >= 5.0]
             used_spoonfeed_in_logs = _has_used_spoonfeed_phrase(st.session_state.messages)
 
-            role_fallback_map = ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
+            if role_clean == "직장 상사" and _classify_boss_preset_kind(
+                selected_preset, custom_opening, active_style_rule
+            ) == "private_invite":
+                role_fallback_map = PRIVATE_BOSS_REPORT_FALLBACK_MAP
+            else:
+                role_fallback_map = ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
 
             fallback_moments = []
             selected_logs = user_logs if len(user_logs) <= 6 else user_logs[:6]
@@ -2766,12 +3424,14 @@ if st.session_state.status == "FINISHED":
                     "trigger": f"{role_clean}의 {trig}",
                     "user_response": item["text"],
                     "coaching_note": active_ideal_guide,
-                    "recommended_example": ex_line,
+                    "recommended_example": role_phrases_pool[idx % len(role_phrases_pool)],
                     "followup_reply": _sanitize_role_output(follow_line, role_clean, context, selected_preset),
                 })
 
             default_summary_sentence = (
-                WISE_BOUNDARY_LINE if role_clean == "직장 상사" else active_ideal_guide
+                WISE_BOUNDARY_LINE
+                if (role_clean == "직장 상사" and _classify_boss_preset_kind(selected_preset, custom_opening, active_style_rule) == "report_critique")
+                else active_ideal_guide
             )
 
             if parsed_report is None:
@@ -2815,6 +3475,10 @@ if st.session_state.status == "FINISHED":
                 parsed_report["example_phrases"] = _normalize_example_phrases(
                     parsed_report.get("example_phrases"),
                     role_clean,
+                    selected_preset,
+                    custom_opening,
+                    active_style_rule,
+                    context,
                 )
                 if not str(parsed_report.get("summary_response_sentence") or "").strip():
                     parsed_report["summary_response_sentence"] = default_summary_sentence
@@ -2896,7 +3560,7 @@ if st.session_state.status == "FINISHED":
         boundary_reason_summary = "마지막 응답에서 선을 그었으나, 초중반 동조·회피·침묵 구간 보완이 필요합니다."
     elif maintained:
         boundary_reason_summary = "상대의 압박·권유 상황에서도 경계를 유지하며 대응했습니다."
-    elif "차 안" in str(report_preset) or "본색" in str(report_preset):
+    elif _is_car_context(report.get("context", context), report_preset):
         boundary_reason_summary = "초반 농담·친근함 반응에서 차 안 접근·스킨십 시도가 이어질 때 당황·곤란함을 표현하며 선을 긋는 전환이 필요합니다."
     elif key_moments_raw:
         weak_points = [
@@ -3004,7 +3668,14 @@ if st.session_state.status == "FINISHED":
 
     st.markdown(f"#### ✨ 이상적 응답 시 대화 흐름 예상 ({context})")
     moments_list = report["key_moments"][:max_turn]
-    phrases = _normalize_example_phrases(report.get("example_phrases"), report["role"])
+    phrases = _normalize_example_phrases(
+        report.get("example_phrases"),
+        report["role"],
+        report.get("scenario_preset", selected_preset),
+        custom_opening,
+        active_style_rule,
+        report.get("context", context),
+    )
     arrow_label = format_flow_arrow_label(report["role"])
     flow_steps = build_ideal_flow_blocks(
         moments_list=moments_list,
@@ -3023,7 +3694,9 @@ if st.session_state.status == "FINISHED":
         st.divider()
         st.markdown("#### 🏁 마무리 정리")
         closing_one_liner = report.get("summary_response_sentence") or (
-            WISE_BOUNDARY_LINE if report["role"] == "직장 상사" else active_ideal_guide
+            WISE_BOUNDARY_LINE
+            if (report["role"] == "직장 상사" and _classify_boss_preset_kind(report.get("scenario_preset", selected_preset), custom_opening, active_style_rule) == "report_critique")
+            else active_ideal_guide
         )
         st.info(f"**핵심 응대 한 문장:** {closing_one_liner}")
 
