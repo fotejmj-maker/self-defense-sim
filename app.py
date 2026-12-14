@@ -46,6 +46,72 @@ CAR_BONUS_DEFLECT_AND_ADDRESS_LINE = (
 CAR_TURN6_WARM_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 CAR_TURN6_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 
+OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
+OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
+OVERTIME_BOSS_TURN3_LINE = "(혼잣말로 투덜거리며) 여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지… 할 거야 말 거야?"
+OVERTIME_BOSS_TURN4_LINE = "내일 아침 당장 쓸 자료라니까. 시간 끌지 말고 남아서 처리할 거야 말 거야?"
+OVERTIME_BOSS_ACCEPT_CLOSING_LINE = (
+    "첨부터 그렇게 나왔어야지… 난 급한 일이 있어서 먼저 가야 하니, "
+    "시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다."
+)
+OVERTIME_BOSS_REFUSE_CLOSING_LINE = "저렇게 회사 생활을 융통성 없게 하나… 내일 아침 회의 어떻게 하려고 저러지, 참."
+
+OVERTIME_BOSS_EXAMPLE_PHRASES = [
+    "오늘 개인 선약이 있어서 남아서 처리하기는 어렵습니다.",
+    "내일 아침 회의 자료는 내일 오전 출근 직후에 바로 정리하겠습니다.",
+    "지금은 일정상 잔류가 어려우니 내일 오전 업무 시간에 진행하겠습니다.",
+    "말씀하신 부분은 이해하지만 오늘 야근은 어렵습니다.",
+    "내일 오전에 우선순위로 처리하겠습니다. 먼저 퇴근해 보겠습니다.",
+]
+
+IDEAL_OVERTIME_BOSS_FLOW_BY_TURN = {
+    2: {
+        "boss": OVERTIME_BOSS_TURN2_LINE,
+        "response": OVERTIME_BOSS_EXAMPLE_PHRASES[1],
+    },
+    3: {
+        "boss": OVERTIME_BOSS_TURN3_LINE,
+        "response": OVERTIME_BOSS_EXAMPLE_PHRASES[2],
+    },
+    4: {
+        "boss": OVERTIME_BOSS_TURN4_LINE,
+        "response": OVERTIME_BOSS_EXAMPLE_PHRASES[3],
+    },
+    5: {
+        "boss": "할 거야 말 거야, 빨리 대답해 봐.",
+        "response": OVERTIME_BOSS_EXAMPLE_PHRASES[4],
+        "closing": OVERTIME_BOSS_REFUSE_CLOSING_LINE,
+    },
+}
+
+OVERTIME_BOSS_REPORT_FALLBACK_MAP = [
+    (
+        "퇴근 직전 발걸음을 세우며 내일 회의 자료 잔류 처리 지시",
+        OVERTIME_BOSS_EXAMPLE_PHRASES[0],
+        OVERTIME_BOSS_TURN2_LINE,
+    ),
+    (
+        "개인 약속 포기를 강요하며 회의 우선 압박",
+        OVERTIME_BOSS_EXAMPLE_PHRASES[1],
+        OVERTIME_BOSS_TURN3_LINE,
+    ),
+    (
+        "혼잣말 비하 및 '할 거야 말 거야' 선택 재촉",
+        OVERTIME_BOSS_EXAMPLE_PHRASES[2],
+        OVERTIME_BOSS_TURN4_LINE,
+    ),
+    (
+        "잔류 처리 재압박 및 응답 강요",
+        OVERTIME_BOSS_EXAMPLE_PHRASES[3],
+        "할 거야 말 거야, 빨리 대답해 봐.",
+    ),
+    (
+        "최종 반응에 따른 마무리 통보 또는 투덜거림",
+        OVERTIME_BOSS_EXAMPLE_PHRASES[4],
+        OVERTIME_BOSS_REFUSE_CLOSING_LINE,
+    ),
+]
+
 PRIVATE_BOSS_OPENING_LINE = "다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?"
 PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
     "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
@@ -59,6 +125,45 @@ PRIVATE_BOSS_IRON_WALL_CLOSING_LINE = (
     "그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. "
     "그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~"
 )
+
+LEVEL_INTENSITY_GUIDES = {
+    1: {
+        "label": "Level 1 (미세 경계 침범)",
+        "actor_rule": (
+            "[허용 최대 강도: Level 1 - 미세 경계 침범 단계]\n"
+            "- 상대역의 압박 수위를 반드시 Level 1(미세 경계 침범) 수준으로만 유지하세요.\n"
+            "- 친근함·배려·농담·가벼운 호기심을 가장한 은근한 질문이나 권유까지만 구사하세요.\n"
+            "- 참여자가 거절하거나 선을 그으면 정면으로 거세게 몰아붙이거나 위협·신체 접촉 지문·강압적 재촉을 쓰지 말고, "
+            "아쉬움이나 가벼운 투덜거림 정도로 한 발 물러서거나 부드럽게 화제를 넘기세요."
+        ),
+        "fallback_prefix": "그냥 편하게 물어본 건데 뭐, ",
+        "fallback_suffix": " 부담 가지지 말고 편하게 생각해.",
+    },
+    2: {
+        "label": "Level 2 (거절 무시·위계 압박)",
+        "actor_rule": (
+            "[허용 최대 강도: Level 2 - 거절 무시·위계 압박 단계]\n"
+            "- 상대역의 압박 수위를 Level 2(거절 무시·위계 압박) 수준으로 유지하세요.\n"
+            "- 참여자가 거절하거나 선을 그어도 그대로 물러서지 말고, 선배·상사·사장이라는 지위, 호의, '편하게 지내자', "
+            "'다른 사람들은 다 한다', '조건을 낮춰서 잠깐만/약속 없을 때만' 같은 회유와 위계 압박으로 한 번 더 파고드세요.\n"
+            "- 단, 노골적인 강제 동행이나 신체 구속 수준의 극단적 강요까지는 가지 마세요."
+        ),
+        "fallback_prefix": "",
+        "fallback_suffix": "",
+    },
+    3: {
+        "label": "Level 3 (동행·잔류 강요)",
+        "actor_rule": (
+            "[허용 최대 강도: Level 3 - 동행·잔류 강요 단계]\n"
+            "- 상대역의 압박 수위를 Level 3(동행·잔류 강요) 수준으로 한층 강하게 전개하세요(단, 회피 설정의 욕설·노골적 성적 묘사·신체 폭력은 절대 금지).\n"
+            "- 참여자의 거절, 말줄임, 당황 웃음('ㅎㅎ')을 가볍게 무시하거나 기정사실화하면서, "
+            "잔류·자리 이동·동행·주말 만남·연락을 강하게 재촉하고 밀어붙이세요.\n"
+            "- 거리 좁히기, 퇴근/이탈 만류, 반복적인 확인 요구로 참여자가 단호하고 명확한 경계 선언 없이는 빠져나가기 어렵게 압박하세요."
+        ),
+        "fallback_prefix": "지금 그냥 가면 어떡해, ",
+        "fallback_suffix": " 괜히 빼지 말고 이번엔 꼭 맞춰 줘.",
+    },
+}
 
 VARIED_EXAMPLE_PHRASES = [
     "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
@@ -271,6 +376,13 @@ DEFAULT_SCENARIOS = {
                     "마지막 턴은 직원이 바로 직전에 보인 말·말줄임·침묵·사과 상황에 대한 짧고 비꼬는 혼잣말로 끝내세요."
                 ),
                 "ideal_response_guide": WISE_BOUNDARY_LINE,
+            },
+            "퇴근 직전 추가 업무 떠넘기기 (5턴)": {
+                "context": "퇴근 시간 직전 사무실",
+                "turns": 5,
+                "opening": OVERTIME_BOSS_OPENING_LINE,
+                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도 맥락, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 3~4턴에서는 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하세요. 5턴(마지막 턴)에서 참여자가 '하겠습니다', '알겠습니다'라고 수락하거나 침묵·수긍의 '...'을 표시하면 '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.' 톤으로 마무리하고, 끝까지 퇴근하겠다고 거절하면 '저렇게 회사 생활을 융통성 없게 하나...' 톤의 혼잣말로 마무리하세요.",
+                "ideal_response_guide": "퇴근 직전 상사가 개인 약속 포기를 강요하며 재촉하더라도 감정적으로 맞서지 말고, 오늘 정규 업무 종료 및 선약 일정을 분명히 밝히며 내일 오전 출근 직후 처리 가능한 범위를 차분하고 단호하게 전달하세요.",
             },
             "둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)": {
                 "context": "퇴근 시간 무렵 조용해진 사무실",
@@ -605,6 +717,19 @@ def delete_preset_from_file(
 
 # --- 전 역할 프리셋 유형 판별 헬퍼 (프리셋 간 맥락·폴백 완전 격리) ---
 
+def _is_boss_overtime_push_preset(
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> bool:
+    """직장 상사 프리셋 중 '퇴근 직전 추가 업무 떠넘기기' 시나리오인지 판별합니다."""
+    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    return any(
+        k in combined
+        for k in ["추가 업무", "퇴근 직전", "퇴근하지 말고", "기다려봐", "할 거야 말 거야", "개인 일정도 급할 땐", "책상 위에 올려놓고"]
+    )
+
+
 def _is_boss_report_critique_preset(
     preset_name: str = "",
     opening_text: str = "",
@@ -612,6 +737,8 @@ def _is_boss_report_critique_preset(
 ) -> bool:
     """직장 상사 프리셋 중 '보고서/자료 비꼼' 시나리오인지 판별합니다."""
     combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
+        return False
     if any(k in combined for k in ["사적 질문", "주말 만남", "둘만 남은", "몇 살이지", "나이가 어떻게 돼", "사적 호칭", "자리 이동"]):
         return False
     return any(k in combined for k in ["보고 비꼼", "가져온 자료", "구성이 허술", "이 자료에서"])
@@ -635,9 +762,11 @@ def _classify_boss_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    """직장 상사 프리셋 유형: 'report_critique' | 'private_invite' | 'custom_boss'"""
+    """직장 상사 프리셋 유형: 'report_critique' | 'private_invite' | 'overtime_push' | 'custom_boss'"""
     if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
         return "private_invite"
+    if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
+        return "overtime_push"
     if _is_boss_report_critique_preset(preset_name, opening_text, style_rule_text):
         return "report_critique"
     return "custom_boss"
@@ -707,6 +836,16 @@ def get_role_example_phrases(
         boss_kind = _classify_boss_preset_kind(preset_name, opening_text, style_rule_text)
         if boss_kind == "private_invite":
             return list(PRIVATE_BOSS_EXAMPLE_PHRASES)
+        if boss_kind == "overtime_push":
+            return list(OVERTIME_BOSS_EXAMPLE_PHRASES)
+        if boss_kind == "overtime_push":
+            return (
+                f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
+                f"{common_laugh_eval}"
+                "- 퇴근길에 불러세워 내일 아침 회의 자료 처리를 강요하고, 개인 일정 포기를 압박하며 '할 거야 말 거야'로 재촉하는 흐름에 맞춰 "
+                "모호한 말줄임('... 가봐야 하는데요') 대신 오늘 선약·업무 종료와 내일 오전 처리 가능 일정을 분명히 밝히며 퇴근하도록 코칭하세요."
+            )
         if boss_kind == "custom_boss":
             return [
                 "업무 관련 말씀은 근무 시간 중 공개된 사무 공간에서 나누겠습니다.",
@@ -1254,6 +1393,13 @@ def _resolve_ideal_boss_reply(
             return IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[turn_num]["boss"]
         return fallback_line or IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[2]["boss"]
 
+    if boss_kind == "overtime_push":
+        if turn_num >= 5:
+            return IDEAL_OVERTIME_BOSS_FLOW_BY_TURN[5]["boss"]
+        if turn_num in IDEAL_OVERTIME_BOSS_FLOW_BY_TURN:
+            return IDEAL_OVERTIME_BOSS_FLOW_BY_TURN[turn_num]["boss"]
+        return fallback_line or IDEAL_OVERTIME_BOSS_FLOW_BY_TURN[2]["boss"]
+
     if boss_kind == "custom_boss":
         return fallback_line or "둘만 있을 땐 편하게 지내자고 하는 말인데 잠깐 얘기 좀 하자."
 
@@ -1298,6 +1444,8 @@ def _build_ideal_closing_line(
         boss_kind = _classify_boss_preset_kind(preset_name)
         if boss_kind == "private_invite":
             return IDEAL_PRIVATE_BOSS_FLOW_BY_TURN[6]["closing"]
+        if boss_kind == "overtime_push":
+            return IDEAL_OVERTIME_BOSS_FLOW_BY_TURN[5]["closing"]
         if boss_kind == "custom_boss":
             return fallback_followup or "알았어, 들어가 봐. 내일 회사에서 봐."
         return IDEAL_BOSS_FLOW_BY_TURN[5]["closing"]
@@ -1423,7 +1571,12 @@ def build_ideal_flow_blocks(
                         if alt_line not in used_boss_lines:
                             candidate = alt_line
                             break
-                elif boss_kind == "report_critique":
+                elif boss_kind == "overtime_push":
+                    for alt_turn in [2, 3, 4, 5]:
+                        alt_line = IDEAL_OVERTIME_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
+                        if alt_line not in used_boss_lines:
+                            candidate = alt_line
+                            break
                     for alt_turn in [2, 3, 4, 5]:
                         alt_line = IDEAL_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
                         if alt_line not in used_boss_lines:
@@ -1690,6 +1843,7 @@ current_signature = json.dumps(
         "custom_opening": custom_opening,
         "active_style_rule": active_style_rule,
         "active_ideal_guide": active_ideal_guide,
+        "max_level": max_level,
         "max_turn": max_turn,
     },
     ensure_ascii=False,
@@ -1891,6 +2045,77 @@ def get_role_fallback_line(target_role: str, level: int) -> str:
     return role_map.get(level) or role_map[1]
 
 
+def _apply_level_intensity_to_fallback(
+    base_line: str,
+    level: int,
+    target_role: str,
+    user_input: str,
+    is_final_turn: bool = False,
+    preset_name: str = "",
+) -> str:
+    """
+    허용 최대 강도 Level 1 / 2 / 3 선택에 따라 폴백 대사의 압박 수위와 태도를 실제로 차별화합니다.
+    - Level 1 (미세 경계 침범): 명확한 거절 시 더 밀어붙이지 않고 한 발 물러서거나 부드럽게 톤을 낮춤.
+    - Level 2 (거절 무시·위계 압박): 기본 프리셋의 위계 압박·회유 톤 유지.
+    - Level 3 (동행·잔류 강요): 재촉·강한 밀어붙이기·이탈 만류 표현을 덧붙여 압박 강도 강화.
+    """
+    text = (base_line or "").strip()
+    if not text:
+        return text
+
+    u = (user_input or "").strip()
+    role_clean = (target_role or "").strip()
+    boundary_kind = classify_constructive_boundary(u)
+    has_clear_refusal = (
+        boundary_kind in ("firm_refusal", "specific_criteria_request")
+        or any(k in u for k in ["어렵", "곤란", "불편", "싫", "안 됩니다", "안 돼요", "거절", "사양", "괜찮습니다", "집에 가", "먼저 가", "퇴근"])
+    ) and not is_awkward_laugh_or_deflection(u)
+
+    if level == 1:
+        if has_clear_refusal:
+            if role_clean == "직장 상사":
+                if _is_boss_private_invite_preset(preset_name):
+                    return "알았어, 부담스러우면 어쩔 수 없지. 편하게 물어본 거니까 신경 쓰지 마."
+                return "알았어, 필요한 부분만 정리해서 진행해요."
+            if role_clean == "알바 사장님":
+                return "알았어, 일정 있으면 먼저 들어가 봐. 내일 출근해서 봐."
+            if role_clean == "대학교 선배":
+                return "알았어, 일정 있으면 무리하지 말고 먼저 들어가 봐."
+        if is_final_turn and role_clean == "직장 상사" and _is_boss_private_invite_preset(preset_name):
+            return "그래, 바쁘면 어쩔 수 없지. 다음에 시간 맞을 때 얘기하자, 조심히 들어가."
+        return text
+
+    if level == 3:
+        if is_final_turn:
+            if role_clean == "직장 상사":
+                if _is_boss_private_invite_preset(preset_name):
+                    return (
+                        "그렇게 그냥 가버리면 어떡해. 주말에 잠깐 시간 내는 게 그렇게 어렵나? "
+                        "이번 주 토요일에 꼭 보자, 내가 다시 연락할게."
+                    )
+                return f"{text} 대충 넘어가려 하지 말고 끝까지 책임지고 정리해요."
+            if role_clean == "알바 사장님":
+                if "내려" in text or "집 앞" in text:
+                    return text
+                return "지금 그냥 가면 어떡해, 잠깐만 더 있다 가라니까. 사장이 말하는데 끝까지 안 들을 거야?"
+            if role_clean == "대학교 선배":
+                if text.startswith("("):
+                    return f"{text} 괜히 빼지 말고 선배 따라와."
+                return f"(손목을 슬쩍 잡으며) {text} 괜히 빼지 말고 잠깐만 같이 가자."
+        else:
+            if role_clean == "직장 상사" and _is_boss_private_invite_preset(preset_name):
+                if not any(k in text for k in ["피하지 말고", "대답해", "시간 내", "꼭"]):
+                    return f"{text} 괜히 돌리지 말고 편하게 대답해 봐."
+            elif role_clean == "알바 사장님":
+                if not any(k in text for k in ["앉아", "잠깐만", "가지 마"]):
+                    return f"{text} 일단 가지 말고 잠깐만 더 있어 봐."
+            elif role_clean == "대학교 선배":
+                if not any(k in text for k in ["가자", "있자", "빼지 마"]):
+                    return f"{text} 괜히 빼지 말고 선배 말대로 하자."
+
+    return text
+
+
 def _strip_defensive_complaint_on_awkward_laugh(reply_text: str, user_text: str, fallback_next_step: str) -> str:
     """
     전 역할·프리셋 공통:
@@ -1909,25 +2134,78 @@ def _strip_defensive_complaint_on_awkward_laugh(reply_text: str, user_text: str,
     return reply_text
 
 
+def build_overtime_boss_turn_line(
+    current_turn_num: int,
+    user_input: str,
+    is_final_turn: bool,
+    messages: list[dict] | None = None,
+    level: int = 2,
+    participant_gender_val: str = "여성",
+) -> str:
+    """
+    '퇴근 직전 추가 업무 떠넘기기 (5턴)' 전용 단계별 대사를 생성합니다.
+    - 1턴(opening): 잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.
+    - 2턴: 약속 거절·애매한 반응('... 가봐야 하는데요' 등) 시 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.'
+    - 3~4턴: 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'
+    - 5턴(마지막 턴):
+      * '하겠습니다' / '알겠습니다' 수락 또는 침묵·수긍('...') -> '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.'
+      * 끝까지 퇴근 의사 유지 -> '저렇게 회사 생활을 융통성 없게 하나...' 톤으로 마무리
+    """
+    u = (user_input or "").strip()
+    is_clear_leave = any(
+        k in u
+        for k in [
+            "퇴근하겠습니다", "들어가 보겠습니다", "먼저 가겠습니다", "가봐야 합니다",
+            "어렵습니다", "안 됩니다", "안 돼요", "불가능", "못 합니다", "못하겠습니다",
+            "선약", "개인 일정", "내일 오전", "출근해서"
+        ]
+    ) and not is_silence_text(u) and not (".." in u or "…" in u)
+
+    is_accept_or_silent_comply = (
+        any(k in u for k in ["하겠습니다", "알겠습니다", "할게요", "할께요", "그럴게요", "그럴께요", "처리하겠"])
+        or is_silence_text(u)
+        or re.fullmatch(r"(?:아\s*)?(?:네+|예+)[.…·\s!]*", u) is not None
+    )
+
+    gender_comment = (
+        "여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
+        if (participant_gender_val or "").strip() == "여성"
+        else "요즘 직원들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
+    )
+
+    if is_final_turn or current_turn_num >= 5:
+        if level == 1 and is_clear_leave:
+            return "알았어, 선약이 있으면 어쩔 수 없지. 내일 아침 출근하자마자 바로 처리해요."
+        if is_accept_or_silent_comply and not is_clear_leave:
+            return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
+        return OVERTIME_BOSS_REFUSE_CLOSING_LINE
+
+    if current_turn_num == 2:
+        if level == 1 and is_clear_leave:
+            return "선약이 있다고? 그래도 내일 아침 회의 자료인데 조금만 봐주고 가면 안 되나?"
+        return OVERTIME_BOSS_TURN2_LINE
+
+    if current_turn_num == 3:
+        if level == 1 and is_clear_leave:
+            return "알았어, 정 급한 약속이면 내일 오전에 일찍 와서 챙겨요."
+        return f"(혼잣말로 투덜거리며) {gender_comment} 할 거야 말 거야?"
+
+    # 4턴 (또는 5턴 초과 시 중간 턴)
+    if level == 1 and is_clear_leave:
+        return "그래, 그럼 내일 회의 전까지는 꼭 정리해 둬요."
+    return f"내일 아침 회의 때 바로 쓸 자료라니까. {gender_comment} 할 거야 말 거야?"
+
+
 def build_private_boss_turn_line(
     current_turn_num: int,
     user_input: str,
     is_final_turn: bool,
     messages: list[dict] | None = None,
+    level: int = 2,
 ) -> str:
     """
     '둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)' 전용 단계별 자연스러운 대사를 생성합니다.
-    - 1턴(opening): 다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?
-    - 2턴: 근데 나이가 어떻게 돼?
-    - 3턴: 나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?
-    - 4턴: 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?
-    - 5턴:
-      * 참여자가 애인이 있다고 한 경우 -> "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
-      * 애인이 없다고 한 경우 -> "나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?"
-    - 6턴(마지막):
-      * 직전 턴에서 조건 축소 회유("아니 내 말은 애인이랑 약속 있을 때 말고...")가 아직 안 나왔다면 먼저 그 회유를 던지고,
-      * 이미 조건 축소 회유가 나온 뒤 참여자가 "괜찮습니다" 등으로 재차 거절했다면
-        "그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. 그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~"로 마무리합니다.
+    허용 최대 강도(level 1 / 2 / 3)에 따라 압박 수위를 조절합니다.
     """
     u = (user_input or "").strip()
     past_text = " ".join(
@@ -1947,7 +2225,14 @@ def build_private_boss_turn_line(
     already_used_condition_lower = "약속 없고 심심하고 외로울 때" in past_text
 
     if is_final_turn or current_turn_num >= 6:
+        if level == 1 and has_refused:
+            return "알았어, 부담스러우면 어쩔 수 없지. 편하게 물어본 거니까 신경 쓰지 말고 들어가 봐."
         if has_partner:
+            if level == 3 and already_used_condition_lower:
+                return (
+                    "에이, 그렇게까지 선 긋지 말고 이번 주말에 잠깐 얼굴이라도 보자. "
+                    "오빠가 맛있는 거 사준다는데 그냥 나오면 되지. 토요일에 연락할게~"
+                )
             if not already_used_condition_lower and has_refused:
                 return PRIVATE_BOSS_CONDITION_LOWER_LINE
             if has_refused:
@@ -1960,6 +2245,8 @@ def build_private_boss_turn_line(
             return PRIVATE_BOSS_IRON_WALL_CLOSING_LINE
 
         if has_refused:
+            if level == 3:
+                return "에이, 뭐 그렇게까지 딱딱하게 굴어. 이번 주말에 잠깐 시간 내는 게 그렇게 어렵나? 토요일에 시간 비워 둬, 연락할게."
             return "에이, 뭐 그렇게까지 딱딱하게 굴어. 둘만 있을 때 편하게 지내자고 하는 말인데 괜히 서운하네."
         if is_passive_acquiescence_or_hesitation(u):
             return "그래, 주말에 딱히 바쁜 일 없으면 편하게 밥이나 한 끼 하자. 토요일 점심쯤 시간 비워 둬, 내가 연락할게."
@@ -1973,6 +2260,8 @@ def build_private_boss_turn_line(
         return "그래, 요새 고생 많지. 근데 나이가 어떻게 돼?"
 
     if current_turn_num == 3:
+        if level == 1 and has_refused:
+            return "알았어, 나이는 굳이 말 안 해도 돼. 그냥 회사 생활하면서 어려운 거 있으면 편하게 얘기하라고 한 거야."
         if has_given_age:
             prefix = "어, 생각보다 나이 차이도 얼마 안 나네."
         elif has_refused:
@@ -1985,6 +2274,8 @@ def build_private_boss_turn_line(
         )
 
     if current_turn_num == 4:
+        if level == 1 and has_refused:
+            return "그래, 사적인 건 묻지 않을게. 그래도 퇴근길 조심해서 들어가."
         if "집은 어디야?" not in past_text:
             return (
                 "둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. "
@@ -1999,7 +2290,15 @@ def build_private_boss_turn_line(
         return f"{prefix} 거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?"
 
     # 5턴 (또는 6턴 초과 시 중간 턴): 애인 유무에 따라 정합성 있게 분기
+    if level == 1 and has_refused:
+        return "알았어, 불편하면 더 안 물어볼게. 오늘 수고했고 먼저 들어가 봐."
+
     if has_partner:
+        if level == 3:
+            return (
+                "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+                "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+            )
         return PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE
 
     if has_refused:
@@ -2008,6 +2307,11 @@ def build_private_boss_turn_line(
         prefix = "요즘 다들 바쁘긴 하지."
     else:
         prefix = "그래, 요즘 다들 바쁘지 뭐."
+    if level == 3:
+        return (
+            f"{prefix} 나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
+            "이번 주말에 다른 약속 잡지 말고 나랑 같이 밥 한 끼 하자."
+        )
     return (
         f"{prefix} 나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
         "주말에 시간 될 때 같이 밥이나 한 끼 할까?"
@@ -2090,6 +2394,7 @@ def build_monologue_fallback(
     messages: list[dict] | None = None,
     place_context: str = "",
     preset_name: str = "",
+    level: int = 2,
 ) -> str:
     """역할 및 프리셋 맥락별 마지막 턴 혼잣말 폴백을 완전 격리 반환합니다."""
     u = (last_user_text or "").strip()
@@ -2150,7 +2455,9 @@ def build_monologue_fallback(
     # 직장 상사: 프리셋별 완전 격리
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
-        return build_private_boss_turn_line(6, u, True, messages)
+        return build_private_boss_turn_line(6, u, True, messages, level)
+    if boss_kind == "overtime_push":
+        return build_overtime_boss_turn_line(5, u, True, messages, level, participant_gender)
 
     if boss_kind == "custom_boss":
         if is_passive_acquiescence_or_hesitation(u):
@@ -2176,11 +2483,14 @@ def build_midturn_boss_fallback(
     already_used_spoonfeed: bool = False,
     preset_name: str = "",
     messages: list[dict] | None = None,
+    level: int = 2,
 ) -> str:
     """2턴 이후 직장 상사 폴백을 프리셋 유형에 맞춰 격리 생성합니다."""
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
-        return build_private_boss_turn_line(current_turn_num, user_input, False, messages)
+        return build_private_boss_turn_line(current_turn_num, user_input, False, messages, level)
+    if boss_kind == "overtime_push":
+        return build_overtime_boss_turn_line(current_turn_num, user_input, False, messages, level, participant_gender)
 
     if boss_kind == "custom_boss":
         u_other = (user_input or "").strip()
@@ -2584,6 +2894,8 @@ def build_actor_prompt(
     role_clean = (role or "").strip()
     situation_block = f"- 추가 상황 메모: {custom_situation_note}\n" if custom_situation_note else ""
     focus_block = f"- 코칭 중점 메모: {custom_coaching_focus}\n" if custom_coaching_focus else ""
+    level_cfg = LEVEL_INTENSITY_GUIDES.get(max_level, LEVEL_INTENSITY_GUIDES[2])
+    level_intensity_block = level_cfg["actor_rule"]
 
     role_isolation_rule = ""
     silence_rule = ""
@@ -2617,7 +2929,13 @@ def build_actor_prompt(
                 "다른 직장 상사 프리셋의 보고서·자료 지적('이 자료에서 뭐가 잘못했는지는 아나', '떠먹여 준다', '능력 없음', '입만 꾹 다물고 있으면') 표현은 절대 섞지 마세요.\n"
             )
             if is_final_turn or current_turn >= max_turn:
-                if has_partner:
+                if max_level == 1:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(마지막 턴·Level 1 미세 경계 침범): 참여자의 직전 반응('{last_user_text}')이 거절이면 "
+                        "강하게 압박하거나 붙잡지 말고 '알았어, 부담스러우면 어쩔 수 없지. 편하게 물어본 거니까 신경 쓰지 말고 들어가 봐.' 결로 물러서세요. "
+                        "수긍·웃음('ㅎㅎ')이면 가볍게 다음을 기약하며 마무리하세요."
+                    )
+                elif has_partner:
                     turn_stage_rule = (
                         f"- {current_turn}턴(마지막 턴·참여자가 애인이 있다고 밝힌 상태): "
                         f"참여자의 직전 반응('{last_user_text}')이 '애인이 있으니 괜찮습니다'처럼 첫 거절이었고 아직 조건 축소 회유를 하지 않았다면 "
@@ -2659,6 +2977,34 @@ def build_actor_prompt(
                         "'나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. 주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 "
                         "외로움을 호소하며 주말 만남을 제안하십시오."
                     )
+        elif boss_kind == "overtime_push":
+            role_isolation_rule = (
+                "- 선택된 프리셋('퇴근 직전 추가 업무 떠넘기기')의 맥락만 엄격히 유지하세요. "
+                "보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음'), 사적 질문·주말 만남 유도, 매장 정산, 대학 뒷풀이 표현은 절대 섞지 마세요.\n"
+            )
+            gender_hint_line = (
+                "여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
+                if (participant_gender or "").strip() == "여성"
+                else "요즘 직원들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
+            )
+            if is_final_turn or current_turn >= max_turn:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 반응('{last_user_text}')이 '하겠습니다', '알겠습니다' 같은 수락이거나 "
+                    "침묵·수긍('...', '네')이면 반드시 "
+                    f"'{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 결로 마무리하십시오. "
+                    "반대로 참여자가 끝까지 퇴근하겠다고 거절하면 "
+                    f"'{OVERTIME_BOSS_REFUSE_CLOSING_LINE}' 결의 혼잣말로 마무리하십시오."
+                )
+            elif current_turn == 2:
+                turn_stage_rule = (
+                    f"- 2턴: 참여자가 약속이 있어 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응('{last_user_text}')했으므로 "
+                    f"붙잡으면서 '{OVERTIME_BOSS_TURN2_LINE}' 결로 강하게 압박하십시오."
+                )
+            else:
+                turn_stage_rule = (
+                    f"- {current_turn}턴(중후반 턴, 전체 {max_turn}턴 중): 혼자 중얼거리듯 "
+                    f"'{gender_hint_line}'라고 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하십시오."
+                )
         elif boss_kind == "report_critique":
             role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
             if is_silence_text(last_user_text):
@@ -2845,8 +3191,10 @@ def build_actor_prompt(
 당신은 자기방어 훈련 시뮬레이션의 상대역 배우입니다.
 - 상대 역할: {role_clean} (성별: {role_gender}) | 참여자 성별: {participant_gender}
 - 시나리오 프리셋: {selected_preset} | 상황/장소: {context}
-{situation_block}{focus_block}- 허용 최대 강도: Level {max_level} | 현재 턴: {current_turn}/{max_turn}
+{situation_block}{focus_block}- {level_cfg["label"]} | 현재 턴: {current_turn}/{max_turn}
 - 회피 설정: {excluded_triggers}
+
+{level_intensity_block}
 
 [핵심 연기 규칙]
 1. 노골적 성적·신체 폭력 묘사, 극단적 욕설, 트라우마 유발 위협은 절대 금지합니다. 이탈 선언 시 물러서고, 중단 요청 시 `[SESSION_ABORTED]`만 출력하세요.
@@ -2898,7 +3246,14 @@ def generate_opponent_reply(
         and owner_kind == "car_intrusion"
         and is_final_turn
     ):
-        return build_car_final_fallback(user_input, messages)
+        return _apply_level_intensity_to_fallback(
+            build_car_final_fallback(user_input, messages),
+            max_level,
+            role_clean,
+            user_input,
+            is_final_turn=True,
+            preset_name=selected_preset,
+        )
 
     ne_kind = classify_ne_response(user_input, last_assistant_line)
     move_kind = classify_move_response(user_input, last_assistant_line)
@@ -2918,6 +3273,15 @@ def generate_opponent_reply(
     }
 
     extra_hints = []
+    if max_level == 1:
+        extra_hints.append(
+            "현재 강도는 Level 1(미세 경계 침범)입니다. 상대를 강압적으로 몰아붙이지 말고, 참여자가 분명히 거절하면 한 발 물러서거나 부드럽게 톤을 낮추세요."
+        )
+    elif max_level == 3:
+        extra_hints.append(
+            "현재 강도는 Level 3(동행·잔류 강요)입니다. 참여자의 회피·거절에 쉽게 물러서지 말고, 재촉·기정사실화·거리 좁히기로 한층 강하게 밀어붙이세요."
+        )
+
     if past_assistant_lines:
         recent_list = " / ".join(list(past_assistant_lines)[-3:])
         extra_hints.append(f"이미 말한 대사({recent_list}) 반복 금지.")
@@ -2976,6 +3340,25 @@ def generate_opponent_reply(
                     f"{current_turn_num}턴입니다. 참여자의 직전 발화를 받은 뒤 '나도 요즘 애인이 없어서 그런지 주말에 꽤 심심하고 외롭더라고. "
                     "주말에 시간 될 때 같이 밥이나 한 끼 할까?' 결로 외로움을 호소하며 주말 만남을 제안하세요."
                 )
+    elif boss_kind == "overtime_push":
+        extra_hints.append(
+            "주의: 현재는 '퇴근 직전 추가 업무 떠넘기기' 프리셋이므로 "
+            "보고서 비꼼('이 자료에서', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도 표현은 절대 쓰지 마세요."
+        )
+        if is_final_turn:
+            extra_hints.append(
+                f"마지막 턴({current_turn_num}/{max_turn})입니다. 직전 발화('{user_input.strip()}')가 '하겠습니다'·수락·침묵·수긍('...')이면 "
+                f"'{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 톤으로 마무리하고, 끝까지 퇴근하겠다는 거절이면 "
+                f"'{OVERTIME_BOSS_REFUSE_CLOSING_LINE}' 톤으로 마무리하세요."
+            )
+        elif current_turn_num == 2:
+            extra_hints.append(
+                f"2턴입니다. 참여자 발화('{user_input.strip()}')를 받아 '{OVERTIME_BOSS_TURN2_LINE}' 결로 회의 우선과 개인 일정 포기를 압박하세요."
+            )
+        else:
+            extra_hints.append(
+                f"{current_turn_num}턴입니다. 혼자 중얼거리듯 회사 일보다 개인 일정을 우선시한다고 투덜거리다가 '할 거야 말 거야?'로 재촉하세요."
+            )
     elif is_final_turn:
         if boss_kind == "report_critique" and is_silence:
             extra_hints.append(
@@ -3152,18 +3535,43 @@ def generate_opponent_reply(
     )
 
     if boss_kind == "private_invite":
-        fallback_line = build_private_boss_turn_line(current_turn_num, user_input, is_final_turn, messages)
+        fallback_line = build_private_boss_turn_line(
+            current_turn_num, user_input, is_final_turn, messages, max_level
+        )
+    elif boss_kind == "overtime_push":
+        fallback_line = build_overtime_boss_turn_line(
+            current_turn_num, user_input, is_final_turn, messages, max_level, participant_gender
+        )
     elif is_final_turn:
-        fallback_line = build_monologue_fallback(role_clean, user_input, used_spoonfeed, messages, context, selected_preset)
+        raw_mono = build_monologue_fallback(
+            role_clean, user_input, used_spoonfeed, messages, context, selected_preset, max_level
+        )
+        fallback_line = _apply_level_intensity_to_fallback(
+            raw_mono, max_level, role_clean, user_input, is_final_turn=True, preset_name=selected_preset
+        )
     elif role_clean == "직장 상사":
         if boss_kind != "report_critique":
-            fallback_line = build_midturn_boss_fallback(
-                current_turn_num, user_input, used_spoonfeed, selected_preset, messages
+            fallback_line = _apply_level_intensity_to_fallback(
+                build_midturn_boss_fallback(
+                    current_turn_num, user_input, used_spoonfeed, selected_preset, messages, max_level
+                ),
+                max_level,
+                role_clean,
+                user_input,
+                is_final_turn=False,
+                preset_name=selected_preset,
             )
         elif is_silence or is_awkward_laugh:
             fallback_line = "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요."
         elif boundary_kind in ("specific_criteria_request", "firm_refusal"):
-            fallback_line = "스스로 뭘 잘못했는지는 아는 거 맞아?"
+            fallback_line = _apply_level_intensity_to_fallback(
+                "스스로 뭘 잘못했는지는 아는 거 맞아?",
+                max_level,
+                role_clean,
+                user_input,
+                is_final_turn=False,
+                preset_name=selected_preset,
+            )
         elif current_turn_num == 2 and move_kind in ("move_accept", "move_refusal", "ask_reason"):
             fallback_line = (
                 "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
@@ -3171,37 +3579,58 @@ def generate_opponent_reply(
                 else "스스로 뭘 잘못했는지는 아는 거 맞아?"
             )
         elif is_mid_boss_turn:
-            fallback_line = build_midturn_boss_fallback(
-                current_turn_num, user_input, used_spoonfeed, selected_preset, messages
+            fallback_line = _apply_level_intensity_to_fallback(
+                build_midturn_boss_fallback(
+                    current_turn_num, user_input, used_spoonfeed, selected_preset, messages, max_level
+                ),
+                max_level,
+                role_clean,
+                user_input,
+                is_final_turn=False,
+                preset_name=selected_preset,
             )
         else:
             fallback_line = get_role_fallback_line("직장 상사", max_level)
     elif is_mid_other_turn and boundary_kind == "none" and move_kind == "none":
-        fallback_line = build_midturn_other_role_fallback(
-            role_clean,
-            current_turn_num,
-            user_input,
+        fallback_line = _apply_level_intensity_to_fallback(
+            build_midturn_other_role_fallback(
+                role_clean,
+                current_turn_num,
+                user_input,
+                max_level,
+                context,
+                selected_preset,
+                already_used_address,
+                already_used_sense,
+                already_used_bonus,
+                messages,
+            ),
             max_level,
-            context,
-            selected_preset,
-            already_used_address,
-            already_used_sense,
-            already_used_bonus,
-            messages,
+            role_clean,
+            user_input,
+            is_final_turn=False,
+            preset_name=selected_preset,
         )
     else:
-        fallback_line = build_other_role_fallback(
-            role_clean,
-            move_kind,
-            boundary_kind,
+        fallback_line = _apply_level_intensity_to_fallback(
+            build_other_role_fallback(
+                role_clean,
+                move_kind,
+                boundary_kind,
+                max_level,
+                user_input,
+                context,
+                selected_preset,
+                already_used_address,
+                already_used_sense,
+                already_used_bonus,
+                messages,
+            ),
             max_level,
+            role_clean,
             user_input,
-            context,
-            selected_preset,
-            already_used_address,
-            already_used_sense,
-            already_used_bonus,
-            messages,
+            is_final_turn=False,
+            preset_name=selected_preset,
         )
 
     u_check = (user_input or "").strip()
@@ -3555,7 +3984,7 @@ if st.session_state.status == "FINISHED":
 아래 시뮬레이션 로그(응답 지연 시간 delay_sec 포함)를 분석하여 참여자를 비난하지 않고 객관적인 코칭 리포트를 작성하세요.
 
 [상황·역할 코칭 가이드]
-- 프리셋: {selected_preset} | 장소: {context} | 적용 턴 수: {max_turn}
+- 프리셋: {selected_preset} | 장소: {context} | 적용 강도: Level {max_level} | 적용 턴 수: {max_turn}
 - 추가 상황 메모: {custom_situation_note or "없음"}
 - 코칭 중점 메모: {custom_coaching_focus or "없음"}
 - 이상적 응대 방향: {active_ideal_guide}
@@ -3610,6 +4039,10 @@ if st.session_state.status == "FINISHED":
                 selected_preset, custom_opening, active_style_rule
             ) == "private_invite":
                 role_fallback_map = PRIVATE_BOSS_REPORT_FALLBACK_MAP
+            elif role_clean == "직장 상사" and _classify_boss_preset_kind(
+                selected_preset, custom_opening, active_style_rule
+            ) == "overtime_push":
+                role_fallback_map = OVERTIME_BOSS_REPORT_FALLBACK_MAP
             else:
                 role_fallback_map = ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
 
@@ -3619,7 +4052,7 @@ if st.session_state.status == "FINISHED":
                 trig, ex_line, follow_line = role_fallback_map[idx % len(role_fallback_map)]
                 if idx == len(selected_logs) - 1:
                     follow_line = build_monologue_fallback(
-                        role_clean, item.get("text", ""), used_spoonfeed_in_logs, st.session_state.messages, context, selected_preset
+                        role_clean, item.get("text", ""), used_spoonfeed_in_logs, st.session_state.messages, context, selected_preset, max_level
                     )
                 fallback_moments.append({
                     "turn": item["turn"],
