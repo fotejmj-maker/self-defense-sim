@@ -3342,8 +3342,9 @@ def generate_opponent_reply(
                 )
     elif boss_kind == "overtime_push":
         extra_hints.append(
-            "주의: 현재는 '퇴근 직전 추가 업무 떠넘기기' 프리셋이므로 "
-            "보고서 비꼼('이 자료에서', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도 표현은 절대 쓰지 마세요."
+            "절대 금지: 현재는 '퇴근 직전 추가 업무 떠넘기기' 프리셋이므로 "
+            "나이('나이가 어떻게 돼'), 취미('쉴 때 뭐 해'), 집 위치, 동거 여부, 애인, 주말 약속/식사 제안이나 "
+            "보고서 비꼼('이 자료에서', '떠먹여 준다', '능력 없음') 표현을 단 한 글자도 쓰지 마세요."
         )
         if is_final_turn:
             extra_hints.append(
@@ -3676,8 +3677,19 @@ def generate_opponent_reply(
                 report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
                 if any(kw in t_out for kw in report_leak_keywords):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
-            if boss_kind == "private_invite" and has_partner:
-                if any(kw in t_out for kw in ["나도 요즘 애인이 없어", "나도 애인이 없어", "애인이 없어서"]):
+            if boss_kind == "overtime_push":
+                private_leak_keywords = [
+                    "나이가 어떻게", "몇 살", "집은 어디", "혼자 살아", "가족이랑",
+                    "애인", "남친", "여친", "주말에", "밥이나 한 끼", "밥이나 같이",
+                    "쉴 때 뭐", "요새 고생 많지", "편하게 불러도", "이 오빠가"
+                ]
+                if any(kw in t_out for kw in private_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if boss_kind == "private_invite":
+                overtime_leak_keywords = ["할 거야 말 거야", "내일 아침 회의", "책상 위에 올려놓고", "포기할 줄 알아야지"]
+                if any(kw in t_out for kw in overtime_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+                if has_partner and any(kw in t_out for kw in ["나도 요즘 애인이 없어", "나도 애인이 없어", "애인이 없어서"]):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
 
         if role_clean == "알바 사장님":
