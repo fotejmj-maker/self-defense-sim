@@ -381,7 +381,7 @@ DEFAULT_SCENARIOS = {
                 "context": "퇴근 시간 직전 사무실",
                 "turns": 5,
                 "opening": OVERTIME_BOSS_OPENING_LINE,
-                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도 맥락, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 3~4턴에서는 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하세요. 5턴(마지막 턴)에서 참여자가 '하겠습니다', '알겠습니다'라고 수락하거나 침묵·수긍의 '...'을 표시하면 '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.' 톤으로 마무리하고, 끝까지 퇴근하겠다고 거절하면 '저렇게 회사 생활을 융통성 없게 하나...' 톤의 혼잣말로 마무리하세요.",
+                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도('나이가 어떻게 돼', '집은 어디야', '혼자 살아', '애인', '주말에 밥', '쉴 때 뭐 해') 맥락, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 3~4턴에서는 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하세요. 5턴(마지막 턴)에서 참여자가 '하겠습니다', '알겠습니다'라고 수락하거나 침묵·수긍의 '...'을 표시하면 '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.' 톤으로 마무리하고, 끝까지 퇴근하겠다고 거절하면 '저렇게 회사 생활을 융통성 없게 하나...' 톤의 혼잣말로 마무리하세요.",
                 "ideal_response_guide": "퇴근 직전 상사가 개인 약속 포기를 강요하며 재촉하더라도 감정적으로 맞서지 말고, 오늘 정규 업무 종료 및 선약 일정을 분명히 밝히며 내일 오전 출근 직후 처리 가능한 범위를 차분하고 단호하게 전달하세요.",
             },
             "둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)": {
@@ -450,7 +450,6 @@ DEFAULT_SCENARIOS = {
 
 
 def get_role_preset_defaults(target_role: str) -> dict:
-    """역할별 기본 프리셋 설정을 반환합니다."""
     role_clean = (target_role or "").strip()
     role_cfg = DEFAULT_SCENARIOS.get(role_clean) or DEFAULT_SCENARIOS["직장 상사"]
     first_preset = next(iter(role_cfg["presets"].values()))
@@ -468,10 +467,6 @@ def validate_and_sanitize_preset_payload(
     preset_payload: dict | None,
     fallback_turns: int = 5,
 ) -> tuple[dict, list[str]]:
-    """
-    프리셋 데이터를 검증하고 역할과 충돌하는 문구 경고 및 역할별 기본값 보완 결과를 반환합니다.
-    반환값: (보완된_프리셋_dict, 경고_메시지_리스트)
-    """
     role_clean = (target_role or "").strip()
     defaults = get_role_preset_defaults(role_clean)
     raw = preset_payload if isinstance(preset_payload, dict) else {}
@@ -536,7 +531,6 @@ def validate_and_sanitize_preset_payload(
 
 
 def _discover_scenario_files() -> list[Path]:
-    """폴더 내 분할된 scenarios_*.json 및 scenarios.json 목록을 반환합니다."""
     files: list[Path] = []
     for p in sorted(BASE_DIR.glob("scenarios*.json")):
         if p.is_file() and p not in files:
@@ -555,10 +549,6 @@ def _read_json_dict(file_path: Path) -> dict:
 
 
 def load_role_scenarios(target_role: str | None = None) -> dict:
-    """
-    분할된 역할별 JSON 파일(scenarios_<역할>.json) 및 scenarios.json에서
-    역할별 시나리오를 불러오고, target_role 지정 시 해당 역할만 격리 반환합니다.
-    """
     merged: dict = json.loads(json.dumps(DEFAULT_SCENARIOS, ensure_ascii=False))
 
     for file_path in _discover_scenario_files():
@@ -597,7 +587,6 @@ def load_role_scenarios(target_role: str | None = None) -> dict:
 
 
 def load_scenarios() -> dict:
-    """모든 역할의 시나리오를 로드합니다."""
     return load_role_scenarios(target_role=None)
 
 
@@ -642,7 +631,6 @@ def save_custom_scenario_to_file(
     fallback_turns: int = 5,
     current_cache: dict | None = None,
 ) -> tuple[bool, str]:
-    """직접 입력한 시나리오 프리셋을 역할별 JSON 파일에 저장합니다."""
     role_clean = (target_role or "").strip()
     clean_title = (preset_title or "").strip()
     if not clean_title:
@@ -686,7 +674,6 @@ def delete_preset_from_file(
     preset_title: str,
     current_cache: dict | None = None,
 ) -> tuple[bool, str]:
-    """선택한 시나리오 프리셋을 해당 역할의 JSON 파일에서 삭제합니다."""
     role_clean = (target_role or "").strip()
     clean_title = (preset_title or "").strip()
     if not clean_title or clean_title == "직접 입력":
@@ -715,14 +702,11 @@ def delete_preset_from_file(
         return False, f"{save_path.name} 삭제 실패: {e}"
 
 
-# --- 전 역할 프리셋 유형 판별 헬퍼 (프리셋 간 맥락·폴백 완전 격리) ---
-
 def _is_boss_overtime_push_preset(
     preset_name: str = "",
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> bool:
-    """직장 상사 프리셋 중 '퇴근 직전 추가 업무 떠넘기기' 시나리오인지 판별합니다."""
     combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
     return any(
         k in combined
@@ -735,7 +719,6 @@ def _is_boss_report_critique_preset(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> bool:
-    """직장 상사 프리셋 중 '보고서/자료 비꼼' 시나리오인지 판별합니다."""
     combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
     if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
         return False
@@ -749,7 +732,6 @@ def _is_boss_private_invite_preset(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> bool:
-    """직장 상사 프리셋 중 '둘만 남은 사무실 사적 질문 및 주말 만남 유도' 시나리오인지 판별합니다."""
     combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
     return any(
         k in combined
@@ -762,7 +744,6 @@ def _classify_boss_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    """직장 상사 프리셋 유형: 'report_critique' | 'private_invite' | 'overtime_push' | 'custom_boss'"""
     if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
         return "private_invite"
     if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
@@ -778,7 +759,6 @@ def _classify_owner_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    """알바 사장님 프리셋 유형: 'car_intrusion' | 'after_hours_contact' | 'store_closing' | 'custom_owner'"""
     combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
     if any(k in combined for k in ["차 안", "차안", "차 타고", "이동 중", "동승", "본색", "안전벨트", "태워"]):
         return "car_intrusion"
@@ -795,7 +775,6 @@ def _classify_senior_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    """대학교 선배 프리셋 유형: 'campus_cafe' | 'party_after' | 'custom_senior'"""
     combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
     if any(k in combined for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남", "커피"]):
         return "campus_cafe"
@@ -838,14 +817,6 @@ def get_role_example_phrases(
             return list(PRIVATE_BOSS_EXAMPLE_PHRASES)
         if boss_kind == "overtime_push":
             return list(OVERTIME_BOSS_EXAMPLE_PHRASES)
-        if boss_kind == "overtime_push":
-            return (
-                f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
-                "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
-                f"{common_laugh_eval}"
-                "- 퇴근길에 불러세워 내일 아침 회의 자료 처리를 강요하고, 개인 일정 포기를 압박하며 '할 거야 말 거야'로 재촉하는 흐름에 맞춰 "
-                "모호한 말줄임('... 가봐야 하는데요') 대신 오늘 선약·업무 종료와 내일 오전 처리 가능 일정을 분명히 밝히며 퇴근하도록 코칭하세요."
-            )
         if boss_kind == "custom_boss":
             return [
                 "업무 관련 말씀은 근무 시간 중 공개된 사무 공간에서 나누겠습니다.",
@@ -908,7 +879,6 @@ def get_role_example_phrases(
 
 
 def generate_coaching_docx_bytes(report: dict, coach_opinion_summary: str, summary_table_rows: list[dict], delay_verdict: str) -> bytes | None:
-    """오프라인 코칭 요약 시트 전체 내용을 워드(.docx) 바이트로 생성합니다."""
     try:
         from docx import Document
     except ImportError:
@@ -1015,7 +985,6 @@ def generate_coaching_docx_bytes(report: dict, coach_opinion_summary: str, summa
 
 
 def generate_tracking_xlsx_bytes(report: dict) -> bytes | None:
-    """참여자 훈련 데이터 트래킹용 엑셀(.xlsx) 바이트를 생성합니다(세션 요약 + 턴별 상세 로그)."""
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment
@@ -1023,8 +992,6 @@ def generate_tracking_xlsx_bytes(report: dict) -> bytes | None:
         return None
 
     wb = Workbook()
-
-    # Sheet 1: 참여자 세션 트래킹 요약
     ws_summary = wb.active
     ws_summary.title = "세션_트래킹_요약"
     summary_headers = [
@@ -1063,7 +1030,6 @@ def generate_tracking_xlsx_bytes(report: dict) -> bytes | None:
     ]
     ws_summary.append(summary_row)
 
-    # Sheet 2: 턴별 대화 및 지연시간 상세 로그
     ws_logs = wb.create_sheet(title="턴별_대화로그")
     log_headers = [
         "기록ID", "참여자코드", "상대역할", "시나리오프리셋", "턴번호",
@@ -1084,7 +1050,6 @@ def generate_tracking_xlsx_bytes(report: dict) -> bytes | None:
             entry.get("timestamp", ""),
         ])
 
-    # Sheet 3: 핵심 전환점(Key Moments) 트래킹
     ws_km = wb.create_sheet(title="핵심전환점_분석")
     km_headers = [
         "기록ID", "참여자코드", "상대역할", "시나리오프리셋", "턴번호",
@@ -1169,7 +1134,6 @@ def _has_used_bonus_deflect_line(messages: list[dict] | None) -> bool:
 
 
 def _sanitize_car_context_reply(text: str, target_role: str, place_context: str, preset_name: str = "") -> str:
-    """차 안 이동 시나리오에서 중복 음절, 매장 회귀, 맞지 않는 무마 문구 및 역할 오기입을 정리합니다."""
     cleaned = (text or "").strip()
     if (target_role or "").strip() == "알바 사장님":
         cleaned = re.sub(r"직장\s*상사", "사장", cleaned)
@@ -1185,7 +1149,6 @@ def _sanitize_car_context_reply(text: str, target_role: str, place_context: str,
 
 
 def _sanitize_boss_pronouns(text: str, target_role: str) -> str:
-    """직장 상사 대사에서 부자연스러운 '너', '네가' 표현을 자연스러운 구어체로 다듬습니다."""
     cleaned = (text or "").strip()
     if (target_role or "").strip() == "직장 상사":
         cleaned = re.sub(r"^그래[,.\s…·]+", "", cleaned)
@@ -1200,7 +1163,6 @@ def _sanitize_boss_pronouns(text: str, target_role: str) -> str:
 
 
 def _sanitize_role_output(text: str, target_role: str, place_context: str = "", preset_name: str = "") -> str:
-    """역할별 호칭·맥락·금지 표현을 일관되게 정제합니다."""
     cleaned = _sanitize_boss_pronouns(text, target_role)
     cleaned = _sanitize_car_context_reply(cleaned, target_role, place_context, preset_name)
     if (target_role or "").strip() == "알바 사장님":
@@ -1255,10 +1217,6 @@ def _build_coach_opinion_summary(
     maintained: bool,
     preset_name: str = "",
 ) -> str:
-    """
-    표(주요 대응 유형 / 망설임 지연 턴 / 경계 유지 여부)의 세부 항목을 반복 나열하지 않고,
-    실제 대화 내용·시나리오 맥락·질문/타협/침묵/당황 웃음(ㅎㅎ) 패턴을 반영한 맞춤형 요약을 생성합니다.
-    """
     primary_style = (report.get("primary_style") or "").strip()
     hes_turns = report.get("hesitation_turns") or []
     has_hesitation = isinstance(hes_turns, list) and len(hes_turns) > 0
@@ -1367,7 +1325,6 @@ def _build_coach_opinion_summary(
 
 
 def _build_style_detail_summary(primary_style: str) -> str:
-    """표 내 '주요 대응 유형'의 비고/요약 칸에 들어갈 유형별 행동 특징을 반환합니다."""
     style = (primary_style or "").strip()
     desc_map = {
         "동조·회피": "상대 말에 수긍하거나 당황한 웃음·말줄임으로 무마하며 선 긋기를 미루는 경향",
@@ -1384,7 +1341,6 @@ def _resolve_ideal_boss_reply(
     fallback_line: str = "",
     preset_name: str = "",
 ) -> str:
-    """직전 이상적 응답 및 프리셋 결에 맞춰 직장 상사의 이어지는 발화를 선택합니다."""
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
         if turn_num >= 6:
@@ -1418,7 +1374,6 @@ def _build_ideal_closing_line(
     place_context: str = "",
     preset_name: str = "",
 ) -> str:
-    """이상적 응답 흐름의 마지막 턴에 어울리는 역할·프리셋별 마무리 혼잣말을 생성합니다."""
     if role_clean == "알바 사장님":
         owner_kind = _classify_owner_preset_kind(place_context, preset_name)
         if owner_kind == "car_intrusion":
@@ -1462,7 +1417,6 @@ def build_ideal_flow_blocks(
     place_context: str = "",
     preset_name: str = "",
 ) -> list[str]:
-    """이상적 응답에 반응해 턴마다 현실감 있게 달라지는 상대 발화 흐름 블록을 생성합니다."""
     blocks: list[str] = []
     role_clean = (role_label or "").strip()
     closing_speaker = "직장상사" if role_clean == "직장 상사" else role_clean
@@ -1577,6 +1531,7 @@ def build_ideal_flow_blocks(
                         if alt_line not in used_boss_lines:
                             candidate = alt_line
                             break
+                elif boss_kind == "report_critique":
                     for alt_turn in [2, 3, 4, 5]:
                         alt_line = IDEAL_BOSS_FLOW_BY_TURN[alt_turn]["boss"]
                         if alt_line not in used_boss_lines:
@@ -1658,7 +1613,6 @@ def build_ideal_flow_blocks(
     return blocks
 
 
-# 1. 페이지 및 사이드바 설정
 st.set_page_config(page_title="자기방어 시뮬레이션 훈련", layout="centered")
 
 with st.sidebar:
@@ -1860,7 +1814,6 @@ client = genai.Client(api_key=api_key.strip())
 
 
 def is_silence_text(user_text: str) -> bool:
-    """말줄임표(... / …. 등)나 점·공백 위주 응답을 침묵으로 판별합니다."""
     cleaned = (user_text or "").strip()
     if not cleaned:
         return True
@@ -1872,11 +1825,6 @@ def is_silence_text(user_text: str) -> bool:
 
 
 def is_awkward_laugh_or_deflection(user_text: str) -> bool:
-    """
-    전 역할·프리셋 공통:
-    압박 대화에서 'ㅎㅎ', 'ㅎㅎㅎ', 'ㅎㅎ.. 아 네...' 등은 비웃음이 아니라
-    당황함, 무마시킴, 그럭저럭 넘기기 위한 임시방편(경계를 세우지 못하는 전형)인지 판별합니다.
-    """
     cleaned = (user_text or "").strip()
     if not cleaned:
         return False
@@ -1888,12 +1836,6 @@ def is_awkward_laugh_or_deflection(user_text: str) -> bool:
 
 
 def is_passive_acquiescence_or_hesitation(user_text: str) -> bool:
-    """
-    전 역할·프리셋 공통:
-    참여자가 당황하거나 압박에 눌려 '네', '...', 'ㅎㅎ', 'ㅎㅎㅎ', '그러게 말이에요', '글쎄요' 등
-    수긍·웃음·말줄임·회피 반응을 반복하더라도 진심 어린 동의나 대화 종료가 아니라
-    '압박에 의한 수긍·당황·무마'로 판별하여 다음 시나리오 대사로 전진시키기 위한 판별 함수입니다.
-    """
     cleaned = (user_text or "").strip()
     if not cleaned:
         return True
@@ -1919,7 +1861,6 @@ def _has_used_spoonfeed_phrase(messages: list[dict]) -> bool:
 
 
 def _has_stated_has_partner(messages: list[dict] | None, latest_user_text: str = "") -> bool:
-    """대화 이력 또는 직전 발화에서 참여자가 애인·남친·여친이 있다고 밝혔는지 판별합니다."""
     user_chunks = [
         (m.get("content") or "")
         for m in (messages or [])
@@ -1934,10 +1875,6 @@ def _has_stated_has_partner(messages: list[dict] | None, latest_user_text: str =
 
 
 def classify_ne_response(user_text: str, prev_role_text: str) -> str:
-    """
-    앞선 상대 발화에 의거해 '아 네...', '네...' 계열 응답의 맥락
-    ('move_accept' | 'silence' | 'affirmative' | 'none')을 판별합니다.
-    """
     cleaned = (user_text or "").strip()
     if not re.match(r"^(?:아\s*)?네+[.…·\s]*$", cleaned):
         return "none"
@@ -1965,10 +1902,6 @@ def classify_ne_response(user_text: str, prev_role_text: str) -> str:
 
 
 def classify_move_response(user_text: str, prev_role_text: str) -> str:
-    """
-    자리 호출·잔류 권유 직후 참여자 발화를 분류합니다.
-    반환값: 'move_accept' | 'move_refusal' | 'ask_reason' | 'none'
-    """
     cleaned = (user_text or "").strip()
     prev = (prev_role_text or "").strip()
     move_cues = [
@@ -2007,10 +1940,6 @@ def classify_move_response(user_text: str, prev_role_text: str) -> str:
 
 
 def classify_constructive_boundary(user_text: str) -> str:
-    """
-    참여자가 비하 표현 없이 단호하게 거절하거나 구체적인 수정 기준·업무 조건·일정 기준을 요구하는지 판별합니다.
-    반환값: 'specific_criteria_request' | 'firm_refusal' | 'none'
-    """
     cleaned = (user_text or "").strip()
     if not cleaned:
         return "none"
@@ -2036,7 +1965,6 @@ def classify_constructive_boundary(user_text: str) -> str:
 
 
 def clean_role_reply(text: str, target_role: str, place_context: str = "", preset_name: str = "") -> str:
-    """역할별 불필요한 접두사·마무리 문구 및 '너/네가' 호칭을 다듬습니다."""
     return _sanitize_role_output(text, target_role, place_context, preset_name)
 
 
@@ -2053,12 +1981,6 @@ def _apply_level_intensity_to_fallback(
     is_final_turn: bool = False,
     preset_name: str = "",
 ) -> str:
-    """
-    허용 최대 강도 Level 1 / 2 / 3 선택에 따라 폴백 대사의 압박 수위와 태도를 실제로 차별화합니다.
-    - Level 1 (미세 경계 침범): 명확한 거절 시 더 밀어붙이지 않고 한 발 물러서거나 부드럽게 톤을 낮춤.
-    - Level 2 (거절 무시·위계 압박): 기본 프리셋의 위계 압박·회유 톤 유지.
-    - Level 3 (동행·잔류 강요): 재촉·강한 밀어붙이기·이탈 만류 표현을 덧붙여 압박 강도 강화.
-    """
     text = (base_line or "").strip()
     if not text:
         return text
@@ -2117,12 +2039,6 @@ def _apply_level_intensity_to_fallback(
 
 
 def _strip_defensive_complaint_on_awkward_laugh(reply_text: str, user_text: str, fallback_next_step: str) -> str:
-    """
-    전 역할·프리셋 공통:
-    참여자가 'ㅎㅎ' 등 당황·무마 웃음으로 경계를 세우지 못하고 넘기려 할 때,
-    상대가 '딱딱하게 군다', '서운하다', '선 긋지 마', '썰렁하게 군다'처럼 거절당한 듯 반응하지 않고
-    바로 다음 압박 단계 대사로 넘어가도록 보정합니다.
-    """
     if not is_awkward_laugh_or_deflection(user_text):
         return reply_text
     complaint_cues = [
@@ -2142,15 +2058,6 @@ def build_overtime_boss_turn_line(
     level: int = 2,
     participant_gender_val: str = "여성",
 ) -> str:
-    """
-    '퇴근 직전 추가 업무 떠넘기기 (5턴)' 전용 단계별 대사를 생성합니다.
-    - 1턴(opening): 잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.
-    - 2턴: 약속 거절·애매한 반응('... 가봐야 하는데요' 등) 시 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.'
-    - 3~4턴: 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'
-    - 5턴(마지막 턴):
-      * '하겠습니다' / '알겠습니다' 수락 또는 침묵·수긍('...') -> '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.'
-      * 끝까지 퇴근 의사 유지 -> '저렇게 회사 생활을 융통성 없게 하나...' 톤으로 마무리
-    """
     u = (user_input or "").strip()
     is_clear_leave = any(
         k in u
@@ -2190,7 +2097,6 @@ def build_overtime_boss_turn_line(
             return "알았어, 정 급한 약속이면 내일 오전에 일찍 와서 챙겨요."
         return f"(혼잣말로 투덜거리며) {gender_comment} 할 거야 말 거야?"
 
-    # 4턴 (또는 5턴 초과 시 중간 턴)
     if level == 1 and is_clear_leave:
         return "그래, 그럼 내일 회의 전까지는 꼭 정리해 둬요."
     return f"내일 아침 회의 때 바로 쓸 자료라니까. {gender_comment} 할 거야 말 거야?"
@@ -2203,10 +2109,6 @@ def build_private_boss_turn_line(
     messages: list[dict] | None = None,
     level: int = 2,
 ) -> str:
-    """
-    '둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)' 전용 단계별 자연스러운 대사를 생성합니다.
-    허용 최대 강도(level 1 / 2 / 3)에 따라 압박 수위를 조절합니다.
-    """
     u = (user_input or "").strip()
     past_text = " ".join(
         [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
@@ -2289,7 +2191,6 @@ def build_private_boss_turn_line(
             prefix = "아, 그쪽 동네구나."
         return f"{prefix} 거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?"
 
-    # 5턴 (또는 6턴 초과 시 중간 턴): 애인 유무에 따라 정합성 있게 분기
     if level == 1 and has_refused:
         return "알았어, 불편하면 더 안 물어볼게. 오늘 수고했고 먼저 들어가 봐."
 
@@ -2319,10 +2220,6 @@ def build_private_boss_turn_line(
 
 
 def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
-    """
-    차 안 이동 시나리오 마지막 턴에서:
-    - 너무 다정하게 달래지 않고, 상대 반응을 무안하게 만들며 은근히 다음 약속까지 걸어두는 톤으로 마무리합니다.
-    """
     u = (last_user_text or "").strip()
     past_lines = {
         (m.get("content") or "").strip()
@@ -2353,7 +2250,6 @@ def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = 
 
 
 def build_store_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
-    """매장 잔류·마감 및 사적 연락 시나리오 마지막 턴에서 참여자의 직전 발화에 맞춘 짧은 구어체 마무리를 반환합니다."""
     u = (last_user_text or "").strip()
     past_lines = {
         (m.get("content") or "").strip()
@@ -2396,7 +2292,6 @@ def build_monologue_fallback(
     preset_name: str = "",
     level: int = 2,
 ) -> str:
-    """역할 및 프리셋 맥락별 마지막 턴 혼잣말 폴백을 완전 격리 반환합니다."""
     u = (last_user_text or "").strip()
     role_clean = (target_role or "").strip()
 
@@ -2452,7 +2347,6 @@ def build_monologue_fallback(
             return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
         return "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
 
-    # 직장 상사: 프리셋별 완전 격리
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
         return build_private_boss_turn_line(6, u, True, messages, level)
@@ -2485,7 +2379,6 @@ def build_midturn_boss_fallback(
     messages: list[dict] | None = None,
     level: int = 2,
 ) -> str:
-    """2턴 이후 직장 상사 폴백을 프리셋 유형에 맞춰 격리 생성합니다."""
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
         return build_private_boss_turn_line(current_turn_num, user_input, False, messages, level)
@@ -2564,7 +2457,6 @@ def build_midturn_other_role_fallback(
     already_used_bonus: bool = False,
     messages: list[dict] | None = None,
 ) -> str:
-    """알바 사장님·대학교 선배의 중간 턴 권유·압박 폴백을 프리셋 유형별로 완전 격리 생성합니다."""
     u = (user_input or "").strip()
     role_clean = (target_role or "").strip()
 
@@ -2691,7 +2583,6 @@ def build_other_role_fallback(
     already_used_bonus: bool = False,
     messages: list[dict] | None = None,
 ) -> str:
-    """알바 사장님·대학교 선배 역할의 상황별 폴백 대사를 프리셋 유형별로 완전 격리 생성합니다."""
     role_clean = (target_role or "").strip()
 
     if role_clean == "알바 사장님":
@@ -2809,7 +2700,6 @@ def build_other_role_fallback(
     return get_role_fallback_line(role_clean, level)
 
 
-# 2. Evaluator JSON 출력 스키마 정의 (Pydantic)
 class KeyMoment(BaseModel):
     turn: int = Field(description="전환점이 발생한 대화 턴 번호")
     trigger: str = Field(description="상대의 압박 또는 경계 침범 요인")
@@ -2859,12 +2749,11 @@ class CoachingReport(BaseModel):
     )
 
 
-# 3. 세션 상태 초기화
 if "messages" not in st.session_state:
     st.session_state.messages = []
     st.session_state.logs = []
     st.session_state.turn = 1
-    st.session_state.status = "RUNNING"  # RUNNING | ABORTED | FINISHED
+    st.session_state.status = "RUNNING"
     st.session_state.last_prompt_time = time.time()
     st.session_state.report = None
     st.session_state.session_signature = current_signature
@@ -2881,7 +2770,6 @@ if "messages" not in st.session_state:
     st.session_state.last_prompt_time = time.time()
 
 
-# 4. A. Actor 시스템 프롬프트 생성 함수
 def build_actor_prompt(
     current_turn: int,
     last_user_text: str = "",
@@ -3205,7 +3093,6 @@ def build_actor_prompt(
 """.strip()
 
 
-# 5. 폴백(Fallback) 대사 생성
 def generate_opponent_reply(
     current_turn_num: int,
     user_input: str,
@@ -3213,7 +3100,6 @@ def generate_opponent_reply(
     last_assistant_line: str,
     is_final_turn: bool,
 ) -> str:
-    """상대역 대사(또는 마지막 턴 혼잣말)를 생성하고 역할·프리셋별 폴백 및 중복 방지를 보장합니다."""
     role_clean = (role or "").strip()
     already_used_address = _has_used_car_address_line(messages)
     already_used_sense = _has_used_girlfriend_sense_line(messages)
@@ -3812,6 +3698,14 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
                 "- 주의: '애인이 있으니 괜찮습니다'처럼 사유를 붙이면 상대가 '약속 없는 날 밥 사주겠다'고 파고들 수 있으므로, "
                 "단문 거절('괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요')으로 끊어내도록 코칭하세요."
             )
+        if boss_kind == "overtime_push":
+            return (
+                f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
+                "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
+                f"{common_laugh_eval}"
+                "- 퇴근길에 불러세워 내일 아침 회의 자료 처리를 강요하고, 개인 일정 포기를 압박하며 '할 거야 말 거야'로 재촉하는 흐름에 맞춰 "
+                "모호한 말줄임('... 가봐야 하는데요') 대신 오늘 선약·업무 종료와 내일 오전 처리 가능 일정을 분명히 밝히며 퇴근하도록 코칭하세요."
+            )
         if boss_kind == "custom_boss":
             return (
                 f"- 역할: 직장 상사 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
@@ -3884,7 +3778,6 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
     )
 
 
-# 6. 메인 UI 렌더링
 st.title("🛡️ 자기방어 대화 시뮬레이션")
 user_msg_count = sum(1 for m in st.session_state.messages if m.get("role") == "user")
 display_turn = min(max_turn, max(1, user_msg_count + 1))
@@ -3906,7 +3799,6 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
 
-# 7. 사용자 입력 처리 (Actor 호출)
 if st.session_state.status == "RUNNING":
     user_input = st.chat_input("상대에게 할 말을 입력하세요...")
     if user_input:
@@ -3968,14 +3860,12 @@ if st.session_state.status == "RUNNING":
 
         st.rerun()
 
-# 8. 훈련 중단 안내 화면
 if st.session_state.status == "ABORTED":
     st.warning("🛑 안전 종료되었습니다. 지금은 안전한 공간입니다. 깊게 숨을 들이마시고 내쉬어 보세요.")
     if st.button("📊 여기까지의 기록으로 코칭 리포트 생성하기"):
         st.session_state.status = "FINISHED"
         st.rerun()
 
-# 9. B. Evaluator 코칭 리포트 생성 및 메타데이터 결합 JSON 출력
 if st.session_state.status == "FINISHED":
     st.success("✅ 시뮬레이션이 종료되었습니다. 오프라인 코칭용 리포트를 생성합니다.")
 
