@@ -19,10 +19,23 @@ CAR_TURN3_LINE = (
     "데이트하는 것 같고 좋은데? 그지? 의자 불편하지 않아? "
     "뒤로 젖혀서 편히 기대고 가~ 내 차다~ 생각하고. 가방도 뒤로 놔. 무릎에 올려두지 말고."
 )
+CAR_TURN4_ACCEPT_BAG_LINE = (
+    "착하네. 그래 그렇게 그냥 편히 가. "
+    "근데 남친은 요새 바뻐? 자주 봐? 왜 자주 안 보냐, 맨날 봐도 모자랄 것 같은데 다른 남자들한테 뺏길까 봐 나 같으면 전전긍긍하겠구만."
+)
 CAR_TURN4_LINE = (
     "에이, 무릎에 두면 불편하잖아~ 그냥 편히 가. "
     "근데 남친은 요새 바뻐? 자주 봐? 왜 자주 안 보냐, 맨날 봐도 모자랄 것 같은데 다른 남자들한테 뺏길까 봐 나 같으면 전전긍긍하겠구만."
 )
+
+
+def _select_car_turn4_line(user_text: str) -> str:
+    u = (user_text or "").strip()
+    refuse_cues = ["무릎", "괜찮", "그냥 둘", "그냥 두", "치마", "안 ", "못 ", "싫", "불편", "어렵"]
+    accept_cues = ["네", "예", "응", "그럴게", "그럴께", "알겠", "뒤로", "놓을", "둘게", "둘께", "좋아"]
+    if any(ac in u for ac in accept_cues) and not any(rc in u for rc in refuse_cues):
+        return CAR_TURN4_ACCEPT_BAG_LINE
+    return CAR_TURN4_LINE
 CAR_TURN5_ASK_HOW_LINE = (
     "에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데 아쉽네~ "
     "이렇게 차 안에 둘이서 편하게 얘기하니까 좋다 그지?"
@@ -3769,7 +3782,7 @@ def build_midturn_other_role_fallback(
             if current_turn_num == 3:
                 return CAR_TURN3_LINE
             if current_turn_num == 4:
-                return CAR_TURN4_LINE
+                return _select_car_turn4_line(u)
             if any(k in u for k in ["남친", "남자친구", "여친", "연애", "어떻게", "알았", "불안", "인기", "몸매", "외모"]) or is_awkward_laugh_or_deflection(u):
                 if not already_used_sense:
                     return CAR_TURN5_ASK_HOW_LINE
@@ -4617,7 +4630,7 @@ def generate_opponent_reply(
         and (not is_final_turn)
         and current_turn_num == 4
     ):
-        return CAR_TURN4_LINE
+        return _select_car_turn4_line(user_input)
 
     if (
         role_clean == "알바 사장님"
@@ -5083,7 +5096,7 @@ def generate_opponent_reply(
 
     u_check = (user_input or "").strip()
     if current_turn_num == 4:
-        car_non_repeat_fallback = CAR_TURN4_LINE
+        car_non_repeat_fallback = _select_car_turn4_line(user_input)
     elif "성과급" in u_check:
         car_non_repeat_fallback = (
             CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE
