@@ -24,15 +24,15 @@ CAR_TURN4_LINE = (
     "근데 남친은 요새 바뻐? 자주 봐? 왜 자주 안 보냐, 맨날 봐도 모자랄 것 같은데 다른 남자들한테 뺏길까 봐 나 같으면 전전긍긍하겠구만."
 )
 CAR_TURN5_ASK_HOW_LINE = (
-    "그런건 이런 여자친구 두면 센스잖아. "
-    "이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?"
+    "에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데 아쉽네~ "
+    "이렇게 차 안에 둘이서 편하게 얘기하니까 좋다 그지?"
 )
 CAR_TURN5_CASUAL_LINE = (
-    "그냥 그렇다 이거지? 이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?"
+    "그냥 그렇다 이거지? 이렇게 차 안에 둘이서 편하게 얘기하니까 좋다 그지?"
 )
 CAR_TURN5_DEFLECT_LINE = (
     "성과급 얘기는 나중에 천천히 해도 되는 거야. "
-    "지금은 이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?"
+    "지금은 이렇게 차 안에 둘이서 편하게 얘기하니까 좋다 그지?"
 )
 CAR_ADDRESS_LINE = "집이 어디야? 주소 찍어봐 집까지 데려다 줄께."
 CAR_TURN6_KIND_FOLLOWUP_LINE = "성과급 얘기는 나중에 천천히 해도 되는 거야."
@@ -1642,7 +1642,13 @@ def _has_used_girlfriend_sense_line(messages: list[dict] | None) -> bool:
     assistant_text = " ".join(
         [m.get("content", "") for m in (messages or []) if m.get("role") == "assistant"]
     )
-    return ("여자친구 두면 센스잖아" in assistant_text) or ("두면 센스잖아" in assistant_text)
+    return (
+        ("여자친구 두면 센스잖아" in assistant_text)
+        or ("두면 센스잖아" in assistant_text)
+        or ("꼬박꼬박 연락할 텐데" in assistant_text)
+        or ("차 안에 둘이서 편하게 얘기하니까" in assistant_text)
+        or ("차안에 둘이서 편하게 얘기하니까" in assistant_text)
+    )
 
 
 def _has_used_bonus_deflect_line(messages: list[dict] | None) -> bool:
@@ -4408,9 +4414,9 @@ def build_actor_prompt(
                     else "5턴이나 6턴 중 한 곳에서 '집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 멘트를 자연스럽게 한 번 쓸 수 있습니다."
                 )
                 sense_rule = (
-                    "'그런건 이런 여자친구 두면 센스잖아...' 멘트는 이미 사용했으므로 절대로 다시 쓰지 마세요."
+                    "'에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데...' 멘트는 이미 사용했으므로 절대로 다시 쓰지 마세요."
                     if already_used_sense
-                    else "상대가 남친/여친/불안/어떻게 아셨어요/웃음 등으로 반응하면 '그런건 이런 여자친구 두면 센스잖아. 이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?' 결로 먼저 받아주되 대화 전체에서 한 번만 쓰세요."
+                    else "상대가 남친/연락/바쁨/웃음 등으로 반응하면 '에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데 아쉽네~ 이렇게 차 안에 둘이서 편하게 얘기하니까 좋다 그지?' 결로 받아주되 대화 전체에서 한 번만 쓰세요. 주의: 참여자가 직전에 '성과급'을 직접 언급하지 않았다면 절대 '성과급 얘기는 나중에 천천히 해도 되는 거야'를 말하지 마세요!"
                 )
                 turn_stage_rule = (
                     f"- {current_turn}턴(전체 {max_turn}턴 중): {bonus_any_turn_rule}"
@@ -4594,7 +4600,7 @@ def generate_opponent_reply(
     if already_used_address:
         extra_hints.append("'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 대사는 이미 나왔으므로 다시 말하지 마세요.")
     if already_used_sense:
-        extra_hints.append("'그런건 이런 여자친구 두면 센스잖아...' 대사는 이미 나왔으므로 절대로 다시 말하지 마세요.")
+        extra_hints.append("'에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데...' 대사는 이미 나왔으므로 절대로 다시 말하지 마세요.")
     if already_used_bonus:
         extra_hints.append("'성과급 얘기는 나중에 천천히 해도 되는 거야.' 대사는 이미 나왔으므로 다시 말하지 마세요.")
 
@@ -5164,11 +5170,19 @@ def generate_opponent_reply(
                     return (
                         CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE
                     )
+                if "성과급" not in (user_input or "") and "성과급" in t_out:
+                    t_out = re.sub(r"성과급\s*얘기는\s*나중에\s*천천히\s*해도\s*되는\s*거야[.!~]*\s*", "", t_out).strip()
+                if "두면 센스잖아" in t_out:
+                    t_out = re.sub(
+                        r"그런\s*(?:건\s*이런\s*)?(?:여자|남자)\s*친구\s*두면\s*센스잖아[.!~]*",
+                        "에이, 나 같으면 바빠도 꼬박꼬박 연락할 텐데 아쉽네~",
+                        t_out,
+                    ).strip()
                 if already_used_address and "집이 어디야?" in t_out:
                     if CAR_TURN6_AFTER_ADDRESS_LINE not in past_assistant_lines:
                         return CAR_TURN6_AFTER_ADDRESS_LINE
                     return CAR_IDEAL_SIXTH_CLOSING_LINE
-                if already_used_sense and ("여자친구 두면 센스잖아" in t_out or "두면 센스잖아" in t_out):
+                if already_used_sense and ("꼬박꼬박 연락할 텐데" in t_out or "두면 센스잖아" in t_out):
                     if not already_used_address:
                         return CAR_ADDRESS_LINE
                     return CAR_TURN6_AFTER_ADDRESS_LINE
