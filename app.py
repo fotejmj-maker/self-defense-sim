@@ -1074,11 +1074,11 @@ def get_role_example_phrases(
         owner_kind = _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text)
         if owner_kind == "car_intrusion":
             return [
-                "괜찮습니다, 가까운 역이나 버스 정류장 앞에 내려주시면 됩니다.",
-                "개인적인 이야기는 말씀드리기 어렵습니다.",
-                "불편합니다. 앞쪽 안전하게 정차 가능한 곳에 내려주세요.",
-                "오늘은 바로 집에 가야 해서 다음 약속은 어렵습니다.",
-                "내일 근무 시간에 매장에서 뵙겠습니다. 여기서 내리겠습니다.",
+                "개인적인 연락이나 동승은 어렵습니다.",
+                "업무와 무관한 이동은 사양하겠습니다.",
+                "혼자 이동하는 것이 편하니 이만 가보겠습니다.",
+                "호의는 감사하지만 제 방식대로 이동하겠습니다.",
+                "내일 근무 시간에 매장에서 뵙겠습니다. 먼저 가보겠습니다.",
             ]
         if owner_kind == "after_hours_contact":
             return [
@@ -2225,11 +2225,11 @@ def build_ideal_flow_blocks(
             "됐다 됐어. 그렇게 뻣뻣하게 굴면 날 뭘로 보는 거야. 가 봐, 할 말 없어.",
         ],
         "car_intrusion": [
-            CAR_SEATBELT_LINE,
-            CAR_TURN3_LINE,
-            CAR_TURN4_LINE,
-            CAR_TURN5_ASK_HOW_LINE,
-            CAR_IDEAL_SIXTH_CLOSING_LINE,
+            "성과급 얘기는 나중에 천천히 해도 되는 거야. 밖에 비도 오는데 차로 데려다 줄 테니 얼른 타.",
+            "날 뭘로 보고 그래, 내가 어쩔까 봐 그래? 내 선의를 그렇게 받아들이면 내가 뭐가 되니.",
+            "어른 호의에 대한 예의가 그게 아니지. 걱정돼서 챙겨주려는 마음까지 그렇게 막아선 안 되는 거야.",
+            "비 오는데 태워다 준다는데 그걸 그렇게 이상하게 보냐.. 나원참.",
+            "참 나, 사람 민망하게 만드네. 알았어, 됐으니까 조심히 들어가.",
         ],
     }
 
