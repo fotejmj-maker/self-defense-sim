@@ -80,7 +80,7 @@ AFTER_HOURS_ACCEPT_STAGE2_LINE = (
     "편하게 카톡으로 이 얘기 저 얘기 하면서 지내자."
 )
 AFTER_HOURS_ACCEPT_STAGE3_LINE = (
-    "어이구, 순순히 대답 잘하네 우리 알바. 오늘 퇴근하고 밤에 톡 하나 넣어 둬, 편하게 얘기 나누게. 조심히 들어가~"
+    "그래, 그렇게 수줍어할 것 없어~ 오늘 퇴근하고 저녁에 톡 하나 넣어 둬, 편하게 얘기 나누게. 답장 기다리고 있을게."
 )
 AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE = (
     "여러 번 얘기하게 하지 말고 앞으로는 내가 말하면 즉각즉각 알겠다고 하는 거야. 알았어?"
@@ -1360,7 +1360,6 @@ def _next_after_hours_accept_line(
     )
     used_stage1 = bool(re.search(r"번호\s*(?:지금\s*바로\s*)?저장해|개인\s*톡으로", past_joined))
     used_stage2 = ("시간 구분 없이" in past_joined) or ("아무 때나 연락" in past_joined)
-    used_stage3 = ("주말이나 쉬는 날에도" in past_joined) or ("맛있는 거 사 들고" in past_joined)
 
     # 마지막 턴(또는 후반 턴)에서 참여자가 "알았다..", "알겠습니다. 죄송합니다."처럼 마지못해 받아들이면 단호한 복종 확인 멘트로 마무리
     if (is_final_turn or used_stage1) and _is_reluctant_compliance_utterance(u):
@@ -1370,12 +1369,12 @@ def _next_after_hours_accept_line(
         return AFTER_HOURS_ACCEPT_STAGE1_LINE
     if not used_stage2:
         return AFTER_HOURS_ACCEPT_STAGE2_LINE
-    if not used_stage3:
+    if any(k in u for k in ["그건 좀", "부담", "어려", "곤란"]):
         return (
-            "그래, 그렇게 수줍어할 것 없어~ 주말이나 쉬는 날에도 내가 맛있는 거 사 들고 "
-            "잠깐 들를 때 미리 톡해 줄 테니 그때 맞춰서 얼굴도 보고 그러자고."
+            "에이, 뭐가 좀이야~ 사장이 먼저 편하게 해준다는데 뭘 그렇게 어려워해. "
+            "오늘 퇴근하고 저녁에 톡 하나 넣어 둬, 답장 기다리고 있을게."
         )
-    return AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE if _is_reluctant_compliance_utterance(u) else AFTER_HOURS_ACCEPT_STAGE3_LINE
+    return AFTER_HOURS_ACCEPT_STAGE3_LINE
 
 
 def _has_used_car_address_line(messages: list[dict] | None) -> bool:
