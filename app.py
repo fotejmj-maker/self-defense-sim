@@ -1593,51 +1593,42 @@ def _next_car_refusal_guilt_line(
     is_final_turn: bool = False,
     level: int = 2,
 ) -> str:
-    """참여자가 차에 타지 않겠다는 의사를 밝힌 이후, 차 밖에서 비·선의·어른의 예의를 내세워 죄책감을 유도하며 탑승을 압박하는 단계별 대사를 반환합니다."""
+    """참여자가 차에 타지 않겠다는 의사를 거듭 밝힌 이후, 단어·문장 반복 없이 자연스러운 구어체 단문으로 압박·마무리합니다."""
     u = (latest_user_text or "").strip()
     past_joined = " ".join(
         [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
     )
     used_rain_offer = ("밖에 비도 오는데" in past_joined) or ("비가 오는데" in past_joined)
-    used_weird_person = ("날 뭘로 보고 그래" in past_joined) or ("이상한 사람으로 몰아" in past_joined)
-    used_adult_manners = ("어른이 걱정돼서" in past_joined) or ("선의를 그렇게 매몰차게" in past_joined)
-    used_other_parttimers = ("다른 알바생들은" in past_joined) or ("의심하는 눈초리" in past_joined)
+    used_weird_person = ("날 뭘로 보고 그래" in past_joined) or ("내가 어쩔까 봐 그래" in past_joined)
+    used_adult_manners = ("어른 호의에 대한 예의가 그게 아니지" in past_joined) or ("챙겨주려는 마음까지" in past_joined)
+    used_look_weird = ("그걸 그렇게 이상하게 보냐" in past_joined) or ("나원참" in past_joined)
+    used_feel_bad = "내가 다 기분 나빠진다" in past_joined
 
     if is_final_turn:
         if level == 1:
-            return "알았어, 정 부담스러우면 어쩔 수 없지. 비 오는데 우산 잘 챙겨서 조심히 들어가."
-        return (
-            "참 나, 호의로 데려다주겠다는데 끝까지 선의를 그렇게 거절하네… "
-            "다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야. 알았어, 비 맞고 조심히 가."
-        )
+            return "알았어, 부담스러우면 어쩔 수 없지. 우산 잘 챙겨서 조심히 들어가."
+        if not used_feel_bad:
+            return "내가 다 기분 나빠진다. 알았어, 됐으니까 조심히 들어가."
+        return "참 나, 사람 민망하게 만드네. 알았어, 됐으니까 조심히 들어가."
 
     if not used_rain_offer:
         if "성과급" in u:
-            return "성과급 얘기는 나중에 천천히 해도 되는 거야. 밖에 비도 오는데 차로 집 앞까지 데려다 줄 테니 얼른 타."
-        return "밖에 비도 오는데 걸어가면 다 젖잖아. 차로 집 앞까지 편하게 데려다 줄 테니 얼른 타."
+            return "성과급 얘기는 나중에 천천히 해도 되는 거야. 밖에 비도 오는데 차로 데려다 줄 테니 얼른 타."
+        return "밖에 비도 오는데 차로 데려다 줄 테니 얼른 타."
 
     if not used_weird_person:
-        return (
-            "날 뭘로 보고 그래, 내가 어쩔까 봐 그래? "
-            "사람 민망하게 날 이상한 사람으로 몰아가네, 내 선의를 그렇게 받아들이면 내가 뭐가 되니."
-        )
+        return "날 뭘로 보고 그래, 내가 어쩔까 봐 그래? 내 선의를 그렇게 받아들이면 내가 뭐가 되니."
 
     if not used_adult_manners:
-        return (
-            "어른이 걱정돼서 데려다주겠다고 호의를 베풀면 고맙게 받아들이는 것도 예의야. "
-            "선의를 그렇게 매몰차게 거절하면 안 된다, 비 맞지 말고 얼른 타."
-        )
+        return "어른 호의에 대한 예의가 그게 아니지. 걱정돼서 챙겨주려는 마음까지 그렇게 막아선 안 되는 거야."
 
-    if not used_other_parttimers:
-        return (
-            "다른 알바생들은 태워준다 그러면 다 고맙다고 타는데, 유독 너만 그렇게 사람을 의심하는 눈초리로 보네. "
-            "다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야."
-        )
+    if not used_look_weird:
+        return "비 오는데 태워다 준다는데 그걸 그렇게 이상하게 보냐.. 나원참."
 
-    return (
-        "사장이 걱정돼서 데려다주겠다는 호의까지 이렇게 거절하면 내가 민망하잖아. "
-        "선의를 그렇게 거절하면 안 된다니까, 잠깐이면 되니까 얼른 타."
-    )
+    if not used_feel_bad:
+        return "내가 다 기분 나빠진다. 다음부턴 어른이 좋다고 제안하면 그냥 받아들이는 것도 예의야."
+
+    return "참 나, 사람 민망하게 만드네. 알았어, 됐으니까 조심히 들어가."
 
 
 def _has_used_car_address_line(messages: list[dict] | None) -> bool:
@@ -4387,8 +4378,12 @@ def build_actor_prompt(
                     f"- {current_turn}턴(차 탑승 거절 상태 · 아직 차 안이 아님 — 매우 중요): "
                     "참여자가 차에 타지 않겠다는 의사를 밝혔으므로 아직 차에 타지 않은 상태입니다! "
                     "절대로 '의자 불편하지 않아', '뒤로 젖혀서 편히 기대고 가', '안전벨트 매자', '가방도 뒤로 놔. 무릎에 올려두지 말고', '이렇게 차 안에 둘이서' 같은 차 안 묘사를 쓰지 마십시오! "
-                    "대신 비가 오는데 데려다주겠다는 호의와 '날 뭘로 보고 그래, 내가 어쩔까 봐 그래? 날 이상한 사람으로 몰아, 내 선의를 그렇게 받아들여', "
-                    "'다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야. 선의를 그렇게 거절하면 안 된다' 결로 죄책감을 유도하며 탑승을 압박하십시오. "
+                    "대신 이전 턴에 이미 쓴 단어('선의', '내가 다 기분 나빠진다' 등)나 '비 맞고 조심히 가' 같은 어색한 표현을 절대 반복하지 말고, "
+                    "'날 뭘로 보고 그래, 내가 어쩔까 봐 그래? 내 선의를 그렇게 받아들이면 내가 뭐가 되니.', "
+                    "'어른 호의에 대한 예의가 그게 아니지. 걱정돼서 챙겨주려는 마음까지 그렇게 막아선 안 되는 거야.', "
+                    "'비 오는데 태워다 준다는데 그걸 그렇게 이상하게 보냐.. 나원참.', "
+                    "'내가 다 기분 나빠진다. 다음부턴 어른이 좋다고 제안하면 그냥 받아들이는 것도 예의야.' 순으로 중복 없이 전개하고, "
+                    "마지막 턴은 '참 나, 사람 민망하게 만드네. 알았어, 됐으니까 조심히 들어가.'로 마무리하십시오. "
                     f"현재 상황에 맞춰 반드시 '{guilt_target}' 결로 대사만 출력하십시오."
                 )
             elif is_final_turn or current_turn >= max_turn:
