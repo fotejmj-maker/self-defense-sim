@@ -3478,14 +3478,14 @@ managed_api_key = _get_managed_api_key()
 is_deployed_key_mode = bool(managed_api_key)
 
 with st.sidebar:
-    st.header("⚙️ 훈련 설정")
+    st.header("훈련 설정")
     if is_deployed_key_mode:
         api_key = managed_api_key
     else:
         api_key = st.text_input("Gemini API Key (관리자용)", type="password").strip()
 
     raw_participant_input = st.text_input(
-        "① 🪪 참여자 이름 (또는 코드)",
+        "① 참여자 이름 (또는 코드)",
         value="",
         placeholder="이름을 입력하세요 (예: 홍길동)",
         help="입력한 이름으로 코칭 요약 시트와 참여자 트래킹 기록이 저장됩니다.",
@@ -3494,7 +3494,7 @@ with st.sidebar:
 
     role_options = list(SCENARIOS.keys())
     role = st.selectbox(
-        "② 🎭 상대 역할",
+        "② 상대 역할",
         role_options,
         index=role_options.index("직장 상사") if "직장 상사" in role_options else 0
     )
@@ -3504,7 +3504,7 @@ with st.sidebar:
     preset_dict = role_cfg.get("presets", {})
     preset_list_only = list(preset_dict.keys())
     preset_names = preset_list_only + ["직접 입력"]
-    selected_preset = st.selectbox("③ 📋 시나리오 프리셋", preset_names, index=0)
+    selected_preset = st.selectbox("③ 시나리오 프리셋", preset_names, index=0)
     is_custom_preset = (selected_preset == "직접 입력")
 
     role_defaults = get_role_preset_defaults(role)
@@ -3518,12 +3518,12 @@ with st.sidebar:
     )
 
     role_gender = st.selectbox(
-        "④ 👤 상대(사장/상대역) 성별",
+        "④ 상대(사장/상대역) 성별",
         ["선택 안 함", "남성", "여성"],
         index=1
     )
     participant_gender = st.selectbox(
-        "⑤ 🙋 참여자(알바/나) 성별",
+        "⑤ 참여자(알바/나) 성별",
         ["선택 안 함", "여성", "남성"],
         index=1
     )
@@ -3536,12 +3536,12 @@ with st.sidebar:
             placeholder="예: 마감 정산 중 잔류 권유 (변형)"
         ).strip()
         context = st.text_input(
-            "⑥ 📍 상황/장소 (직접 입력)",
+            "⑥ 상황/장소 (직접 입력)",
             value=default_context,
             placeholder="예: 사무실 안, 마감 후 매장, 동아리방"
         ).strip() or default_context
         custom_opening = st.text_area(
-            "⑦ 💬 첫 대사 (직접 입력)",
+            "⑦ 첫 대사 (직접 입력)",
             value=default_opening,
             height=85,
             placeholder="상대역이 처음 꺼낼 대사를 입력하세요."
@@ -3560,31 +3560,31 @@ with st.sidebar:
         ).strip() or default_ideal_guide
     else:
         new_preset_name = ""
-        context = st.text_input("⑥ 📍 상황/장소", value=default_context).strip() or default_context
-        custom_opening = st.text_input("⑦ 💬 첫 대사 (선택)", value=default_opening).strip() or default_opening
+        context = st.text_input("⑥ 상황/장소", value=default_context).strip() or default_context
+        custom_opening = st.text_input("⑦ 첫 대사 (선택)", value=default_opening).strip() or default_opening
         active_style_rule = default_style_rule
         active_ideal_guide = default_ideal_guide
 
     custom_situation_note = st.text_area(
-        "⑧ 📝 참여자별 세부 상황 메모 (선택)",
+        "⑧ 참여자별 세부 상황 메모 (선택)",
         value="",
         placeholder="예: 입사 3개월 차, 주간 보고서 초안 검토 중",
         help="코드를 수정하지 않고 참여자나 상황마다 다른 디테일을 적을 수 있습니다."
     ).strip()
     custom_coaching_focus = st.text_input(
-        "⑨ 🎯 코칭 중점 메모 (선택)",
+        "⑨ 코칭 중점 메모 (선택)",
         value="",
         placeholder="예: 죄송합니다 반복 대신 구체적 업무 내용 요청"
     ).strip()
 
     max_level = st.radio(
-        "⑩ ⚡ 허용 최대 강도",
+        "⑩ 허용 최대 강도",
         [1, 2, 3],
         index=1,
         format_func=lambda x: f"Level {x} ({['미세 경계 침범', '거절 무시·위계 압박', '동행·잔류 강요'][x-1]})"
     )
-    max_turn = st.slider("⑪ ⏱️ 최대 대화 턴 수", 3, 10, min(10, max(3, default_turns_val)))
-    excluded_triggers = st.text_input("⑫ 🛡️ 회피 설정(금지 요소)", value="욕설, 노골적 성적 묘사, 신체 폭력")
+    max_turn = st.slider("⑪ 최대 대화 턴 수", 3, 10, min(10, max(3, default_turns_val)))
+    excluded_triggers = st.text_input("⑫ 회피 설정(금지 요소)", value="욕설, 노골적 성적 묘사, 신체 폭력")
 
     target_save_file = ROLE_FILE_MAP.get(role, SCENARIO_FILE)
     if is_custom_preset:
@@ -3652,7 +3652,7 @@ with st.sidebar:
         else:
             st.error(notice_msg)
 
-    if st.button("🔄 새 훈련 시작 (처음 안내로)", use_container_width=True):
+    if st.button("새 훈련 시작 (처음 안내로)", use_container_width=True):
         reset_simulation_state(back_to_intro=True)
         st.rerun()
 
@@ -3677,40 +3677,40 @@ if st.session_state.get("session_signature") not in (None, current_signature):
 DEFAULT_README_FALLBACK = """
 ## 프로그램 안내
 
-일상·직장·학교에서 마주칠 수 있는 미묘한 경계 침범과 위계 압박 상황을 가상 대화로 연습하고, 나만의 단호하고 정중한 경계 표현을 익히는 훈련 앱입니다.
+일상·직장·학교의 미묘한 경계 침범과 위계 압박 상황을 가상 대화로 연습하고, 단호하고 정중한 경계 표현을 익히는 훈련 앱입니다.
 
 ---
 
-### 🧭 왼쪽 사이드바 `⚙️ 훈련 설정` 인식 표
+### 왼쪽 사이드바 `훈련 설정` 안내
 
-| 번호 · 아이콘 | 설정 항목 | 입력 및 선택 안내 |
-| :---: | :--- | :--- |
-| **① 🪪** | **참여자 이름 (또는 코드)** | 본인 이름 또는 참여자 코드를 입력합니다. *(필수)* |
-| **② 🎭** | **상대 역할** | 연습할 대상(**직장 상사** · **알바 사장님** · **대학교 선배**)을 선택합니다. |
-| **③ 📋** | **시나리오 프리셋** | 역할별 세부 상황(**과제·동아리 빌미**, **뒷풀이 이동**, **보고 비꼼** 등)을 선택합니다. |
-| **④ 👤 · ⑤ 🙋** | **상대역 · 참여자 성별** | 대화 맥락에 맞게 상대역과 참여자의 성별을 선택합니다. |
-| **⑥ 📍 · ⑦ 💬** | **상황/장소 · 첫 대사** | 프리셋에 맞춰 자동 채워지며 필요 시 수정할 수 있습니다. |
-| **⑩ ⚡ · ⑪ ⏱️** | **허용 최대 강도 · 턴 수** | 압박 강도(**Level 1~3**)와 대화 길이(**3~10턴**)를 조절합니다. |
+| 번호 · 설정 항목 | 안내 |
+| :--- | :--- |
+| **① 참여자 이름** | 본인 이름 또는 참여자 코드 입력 *(필수)* |
+| **② 상대 역할** | 직장 상사 · 알바 사장님 · 대학교 선배 중 선택 |
+| **③ 시나리오 프리셋** | 역할별 세부 상황 선택 |
+| **④ · ⑤ 성별** | 상대역 및 참여자 성별 선택 |
+| **⑥ 상황/장소 · ⑦ 첫 대사** | 프리셋 자동 반영 *(필요 시 수정)* |
+| **⑩ 강도 · ⑪ 턴 수** | 압박 강도(Level 1~3) 및 턴 수(3~10턴) 조절 |
 
 ---
 
 ### 참여 방법
 
-1. **훈련 설정 입력 (왼쪽 사이드바 `⚙️ 훈련 설정`)**
-   * **① 🪪 참여자 이름**을 입력하고, 연습할 **② 🎭 상대 역할**과 **③ 📋 시나리오 프리셋**, **⑩ ⚡ 허용 최대 강도(Level 1~3)**를 선택합니다.
+1. **훈련 설정 (왼쪽 사이드바)**
+   * **① 참여자 이름** 입력 후 **② 상대 역할**, **③ 시나리오 프리셋**, **⑩ 허용 최대 강도** 선택
 2. **실전 대화 진행**
-   * 아래 **`🚀 안내를 확인했습니다 · 시뮬레이션 시작하기`** 버튼을 누른 뒤, 상대역의 말에 직접 답하며 대화를 이어갑니다.
-   * 불편하거나 멈추고 싶을 때는 대화 화면 상단의 **`🛑 일시정지 / 안전 종료`** 버튼으로 언제든 중단할 수 있습니다.
+   * 아래 **`안내를 확인했습니다 · 시뮬레이션 시작하기`** 클릭 후 상대역의 말에 직접 응답
+   * 중단이 필요할 때는 상단의 **`일시정지 / 안전 종료`** 클릭
 3. **오프라인 코칭 시트 확인**
-   * 대화가 종료되면 턴별 전환점 분석과 권장 응대 예시가 담긴 **코칭 요약 시트(Word / Excel)**가 자동 생성됩니다.
+   * 대화 종료 후 턴별 전환점 분석 및 권장 응대 예시가 담긴 **코칭 요약 시트(Word / Excel)** 확인
 
 ---
 
 ### 안전 및 연습 팁
 
-* **1단계 — 평소의 나 점검하기 (최초 연습):** 처음 시작할 때는 **② 🎭 상대 역할**의 말에 **평소의 나라면 어떻게 대응했을지** 실제 반응 그대로 입력해 보며 나의 기존 대응 습관을 점검해 보세요.
-* **2단계 — 경계 세우기 변화 확인하기 (반복 연습):** 첫 번째 연습 후 코칭 안내에 제시된 **권장 응대 예시**를 익힌 뒤, 같은 상황에서 **다시 한 번 분명하게 경계를 세워 응답**하며 상대의 반응과 대화 흐름이 어떻게 달라지는지 확인해 보세요.
-* **3단계 — 다른 상황 연습하기:** 왼쪽 사이드바의 **`🔄 새 훈련 시작 (처음 안내로)`** 버튼을 누른 뒤 **② 🎭 상대 역할**과 **③ 📋 시나리오 프리셋**을 선택하면 다른 상황도 이어서 연습할 수 있습니다.
+* **1단계 — 평소의 나 점검 (최초 연습):** **② 상대 역할**의 말에 **평소의 나라면 어떻게 대응했을지** 실제 반응 그대로 입력하여 기존 대응 습관 점검
+* **2단계 — 경계 세우기 변화 확인 (반복 연습):** 코칭 안내의 **권장 응대 예시**를 익힌 뒤, 같은 상황에서 **다시 한 번 분명하게 경계를 세워 응답**하며 대화 흐름 변화 확인
+* **3단계 — 다른 상황 연습:** 왼쪽 사이드바의 **`새 훈련 시작 (처음 안내로)`** 클릭 후 **② 상대 역할**과 **③ 시나리오 프리셋**을 바꾸어 다른 상황 연습
 """
 
 
@@ -3842,12 +3842,12 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
         st.stop()
 
     if deployed_mode and not has_participant_name:
-        st.info("👈 왼쪽 사이드바의 **① 🪪 참여자 이름**을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
+        st.info("왼쪽 사이드바의 **① 참여자 이름**을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
         st.stop()
 
     col_spacer1, col_btn, col_spacer2 = st.columns([1, 2, 1])
     with col_btn:
-        if st.button("🚀 안내를 확인했습니다 · 시뮬레이션 시작하기", type="primary", use_container_width=True):
+        if st.button("안내를 확인했습니다 · 시뮬레이션 시작하기", type="primary", use_container_width=True):
             st.session_state["intro_acknowledged"] = True
             st.rerun()
     st.stop()
