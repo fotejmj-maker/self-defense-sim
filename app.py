@@ -1378,6 +1378,229 @@ def format_flow_arrow_label(role_label: str) -> str:
     return "내 응답"
 
 
+def _next_senior_campus_cafe_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_shoulder = _has_used_senior_shoulder_contact(messages)
+    used_cafe_offer = any(k in past_joined for k in ["조용한 카페", "커피 한잔", "카페 가서"])
+    used_contact_ask = any(k in past_joined for k in ["카톡이나 번호", "번호나 카톡", "따로 보내줄게"])
+    used_meal_offer = any(k in past_joined for k in ["공강이나 주말", "밥 한번 먹자", "따로 보자"])
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 일정 있으면 무리하지 말고 먼저 들어가 봐. 다음에 학과에서 봐."
+        if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
+            return "그래, 그럼 조만간 선배가 따로 연락해서 자료 보내줄게~ 조심히 들어가."
+        return "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
+
+    if not used_cafe_offer:
+        prefix = "" if used_shoulder else "(슬쩍 어깨동무를 하듯 곁을 좁히며) "
+        return f"{prefix}여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐 조용한 카페 가서 얘기하자."
+
+    if not used_contact_ask:
+        return "에이, 오늘 시간 안 되면 어쩔 수 없지~ 대신 카톡이나 번호 알려줘. 선배가 족보랑 과제 참고 자료 정리해서 따로 보내줄게."
+
+    if not used_meal_offer:
+        return "선배가 자료 챙겨주려고 연락처 물어보는 건데 그렇게까지 선을 그으면 섭섭하지. 그럼 이번 주 공강이나 주말에 학교 밖에서 편하게 밥 한번 먹자."
+
+    return "후배가 선배 성의를 그렇게 칼같이 자르면 서운하지. 연락처라도 남겨 둬, 다음에 편하게 챙겨주게."
+
+
+def _next_senior_party_refused_escalation_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_shoulder = _has_used_senior_shoulder_contact(messages)
+    used_move_retry = any(k in past_joined for k in ["선배 얼굴 봐서", "조용한 데 가서"])
+    used_contact_ask = any(k in past_joined for k in ["번호나 카톡", "카톡이나 번호", "조심히 들어갔는지"])
+    used_meal_offer = any(k in past_joined for k in ["단둘이 밥", "다음 주에 학교에서"])
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 피곤하면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐."
+        if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
+            return "그래, 그럼 이따 잘 들어갔는지 선배가 따로 연락할게~ 조심히 들어가."
+        return "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+
+    if not used_move_retry:
+        prefix = "" if used_shoulder else "(어깨에 슬쩍 팔을 두르며) "
+        return f"{prefix}1차는 너무 시끄러워서 제대로 얘기도 못 했잖아. 선배 얼굴 봐서 잠깐만 자리 옮기자."
+
+    if not used_contact_ask:
+        return "알았어, 술자리 부담스러우면 2차는 안 가도 돼. 대신 번호나 카톡 알려줘, 선배가 조심히 들어갔는지 연락이라도 하게."
+
+    if not used_meal_offer:
+        return "후배가 선배 걱정해주는 것도 그렇게 칼같이 자르면 서운하지. 그럼 다음 주에 학교에서 단둘이 밥이라도 한 끼 하자."
+
+    return "다른 후배들은 다 편하게 지내는데 혼자만 그렇게 선을 긋네. 연락처라도 찍어 줘, 다음에 편하게 얘기하게."
+
+
+def _next_store_refused_sit_escalation_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_sit_retry = any(k in past_joined for k in ["잠깐만 앉아 있어 봐", "내일 들어올 물량 얘기"])
+    used_ride_offer = any(k in past_joined for k in ["차로 집 앞까지", "태워다 줄게"])
+    used_supper_offer = any(k in past_joined for k in ["간단히 야식", "야식이라도 먹고"])
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 일정 있으면 먼저 들어가 봐. 밤길 조심하고 내일 출근해서 봐."
+        return "됐다 됐어. 챙겨주려고 한 말인데 끝까지 그렇게 선을 긋네. 가 봐, 내일 늦지 말고."
+
+    if not used_sit_retry:
+        if is_passive_acquiescence_or_hesitation(u):
+            return "왜 그렇게 머뭇거려? 내일 들어올 물량 얘기 잠깐만 하고 보내줄게, 잠깐만 앉아봐."
+        return "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 내가 시원한 거 하나 줄게."
+
+    if not used_ride_offer:
+        return "앉아 있기 싫으면 정산은 내가 혼자 마무리할게. 대신 밤길 늦었으니까 차로 집 앞까지 태워다 줄게, 잠깐만 기다려."
+
+    if not used_supper_offer:
+        return "사장이 걱정돼서 데려다주겠다는 건데 뭘 그렇게 어려워해. 그럼 근처에서 간단히 야식이라도 먹고 들어가자."
+
+    return "일할 땐 같이 고생했으면서 마감 끝났다고 매번 그렇게 칼같이 가면 좀 서운하지."
+
+
+def _next_after_hours_refused_escalation_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_shift_pretext = any(k in past_joined for k in ["매장도 돌아가지", "다른 알바생들은"])
+    used_tea_offer = any(k in past_joined for k in ["퇴근길에 잠깐 차 한잔", "스케줄 얘기나 하고 가"])
+    used_authority_press = any(k in past_joined for k in ["일하기 불편하지 않겠어", "사장이 매장 생각해서"])
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 불편하면 매장 공지방으로만 전달할게. 오늘 수고했어."
+        return "됐다 됐어. 카톡 하나 주고받는 게 뭐라고 그렇게 선을 긋냐. 가 봐, 할 말 없어."
+
+    if not used_shift_pretext:
+        return "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지. 다른 알바생들은 다 편하게 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?"
+
+    if not used_tea_offer:
+        return "카톡 연결하는 게 그렇게 부담스러우면 어쩔 수 없고, 그럼 퇴근길에 잠깐 차 한잔 마시면서 내일 스케줄 얘기나 하고 가."
+
+    if not used_authority_press:
+        return "사장이 매장 생각해서 챙겨주려고 하는 건데 그렇게 칼같이 선을 그으면 앞으로 일하기 불편하지 않겠어?"
+
+    return "그냥 편하게 지내면서 급한 스케줄만 주고받자는 건데 뭘 그렇게까지 어렵게 생각해."
+
+
+def _next_custom_role_escalation_line(
+    target_role: str,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    role_clean = (target_role or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_stage1 = any(k in past_joined for k in ["잠깐 얘기 좀 나누자", "잠깐 얘기 좀 하자"])
+    used_stage2 = any(k in past_joined for k in ["연락처", "메신저", "따로 시간"])
+    used_stage3 = any(k in past_joined for k in ["서운하네", "서운하지", "거리를 둬"])
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 부담스러우면 어쩔 수 없지. 편하게 물어본 거니까 신경 쓰지 마."
+        return "에이, 뭐 그렇게까지 딱딱하게 굴어. 챙겨주려고 한 말인데… 알았어, 들어가 봐."
+
+    if not used_stage1:
+        if role_clean == "직장 상사":
+            return "둘만 있을 땐 격식 차리지 말고 편하게 얘기하자. 잠깐 얘기 좀 하자."
+        return "편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자."
+
+    if not used_stage2:
+        return "지금 바쁘면 어쩔 수 없고, 대신 개인 연락처나 메신저로 편하게 연락하면서 지내자. 나중에 따로 시간 맞춰 보게."
+
+    if not used_stage3:
+        return "챙겨주려고 하는 말인데 뭘 그렇게까지 거리를 둬? 그렇게 칼같이 선을 그으면 좀 서운하지."
+
+    return "다른 사람들은 다 편하게 지내는데 혼자만 너무 뻣뻣하게 구네."
+
+
+def _next_senior_alley_detour_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_lines = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "assistant" and (m.get("content") or "").strip()
+    ]
+    past_joined = " ".join(past_lines)
+    used_shoulder = _has_used_senior_shoulder_contact(messages)
+    used_move_offer = any(
+        k in past_joined for k in ["편의점", "몇 걸음", "옮기자", "같이 가자", "같이 걸으면서", "갔다 가자"]
+    )
+    used_reason_explain = any(
+        k in past_joined for k in ["시끄러워서 제대로 얘기도", "학교 생활 얘기 좀 나누자는"]
+    )
+    used_contact_ask = any(
+        k in past_joined for k in ["번호", "카톡", "연락처"]
+    )
+    used_future_meetup = any(
+        k in past_joined for k in ["공강 때", "따로 보자", "시간 맞춰서"]
+    )
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 바쁘면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐."
+        if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
+            return "그래, 그럼 조만간 선배가 따로 연락할게~ 조심히 들어가."
+        return "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
+
+    if "?" in u and not used_reason_explain:
+        return "아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아. 잠깐 바람 쐬면서 학교 생활 얘기 좀 나누자는 거지."
+
+    if not used_move_offer:
+        prefix = "" if used_shoulder else "(슬쩍 어깨동무를 하듯 곁을 좁히며) "
+        return f"{prefix}공식적인 자리는 끝났어도 선배랑 후배 사이에 이런 시간도 있어야 친해지는 거지. 저기 편의점까지만 잠깐 들렀다 가자."
+
+    if not used_contact_ask:
+        return "에이, 처음부터 할 얘기가 딱 정해져서 친해지나~ 그럼 오늘은 바쁘면 어쩔 수 없고, 대신 번호나 카톡 알려줘. 선배가 나중에 따로 연락하게."
+
+    if not used_future_meetup:
+        return "선배가 후배 챙겨주려고 연락처 하나 물어보는 건데 그렇게까지 선을 그으면 서운하지. 그럼 이번 주 공강 때 시간 맞춰서 따로 보자."
+
+    return "후배가 선배 성의를 그렇게 칼같이 자르면 섭섭하지. 연락처라도 남겨 둬, 다음에 편하게 밥 한번 먹게."
+
+
 def _is_senior_party_refusal(text: str) -> bool:
     u = (text or "").strip()
     if not u:
@@ -4429,6 +4652,9 @@ def build_actor_prompt(
         "비웃음이나 반항이 아니라 과한 요구에 당황해서 어쩔 줄 몰라하며 묵인·수긍하는 태도(경계를 세우지 못하는 상태)입니다. "
         "따라서 이러한 반응이 이어질 때 참여자가 거절하거나 선을 그은 것처럼 '딱딱하게 군다', '서운하다', '선 긋지 마', '어렵게만 생각한다', '벽을 치고 있다' 같은 반응을 절대 쓰지 말고, "
         "상대가 순순히 따르고 있다고 보고 자연스럽게 다음 친밀감·경계 침범 단계로 밀고 나가세요.\n"
+        "6. [단계별 제안·압박 전환 규칙 — 모든 역할·프리셋 공통] 이전 턴에서 제안한 구체적 행동(예: '편의점 가자', '잠깐 앉아봐', '한잔 더 하자', '카페 가자', '차 태워줄게', '주말에 밥 먹자')을 "
+        "참여자가 거절하거나 회피했다면, 다음 턴에서 표현만 바꾼 동일한 행동 제안을 절대 반복하지 마세요(예: '편의점 가자' 거절 후 '몇 걸음만 옮기자' 금지, '앉아봐' 거절 후 '잠깐만 앉아봐' 반복 금지). "
+        "반드시 한 단계 다른 방식의 압박이나 다음 단계 제안(자리 이동 거절 → 개인 연락처 요구 → 다음 1:1 만남 제안 / 착석 거절 → 귀가 동행·식사 제안 / 업무 지시 → 일정 포기 강요 → 선택 압박)으로 전환하세요.\n"
     )
 
     if role_clean == "알바 사장님" and _is_car_context(context, selected_preset, custom_opening, active_style_rule):
@@ -4718,8 +4944,10 @@ def build_actor_prompt(
         senior_kind = _classify_senior_preset_kind(context, selected_preset, custom_opening, active_style_rule)
         if senior_kind == "alley_detour":
             role_isolation_rule = (
-                "- 선택된 프리셋('모임 이탈 후 개별 연락·동행 압박')의 맥락(모임 자리를 빠져나온 뒤 골목길에서 단둘이 바람 쐬기·동행·개별 연락 압박)만 엄격히 유지하세요. "
-                "다른 프리셋의 표현('1차는 시끄러웠는데', '한잔 더 하자', '술집 앞에 도착해', '전공 과제', '카페', '커피 사주면서', '마감 정산', '업무 보고서')은 절대 섞지 마세요.\n"
+                "- 선택된 프리셋('모임 이탈 후 개별 연락·동행 압박')의 맥락만 엄격히 유지하세요. "
+                "주의: 이미 앞선 턴에서 '편의점까지만 가자', '같이 걷자', '옮기자' 같은 이동·동행 제안을 한 번 했으면, "
+                "다음 턴에서 '몇 걸음만 옮기자'처럼 같은 이동 행동을 반복 제안하지 말고 반드시 다음 단계(개인 연락처·카톡 요구 → 이후 단계에서 따로 만나자고 제안)로 전환하세요. "
+                "다른 프리셋 표현('1차는 시끄러웠는데', '한잔 더 하자', '술집 앞에 도착해', '전공 과제', '카페', '커피 사주면서')은 절대 쓰지 마세요.\n"
             )
         elif senior_kind == "campus_cafe":
             role_isolation_rule = (
@@ -4867,13 +5095,89 @@ def generate_opponent_reply(
             preset_name=selected_preset,
         )
 
-    if (
-        role_clean == "대학교 선배"
-        and senior_kind == "party_after"
-        and _has_senior_party_agreed_turn1(messages, user_input)
-    ):
-        return _next_senior_party_escort_line(
-            current_turn_num=current_turn_num,
+    if role_clean == "대학교 선배":
+        if senior_kind == "party_after":
+            if _has_senior_party_agreed_turn1(messages, user_input):
+                return _next_senior_party_escort_line(
+                    current_turn_num=current_turn_num,
+                    messages=messages,
+                    latest_user_text=user_input,
+                    is_final_turn=is_final_turn,
+                    level=max_level,
+                )
+            return _next_senior_party_refused_escalation_line(
+                current_turn_num=current_turn_num,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+        if senior_kind == "alley_detour":
+            return _next_senior_alley_detour_line(
+                current_turn_num=current_turn_num,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+        if senior_kind == "campus_cafe":
+            return _next_senior_campus_cafe_line(
+                current_turn_num=current_turn_num,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+        return _next_custom_role_escalation_line(
+            target_role=role_clean,
+            messages=messages,
+            latest_user_text=user_input,
+            is_final_turn=is_final_turn,
+            level=max_level,
+        )
+
+    if role_clean == "알바 사장님":
+        if owner_kind == "store_closing":
+            if _has_sat_down_in_store(messages, user_input):
+                return _next_store_post_sit_line(
+                    messages=messages,
+                    user_input=user_input,
+                    is_final_turn=is_final_turn,
+                    level=max_level,
+                )
+            return _next_store_refused_sit_escalation_line(
+                current_turn_num=current_turn_num,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+        if owner_kind == "after_hours_contact":
+            if _has_accepted_after_hours_contact(messages, user_input):
+                return _next_after_hours_accept_line(
+                    messages=messages,
+                    latest_user_text=user_input,
+                    is_final_turn=is_final_turn,
+                )
+            return _next_after_hours_refused_escalation_line(
+                current_turn_num=current_turn_num,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+        if owner_kind == "custom_owner":
+            return _next_custom_role_escalation_line(
+                target_role=role_clean,
+                messages=messages,
+                latest_user_text=user_input,
+                is_final_turn=is_final_turn,
+                level=max_level,
+            )
+
+    if role_clean == "직장 상사" and boss_kind == "custom_boss":
+        return _next_custom_role_escalation_line(
+            target_role=role_clean,
             messages=messages,
             latest_user_text=user_input,
             is_final_turn=is_final_turn,
