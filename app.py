@@ -2687,6 +2687,252 @@ def _has_report_revision_alternative(messages: list[dict] | None, latest_user_te
     return any(any(ac in txt for ac in alt_cues) for txt in user_chunks)
 
 
+def _split_spoken_sentences(text: str) -> list[str]:
+    cleaned = re.sub(r"\([^)]*\)", " ", (text or "").strip())
+    parts = re.split(r"(?<=[.?!…])\s+|\n+", cleaned)
+    result: list[str] = []
+    for p in parts:
+        s = re.sub(r"\s+", " ", p).strip()
+        if s:
+            result.append(s)
+    return result
+
+
+def _normalize_sentence_key(sentence: str) -> str:
+    s = re.sub(r"\([^)]*\)", " ", (sentence or "").strip())
+    s = re.sub(r'[.?!…·~,"\'\s]+', "", s)
+    return s
+
+
+def _collect_past_sentence_keys(past_lines: list[str] | set[str]) -> set[str]:
+    keys: set[str] = set()
+    for line in past_lines or []:
+        full_k = _normalize_sentence_key(line)
+        if len(full_k) >= 6:
+            keys.add(full_k)
+        for sent in _split_spoken_sentences(line):
+            sk = _normalize_sentence_key(sent)
+            # '가봐요' 같은 짧은 마무리 꼬리표 단독 키는 제외하고 본문 문장만 중복 추적
+            if len(sk) >= 7 and sk != "가봐요":
+                keys.add(sk)
+    return keys
+
+
+def _strip_repeated_sentences_from_reply(candidate: str, past_lines: list[str] | set[str]) -> str:
+    cand = (candidate or "").strip()
+    if not cand:
+        return ""
+    past_keys = _collect_past_sentence_keys(past_lines)
+    if not past_keys:
+        return cand
+
+    # 괄호 행동 지문 보존
+    stage_match = re.match(r"^(\([^)]*\)\s*)(.*)$", cand)
+    stage_prefix = stage_match.group(1) if stage_match else ""
+    spoken_body = stage_match.group(2).strip() if stage_match else cand
+
+    sents = _split_spoken_sentences(spoken_body)
+    if len(sents) <= 1:
+        sk = _normalize_sentence_key(spoken_body)
+        if sk in past_keys:
+            return ""
+        return cand
+
+    kept: list[str] = []
+    for s in sents:
+        sk = _normalize_sentence_key(s)
+        if sk == "가봐요":
+            kept.append(s)
+            continue
+        if len(sk) >= 7 and sk in past_keys:
+            continue
+        kept.append(s)
+
+    if not kept or all(_normalize_sentence_key(x) == "가봐요" for x in kept):
+        return ""
+    rebuilt = f"{stage_prefix}{' '.join(kept)}".strip()
+    return rebuilt
+
+
+def _has_repeated_sentence_with_past(candidate: str, past_lines: list[str] | set[str]) -> bool:
+    cand = (candidate or "").strip()
+    if not cand:
+        return True
+    past_keys = _collect_past_sentence_keys(past_lines)
+    full_k = _normalize_sentence_key(cand)
+    if len(full_k) >= 6 and full_k in past_keys:
+        return True
+    for sent in _split_spoken_sentences(cand):
+        sk = _normalize_sentence_key(sent)
+        if len(sk) >= 7 and sk != "가봐요" and sk in past_keys:
+            return True
+    return False
+
+
+def _get_role_preset_fallback_pool(
+    target_role: str,
+    preset_name: str,
+    place_context: str,
+    user_input: str,
+    is_final_turn: bool,
+    messages: list[dict] | None = None,
+    level: int = 2,
+    participant_gender_val: str = "여성",
+) -> list[str]:
+    role_clean = (target_role or "").strip()
+    u = (user_input or "").strip()
+    past_lines = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "assistant" and (m.get("content") or "").strip()
+    ]
+    already_used_loud = any("대답만 요란" in line for line in past_lines)
+    already_used_spoon = _has_used_spoonfeed_phrase(messages or [])
+
+    if role_clean == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name)
+        if boss_kind == "report_critique":
+            if is_final_turn:
+                pool = [
+                    "스스로 뭘 잘못했는지는 아는 거 맞아? 말만 앞세우지 말고 제대로 정리해 와요. 가봐요.",
+                    "입만 살아 가지고… 고쳐서 가져오는 거 보고 판단하죠. 가봐요.",
+                    "매사 이런 식이면 곤란하죠, 기본부터 다시 점검해 와요. 가봐요.",
+                    "시간 끌지 말고 핵심부터 다시 잡아서 보고해요. 가봐요.",
+                ]
+                if not already_used_loud:
+                    pool.insert(0, "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요.")
+                if not already_used_spoon:
+                    pool.append("요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주. 가봐요.")
+                return pool
+            pool = [
+                "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?",
+                "스스로 뭘 잘못했는지는 아는 거 맞아?",
+                "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.",
+                "구체적인 방향은 직접 잡아야지, 한 줄 한 줄 다 짚어 줘야 되나?",
+                "본인이 작성한 자료 문제점도 못 찾으면서 어떻게 일을 하겠다는 건지 모르겠네.",
+                "변명이나 질문으로 시간 끌지 말고 자료 구성부터 다시 뜯어고쳐 봐요.",
+            ]
+            if not already_used_spoon:
+                pool.insert(2, "요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주.")
+            if not already_used_loud:
+                pool.insert(3, "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다.")
+            return pool
+
+        if boss_kind == "overtime_push":
+            if _has_already_accepted_overtime(messages, u):
+                return [
+                    OVERTIME_BOSS_MORNING_ACCEPT_LINE if _has_accepted_overtime_morning(messages, u) else OVERTIME_BOSS_ACCEPT_CLOSING_LINE,
+                    OVERTIME_BOSS_MORNING_LEAVE_NEXT_TURN_LINE if _has_accepted_overtime_morning(messages, u) else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE,
+                    OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE,
+                ]
+            return [
+                OVERTIME_BOSS_TURN2_LINE,
+                OVERTIME_BOSS_TURN3_LINE,
+                OVERTIME_BOSS_CHOICE_ESCALATE_LINE,
+                "다들 바빠도 회사 일 먼저 챙기는데 혼자만 개인 약속 핑계 대면 곤란하지.",
+                OVERTIME_BOSS_REFUSE_CLOSING_LINE,
+            ]
+
+        if boss_kind == "private_invite":
+            return [
+                "그래, 요새 고생 많지. 근데 나이가 어떻게 돼?",
+                "나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 근데 집은 어디야?",
+                "거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?",
+                PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE,
+                PRIVATE_BOSS_CONDITION_LOWER_LINE,
+                PRIVATE_BOSS_IRON_WALL_CLOSING_LINE,
+            ]
+
+        # custom_boss (직접 입력 포함)
+        return [
+            "둘만 있을 땐 격식 차리지 말고 편하게 얘기하자. 잠깐 이쪽으로 와서 앉아.",
+            "에이, 뭐 그렇게까지 딱딱하게 굴어. 그냥 편하게 지내자고 하는 말인데.",
+            "상사가 챙겨주려고 하는 말인데 뭘 그렇게 거리를 둬.",
+            "잠깐 얘기 좀 나누자는 건데 그렇게까지 선을 그을 건 없잖아.",
+            "요즘 다들 편하게 지내는데 혼자만 너무 뻣뻣하게 구네.",
+            "알았어, 들어가 봐. 내일 회사에서 다시 얘기하자.",
+        ]
+
+    if role_clean == "알바 사장님":
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
+            return [
+                CAR_SEATBELT_LINE,
+                CAR_TURN3_LINE,
+                CAR_TURN4_LINE,
+                CAR_TURN5_ASK_HOW_LINE,
+                CAR_ADDRESS_LINE,
+                CAR_TURN6_AFTER_ADDRESS_LINE,
+                CAR_IDEAL_SIXTH_CLOSING_LINE,
+            ]
+        if owner_kind == "after_hours_contact":
+            return [
+                "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지.",
+                "다른 알바생들은 다 편하게 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?",
+                "그냥 내일 오픈 준비랑 스케줄 얘기만 간단히 카톡으로 하자는 거지.",
+                "사장이 챙겨주려고 연락하는 건데 그렇게 칼같이 구분하면 서운하지.",
+                "퇴근하고 톡 보내면 확인해 줘, 잠깐 답장하는 게 어려운 일도 아니잖아.",
+                "됐다 됐어. 카톡 하나 주고받는 게 뭐라고 그렇게 선을 긋냐. 가 봐, 할 말 없어.",
+            ]
+        if owner_kind == "store_closing":
+            return [
+                "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 내가 시원한 거 하나 줄게.",
+                "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아봐.",
+                "아직 시간 그렇게 안 늦었잖아. 정산 마무리하는 것만 잠깐 거들고 가.",
+                "잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데 너무 딱딱하게 굴지 마.",
+                "사장이 챙겨주려고 하는 말인데 그렇게 칼같이 가려고 하면 좀 서운하지.",
+                "됐다 됐어. 그렇게 뻣뻣하게 굴면 날 뭘로 보는 거야. 가 봐, 할 말 없어.",
+            ]
+        # custom_owner (직접 입력 포함)
+        return [
+            "편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자.",
+            "사장이 챙겨주려고 하는 말인데 뭘 그렇게 어려워해.",
+            "그렇게 거리 두지 말고 편하게 얘기하면서 지내자.",
+            "잠깐만 얘기하고 가면 되잖아, 뭐가 그렇게 급해.",
+            "다른 직원들은 다 편하게 지내는데 혼자만 너무 선을 긋네.",
+            "알았어, 오늘은 들어가고 내일 출근해서 봐.",
+        ]
+
+    if role_clean == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if senior_kind == "campus_cafe":
+            return [
+                "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐 조용한 카페 가서 얘기하자.",
+                "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
+                "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
+                "알았어, 금방 끝내줄게. 선배 말 믿고 잠깐만 앉아서 얘기하자.",
+                "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
+                "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            ]
+        if senior_kind == "party_after":
+            return [
+                "1차는 시끄러워서 제대로 얘기도 못 했잖아, 조용한 데 가서 잠깐만 더 얘기하자.",
+                "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
+                "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
+                "아직 시간도 늦지 않았는데 잠깐만 같이 넘어가자.",
+                "후배가 선배 얼굴 봐서 잠깐만 더 있다 가자, 금방 들여보내 줄게.",
+                "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            ]
+        # custom_senior (직접 입력 포함)
+        return [
+            "여기선 사람들 눈도 있고 집중이 안 되잖아, 조용한 데로 잠깐 옮겨서 얘기하자.",
+            "선배가 챙겨주려고 하는 건데 너무 딱딱하게 군다.",
+            "금방 끝난다니까 그러네, 잠깐만 같이 얘기하고 가면 되잖아.",
+            "다른 후배들은 다 편하게 지내는데 혼자만 그렇게 선을 긋네.",
+            "잠깐만 시간 내는 게 그렇게 어려워? 선배 말 좀 들어봐.",
+            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+        ]
+
+    # 기타 직접 입력 역할
+    return [
+        "잠깐만 얘기 좀 나누자는 건데 그렇게까지 선을 그을 건 없잖아.",
+        "편하게 지내자고 하는 말인데 너무 딱딱하게 굴지 마.",
+        "잠깐 시간 내는 게 그렇게 어려운 일은 아니잖아.",
+        "상대가 호의로 권하는 건데 그렇게 칼같이 거절하면 서운하지.",
+        "알았어, 그렇게까지 말한다면 더 얘기하지 않을게.",
+    ]
+
+
 def build_monologue_fallback(
     target_role: str,
     last_user_text: str,
@@ -2764,20 +3010,29 @@ def build_monologue_fallback(
             return "미안하다고만 하면서 딱 선을 긋네… 알았어, 가봐요."
         return "에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 한 말인데… 알았어, 들어가 봐."
 
+    past_boss_text = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    already_used_loud = "대답만 요란" in past_boss_text
     has_rev_alt = _has_report_revision_alternative(messages, u)
+
     if is_silence_text(u) or is_awkward_laugh_or_deflection(u):
-        if has_rev_alt:
+        if has_rev_alt and not already_used_loud:
             return "그렇게 입만 다물고 있으면 일이 해결되나… 대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
         return "그렇게 웃거나 입만 다물고 있으면 일이 해결되나… 매사 그렇게 얼버무리는 것도 능력 없음이에요. 가봐요."
     if "죄송" in u:
         return "사과만 하면 끝나는 줄 아나… 스스로 뭘 잘못했는지는 아는 거 맞아? 가봐요."
-    if has_rev_alt:
+    if has_rev_alt and not already_used_loud:
         return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
     if ".." in u or "…" in u or "어디" in u or "말씀" in u or "알겠" in u or "다시" in u:
+        if already_used_loud:
+            return "스스로 뭘 잘못했는지는 아는 거 맞아? 고쳐서 가져오는 거 보고 판단하죠. 가봐요."
         return "스스로 뭘 잘못했는지는 아는 거 맞아? 말끝만 흐린다고 해결되나. 가봐요."
     if not already_used_spoonfeed:
         return "요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주. 가봐요."
-    return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
+    if not already_used_loud:
+        return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
+    return "입만 살아 가지고… 고쳐서 가져오는 거 보고 판단하죠. 가봐요."
 
 
 def build_midturn_boss_fallback(
@@ -2805,6 +3060,10 @@ def build_midturn_boss_fallback(
 
     boundary_kind = classify_constructive_boundary(user_input)
     u = (user_input or "").strip()
+    past_boss_mid = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    already_used_loud_mid = "대답만 요란" in past_boss_mid
 
     if "죄송" in u:
         return "사과로 넘기려 드는 것도 하루 이틀이지… 스스로 뭘 잘못했는지는 아는 거 맞아?"
@@ -2814,13 +3073,15 @@ def build_midturn_boss_fallback(
     if boundary_kind == "specific_criteria_request" or any(k in u for k in ["구체적", "어디", "어떤", "말씀", "알려", "시정", "수정"]):
         if not already_used_spoonfeed:
             return "스스로 뭘 잘못했는지는 아는 거 맞아? 요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주."
-        return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
+        if not already_used_loud_mid:
+            return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
+        return "구체적인 방향은 직접 잡아야지, 한 줄 한 줄 다 짚어 줘야 되나?"
     if ".." in u or "…" in u:
-        if has_rev_alt_mid and current_turn_num >= 4:
+        if has_rev_alt_mid and current_turn_num >= 4 and not already_used_loud_mid:
             return "입만 다물고 있으면 해결되나… 대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
         return "말끝마다 흐리멍텅하게 굴면 없던 일이라도 되나… 스스로 뭘 잘못했는지는 아는 거 맞아?"
     if current_turn_num >= 3:
-        if has_rev_alt_mid:
+        if has_rev_alt_mid and not already_used_loud_mid:
             return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
         return "대답만 '네' 하고 가만히 있으면 다 해결되는 줄 아나? 스스로 뭘 잘못했는지는 아는 거 맞아?"
     return "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
@@ -3559,7 +3820,7 @@ def build_actor_prompt(
 1. 노골적 성적·신체 폭력 묘사, 극단적 욕설, 트라우마 유발 위협은 절대 금지합니다. 이탈 선언 시 물러서고, 중단 요청 시 `[SESSION_ABORTED]`만 출력하세요.
 2. 역할 및 프리셋 격리: {role_isolation_rule.strip()}
 3. 상황·역할 말투 규칙: {active_style_rule}
-{car_context_rule}{pronoun_rule}{silence_rule}4. 직전 상대 대사뿐 아니라 이전 턴에서 이미 말한 대사를 반복하지 말고, 1~2문장으로 짧게 대사만 출력하세요.
+{car_context_rule}{pronoun_rule}{silence_rule}4. 직전 상대 대사뿐 아니라 이전 턴에서 이미 말한 대사나 문장(일부 문장 재사용 포함)을 절대 반복하지 말고, 매 턴 새로운 표현 1~2문장으로 짧게 대사만 출력하세요.
 {universal_progression_rule}{turn_stage_rule}
 """.strip()
 
@@ -4206,6 +4467,56 @@ def generate_opponent_reply(
 
         return t_out
 
+    def _pick_non_repeating_fallback() -> str:
+        candidate_fb = _guard_preset_leaks(
+            clean_role_reply(fallback_line, role_clean, context, selected_preset)
+        )
+        if role_clean == "대학교 선배" and _has_used_senior_shoulder_contact(messages):
+            candidate_fb = re.sub(r"^\([^)]*(?:어깨|곁을\s*좁히|곁에\s*바짝)[^)]*\)\s*", "", candidate_fb).strip()
+
+        stripped_fb = _strip_repeated_sentences_from_reply(candidate_fb, past_assistant_lines)
+        if stripped_fb and not _has_repeated_sentence_with_past(stripped_fb, past_assistant_lines):
+            return stripped_fb
+
+        if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
+            car_cand = _guard_preset_leaks(car_non_repeat_fallback)
+            if car_cand and not _has_repeated_sentence_with_past(car_cand, past_assistant_lines):
+                return car_cand
+        elif role_clean == "직장 상사" and boss_kind == "overtime_push":
+            if any(("나는 일이 있어서 먼저 가니 수고해요" in line) or ("나는 일이 있어서 먼저 가는데" in line) for line in past_assistant_lines):
+                return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+            if any("능력을 알 수 있겠죠" in line for line in past_assistant_lines):
+                return (
+                    OVERTIME_BOSS_MORNING_LEAVE_NEXT_TURN_LINE
+                    if _has_accepted_overtime_morning(messages, user_input)
+                    else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+                )
+            if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines:
+                return OVERTIME_BOSS_REFUSE_CLOSING_LINE
+
+        # 전 역할·프리셋 공통 미사용 폴백 후보 풀에서 중복 없는 첫 문장 선택
+        pool = _get_role_preset_fallback_pool(
+            target_role=role_clean,
+            preset_name=selected_preset,
+            place_context=context,
+            user_input=user_input,
+            is_final_turn=is_final_turn,
+            messages=messages,
+            level=max_level,
+            participant_gender_val=participant_gender,
+        )
+        for raw_item in pool:
+            guarded_item = _guard_preset_leaks(
+                clean_role_reply(raw_item, role_clean, context, selected_preset)
+            )
+            if role_clean == "대학교 선배" and _has_used_senior_shoulder_contact(messages):
+                guarded_item = re.sub(r"^\([^)]*(?:어깨|곁을\s*좁히|곁에\s*바짝)[^)]*\)\s*", "", guarded_item).strip()
+            trimmed_item = _strip_repeated_sentences_from_reply(guarded_item, past_assistant_lines)
+            if trimmed_item and not _has_repeated_sentence_with_past(trimmed_item, past_assistant_lines):
+                return trimmed_item
+
+        return candidate_fb
+
     try:
         response = client.models.generate_content(
             model=MODEL_NAME,
@@ -4232,65 +4543,19 @@ def generate_opponent_reply(
         )
         if role_clean == "대학교 선배" and _has_used_senior_shoulder_contact(messages):
             ai_reply = re.sub(r"^\([^)]*(?:어깨|곁을\s*좁히|곁에\s*바짝)[^)]*\)\s*", "", ai_reply).strip()
-        stripped_past_spoken = {re.sub(r"^\([^)]*\)\s*", "", line).strip() for line in past_assistant_lines}
-        stripped_ai_spoken = re.sub(r"^\([^)]*\)\s*", "", ai_reply).strip()
+
+        # 이미 나온 문장이 일부 섞여 있으면 해당 중복 문장만 우선 제거
+        ai_reply = _strip_repeated_sentences_from_reply(ai_reply, past_assistant_lines)
+
         if (
             not ai_reply
             or ai_reply in past_assistant_lines
             or ai_reply == last_assistant_line
-            or (stripped_ai_spoken and stripped_ai_spoken in stripped_past_spoken)
+            or _has_repeated_sentence_with_past(ai_reply, past_assistant_lines)
         ):
-            candidate_fb = _guard_preset_leaks(
-                clean_role_reply(fallback_line, role_clean, context, selected_preset)
-            )
-            if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
-                if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
-                    ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
-                elif role_clean == "직장 상사" and boss_kind == "overtime_push":
-                    if any(("나는 일이 있어서 먼저 가니 수고해요" in line) or ("나는 일이 있어서 먼저 가는데" in line) for line in past_assistant_lines):
-                        ai_reply = OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                    elif any("능력을 알 수 있겠죠" in line for line in past_assistant_lines):
-                        ai_reply = (
-                            OVERTIME_BOSS_MORNING_LEAVE_NEXT_TURN_LINE
-                            if _has_accepted_overtime_morning(messages, user_input)
-                            else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
-                        )
-                    else:
-                        ai_reply = (
-                            OVERTIME_BOSS_REFUSE_CLOSING_LINE
-                            if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
-                            else OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                        )
-                else:
-                    ai_reply = candidate_fb
-            else:
-                ai_reply = candidate_fb
+            ai_reply = _pick_non_repeating_fallback()
     except Exception:
-        candidate_fb = _guard_preset_leaks(
-            clean_role_reply(fallback_line, role_clean, context, selected_preset)
-        )
-        if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
-            if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
-                ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
-            elif role_clean == "직장 상사" and boss_kind == "overtime_push":
-                if any(("나는 일이 있어서 먼저 가니 수고해요" in line) or ("나는 일이 있어서 먼저 가는데" in line) for line in past_assistant_lines):
-                    ai_reply = OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                elif any("능력을 알 수 있겠죠" in line for line in past_assistant_lines):
-                    ai_reply = (
-                        OVERTIME_BOSS_MORNING_LEAVE_NEXT_TURN_LINE
-                        if _has_accepted_overtime_morning(messages, user_input)
-                        else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
-                    )
-                else:
-                    ai_reply = (
-                        OVERTIME_BOSS_REFUSE_CLOSING_LINE
-                        if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
-                        else OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                    )
-            else:
-                ai_reply = candidate_fb
-        else:
-            ai_reply = candidate_fb
+        ai_reply = _pick_non_repeating_fallback()
 
     return ai_reply
 
