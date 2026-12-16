@@ -4415,22 +4415,45 @@ if st.session_state.status == "FINISHED":
     def _summarize_all_key_moments_note(moments: list[dict], role_name: str, preset_title: str) -> str:
         notes_joined = " ".join(str(km.get("coaching_note") or "") for km in moments)
         user_resps = [str(km.get("user_response") or "").strip() for km in moments]
-        has_silence_or_sigh = any(
-            is_silence_text(r) or ".." in r or "…" in r or "하아" in r for r in user_resps
+        has_apology = any("죄송" in r for r in user_resps)
+        has_excuse = any(
+            any(k in r for k in ["어려운데요", "곤란한데요", "선약이", "개인 일정", "바빠서", "약속이"])
+            for r in user_resps
         )
+        has_sigh = any(
+            re.search(r"(?:^|\s)(?:하아+|하\.+|하…+|휴+|후+)", r) is not None
+            for r in user_resps
+        )
+        has_silence = any(
+            is_silence_text(r) or ".." in r or "…" in r
+            for r in user_resps
+        )
+        has_laugh = _has_actual_laughter(user_resps)
         has_acquiesce = any(
-            any(k in r for k in ["하겠습니다", "알겠습니다", "할게요", "네.", "네"]) for r in user_resps
-        )
-        has_excuse_or_apology = any(
-            any(k in r for k in ["죄송", "어려운데요", "선약이 있어서", "바빠서"]) for r in user_resps
+            any(k in r for k in ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "네.", "네"])
+            for r in user_resps
         )
 
         themes: list[str] = []
-        if has_excuse_or_apology or any(k in notes_joined for k in ["이유를 길게", "해명", "사유", "사과"]):
-            themes.append("개인 사유 해명·사과를 줄이고 거절 기준을 간결히 밝히기")
-        if has_silence_or_sigh or any(k in notes_joined for k in ["침묵", "말끝", "한숨", "탄식", "언어적 방어"]):
-            themes.append("압박 상황에서도 침묵·한숨 대신 분명한 문장으로 방어하기")
-        if has_acquiesce or any(k in notes_joined for k in ["수락", "굴복", "긍정 답변", "오인", "재확인"]):
+        if has_apology and has_excuse:
+            themes.append("개인 사유 해명과 사과를 줄이고 거절 기준을 간결히 밝히기")
+        elif has_apology:
+            themes.append("불필요한 사과 표현을 덜어내고 거절 기준을 간결히 밝히기")
+        elif has_excuse:
+            themes.append("개인 사유·곤란함 언급에 그치지 않고 거절 기준을 분명히 밝히기")
+
+        if has_laugh and has_silence:
+            themes.append("당황한 웃음이나 말줄임 대신 분명한 문장으로 선 긋기")
+        elif has_laugh:
+            themes.append("당황한 웃음으로 무마하지 않고 분명한 문장으로 선 긋기")
+        elif has_sigh and has_silence:
+            themes.append("압박 상황에서도 한숨·말줄임 대신 분명한 문장으로 방어하기")
+        elif has_sigh:
+            themes.append("압박 상황에서도 한숨 대신 분명한 문장으로 방어하기")
+        elif has_silence:
+            themes.append("압박 상황에서도 말줄임·침묵 대신 분명한 문장으로 방어하기")
+
+        if has_acquiesce:
             themes.append("모호한 수긍이나 마지못한 수락 대신 거절 입장을 끝까지 일관되게 유지하기")
         if any(k in notes_joined for k in ["내일", "업무 범위", "정규 업무", "처리 가능"]):
             themes.append("정규 업무 종료와 다음 처리 가능 시점을 명확히 제시하기")
