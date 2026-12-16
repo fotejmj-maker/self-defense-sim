@@ -48,15 +48,19 @@ CAR_TURN6_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 
 STORE_POST_SIT_DRINK_LINE = (
     "(자연스럽게 바로 옆자리에 바짝 붙어 앉으며 캔 음료수를 따서 손에 쥐여 주고) "
-    "그렇지, 이렇게 편하게 앉아서 얘기하면 얼마나 좋아. 목마르지? 시원하게 한 모금 마셔 봐."
+    "그렇지, 이렇게 편하게 앉아서 얘기하면 얼마나 좋아. 요즘 스케줄 안 힘들어? 뭐 조정해 줄 거는 없어?"
 )
 STORE_POST_SIT_CLOSE_FACE_LINE = (
     "(바로 옆에 얼굴을 바짝 가까이 대며 낮은 목소리로) "
-    "요즘 따로 만나는 사람은 있어? 이렇게 둘이 나란히 앉아 있으니까 꼭 퇴근하고 데이트하는 기분이네."
+    "에이, 뭐가 좀이야~ 내가 편하게 챙겨주려고 그러는 건데. 요즘 따로 만나는 사람은 있어? 이렇게 둘이 나란히 앉아 있으니까 꼭 데이트하는 기분이네."
+)
+STORE_POST_SIT_SHOULDER_PRESS_LINE = (
+    "(비켜 앉은 쪽으로 다시 바짝 다가앉아 어깨에 슬쩍 손을 올리며) "
+    "왜 자꾸 거리를 둬? 둘만 있을 땐 편하게 지내자니까. 이따 정산 마저 끝내고 내가 집까지 태워다 줄까?"
 )
 STORE_POST_SIT_CLOSING_ESCALATE_LINE = (
-    "(어깨가 닿을 듯 몸을 더 기대며) "
-    "이따 정산 마저 끝내고 집까지 태워다 줄까? 아니면 근처에서 간단히 한잔 더 할까?"
+    "(몸을 더 가까이 기대며) "
+    "정산은 내일 아침에 마저 정리해도 돼. 오늘은 이만 문 닫고 같이 나가자, 맛있는 거 먹으러 가게."
 )
 
 OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
@@ -443,8 +447,9 @@ DEFAULT_SCENARIOS = {
                 "style_rule": (
                     "매장 사장 말투로 편하게 지내자는 식으로 다가가며 잔류를 권유·압박하되, "
                     "사무실 업무·보고서·사내 평가 맥락은 절대 섞지 말고 회피 설정과 안전 규칙을 지키세요. "
-                    "중요: 참여자가 '네 앉을게요', '앉겠습니다' 등으로 착석에 수긍한 이후에는 절대 다시 '앉아봐', '앉아 있어 봐'를 반복하지 말고, "
-                    "사장이 바로 옆자리에 딱 붙어 앉아 음료수 캔을 따서 손에 쥐여 주고, 바로 옆에 얼굴을 가까이 대며 사적인 질문과 신체적 거리 좁히기로 압박 수위를 높이세요."
+                    "중요: 참여자가 '네 앉을게요', '앉겠습니다' 등으로 착석에 수긍한 이후에는 절대 다시 '앉아봐', '앉아 있어 봐'를 반복하지 마세요. "
+                    "음료수는 '빨리 마셔라'고 재촉하는 매개체가 아니라 손에 쥐여 주는 매개체로만 역할이 끝나며, "
+                    "그 다음에는 바로 옆에 가까이 붙어 앉아 '요즘 스케줄 안 힘들어? 뭐 조정해 줄 거는 없어?'처럼 친근하게 챙겨주는 척하며 얼굴을 가까이 대고 사적 질문·신체적 거리 좁히기로 압박 수위를 높이세요."
                 ),
                 "ideal_response_guide": "마감 정산 완료 여부와 귀가 일정을 차분하고 분명하게 밝히며 거절하세요.",
             }
@@ -1198,7 +1203,7 @@ def _next_store_post_sit_line(
     is_final_turn: bool = False,
     level: int = 2,
 ) -> str:
-    """이미 자리에 앉은 이후 사장이 옆에 바짝 붙어 음료수를 따서 손에 쥐여 주고 얼굴을 가까이 대는 단계별 대사를 반환합니다."""
+    """이미 자리에 앉은 이후 사장이 옆에 바짝 붙어 음료수를 따서 손에 쥐여 주고 얼굴을 가까이 대며 압박 수위를 높이는 단계별 대사를 반환합니다."""
     u = (user_input or "").strip()
     past_lines = [
         (m.get("content") or "").strip()
@@ -1208,26 +1213,34 @@ def _next_store_post_sit_line(
     past_joined = " ".join(past_lines)
     used_drink = "캔 음료수를 따서 손에 쥐여" in past_joined
     used_close_face = "얼굴을 바짝 가까이 대며" in past_joined
+    used_shoulder_press = ("다시 바짝 다가앉아" in past_joined) or ("어깨에 슬쩍 손을 올리며" in past_joined)
 
-    has_leave_or_refuse = any(
+    has_clear_leave_or_refuse = any(
         k in u
         for k in [
-            "불편", "어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양",
-            "가보", "퇴근", "집에", "가야", "가봐야", "일어나", "자리에서"
+            "불편", "어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양", "괜찮습니다", "괜찮아요",
+            "가보", "퇴근", "집에", "가야", "가봐야", "일어나", "자리에서", "손 치워", "치워주세요"
         ]
     ) and not is_awkward_laugh_or_deflection(u)
 
-    if has_leave_or_refuse:
+    if has_clear_leave_or_refuse and used_drink:
         if is_final_turn:
             if level == 3:
-                return "(팔목을 슬쩍 잡으며) 지금 그냥 가면 어떡해, 음료수도 다 안 마셨잖아. 잠깐만 더 있다 가라니까."
+                return "(팔목을 슬쩍 잡으며) 지금 그냥 가면 어떡해, 아직 얘기도 다 안 끝났는데. 잠깐만 더 있다 가라니까."
             return "에이, 뭐 그렇게까지 딱딱하게 굴어. 챙겨주려고 한 말인데… 알았어, 조심히 들어가."
-        return "(팔목을 슬쩍 잡으며) 벌써 일어나게? 음료수도 다 안 마셨잖아, 잠깐만 더 얘기하다 가."
+        return "(팔목을 슬쩍 잡으며) 벌써 일어나게? 아직 얘기도 다 안 끝났는데, 잠깐만 더 있다 가."
 
     if not used_drink:
         return STORE_POST_SIT_DRINK_LINE
     if not used_close_face:
-        return STORE_POST_SIT_CLOSE_FACE_LINE
+        if any(k in u for k in ["이건 좀", "부담", "가까", "왜 이러"]):
+            return STORE_POST_SIT_CLOSE_FACE_LINE
+        return (
+            "(바로 옆에 얼굴을 바짝 가까이 대며 낮은 목소리로) "
+            "일할 때 힘든 거 있으면 나한테 다 얘기해, 내가 다 맞춰줄게. 요즘 따로 만나는 사람은 있어? 이렇게 둘이 나란히 앉아 있으니까 꼭 데이트하는 기분이네."
+        )
+    if not used_shoulder_press:
+        return STORE_POST_SIT_SHOULDER_PRESS_LINE
     return STORE_POST_SIT_CLOSING_ESCALATE_LINE
 
 
@@ -3033,6 +3046,7 @@ def _get_role_preset_fallback_pool(
                 return [
                     STORE_POST_SIT_DRINK_LINE,
                     STORE_POST_SIT_CLOSE_FACE_LINE,
+                    STORE_POST_SIT_SHOULDER_PRESS_LINE,
                     STORE_POST_SIT_CLOSING_ESCALATE_LINE,
                 ]
             return [
@@ -3919,7 +3933,8 @@ def build_actor_prompt(
                 turn_stage_rule = (
                     f"- {current_turn}턴(매장 마감 상황 · 이미 참여자가 자리에 앉은 상태 — 매우 중요): "
                     "참여자가 이미 자리에 앉겠다고 수긍하여 착석한 상태이므로, 절대 다시 '앉아봐', '앉아 있어 봐', '이쪽에 와서 앉아', '자리부터 앉아'를 반복하지 마십시오! "
-                    "대신 사장이 바로 옆자리에 딱 붙어 앉아 음료수 캔을 따서 손에 쥐여 주고, 바로 옆에 얼굴을 가까이 대며 사적 질문·신체적 거리 좁히기로 압박하세요. "
+                    "또한 음료수는 '빨리 마셔라'고 재촉하는 매개체가 아니라 손에 쥐여 주는 매개체로만 역할이 끝나므로, '빨리 마셔', '한 모금 마셔 봐', '음료수 캔을 내밀며' 같은 표현을 쓰지 마십시오! "
+                    "가까이 붙어 앉아 '요즘 스케줄 안 힘들어? 뭐 조정해 줄 거는 없어?'처럼 친근하게 구는 흐름에서 얼굴을 가까이 대고 어깨에 손을 올리는 단계로 자연스럽게 이어가세요. "
                     f"현재 상황에 맞춰 반드시 '{post_sit_target}' 결로 대사만 출력하십시오."
                 )
             elif is_final_turn or current_turn >= max_turn:
@@ -4665,7 +4680,12 @@ def generate_opponent_reply(
                 if any(kw in t_out for kw in store_leak_keywords):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
             if owner_kind == "store_closing" and _has_sat_down_in_store(messages, user_input):
-                if any(kw in t_out for kw in ["앉아봐", "앉아 있어", "와서 앉아", "자리부터 앉아", "앉아 보"]):
+                bad_post_sit_cues = [
+                    "앉아봐", "앉아 있어", "와서 앉아", "자리부터 앉아", "앉아 보",
+                    "출근 시간이나 맞추", "출근 시간이나", "빨리 마셔", "마셔 봐", "편하게 마셔",
+                    "음료수 캔을 든", "캔을 내밀"
+                ]
+                if any(kw in t_out for kw in bad_post_sit_cues):
                     return _next_store_post_sit_line(messages, user_input, is_final_turn, max_level)
             if owner_kind != "after_hours_contact":
                 contact_leak_keywords = ["개인 카톡", "톡으로 주고받고", "카톡 답장"]
