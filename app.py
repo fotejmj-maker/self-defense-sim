@@ -3560,7 +3560,7 @@ with st.sidebar:
     role_cfg = isolated_role_map.get(role, SCENARIOS.get(role, {}))
     preset_dict = role_cfg.get("presets", {})
     preset_list_only = list(preset_dict.keys())
-    preset_names = preset_list_only + ["직접 입력"]
+    preset_names = preset_list_only
     selected_preset = st.selectbox("③ 시나리오 프리셋", preset_names, index=0)
     is_custom_preset = (selected_preset == "직접 입력")
 
@@ -3689,9 +3689,27 @@ with st.sidebar:
         else:
             st.error(notice_msg)
 
-    if st.button("새 훈련 시작 (처음 안내로)", use_container_width=True):
-        reset_simulation_state(back_to_intro=True)
-        st.rerun()
+    if not st.session_state.get("intro_acknowledged", False):
+        if st.button("🚀 새 훈련 시작", type="primary", use_container_width=True, key="sidebar_start_new_training"):
+            if is_deployed_key_mode and not raw_participant_input:
+                st.warning("먼저 맨 위 **① 이름 입력** 칸에 이름을 입력해 주세요.")
+            else:
+                reset_simulation_state(back_to_intro=False)
+                st.session_state["intro_acknowledged"] = True
+                st.session_state["collapse_sidebar_on_start"] = True
+                st.rerun()
+    else:
+        col_sb1, col_sb2 = st.columns(2)
+        with col_sb1:
+            if st.button("🚀 새 훈련 시작", type="primary", use_container_width=True, key="sidebar_restart_new_training"):
+                reset_simulation_state(back_to_intro=False)
+                st.session_state["intro_acknowledged"] = True
+                st.session_state["collapse_sidebar_on_start"] = True
+                st.rerun()
+        with col_sb2:
+            if st.button("📋 처음 안내로", use_container_width=True, key="sidebar_back_to_intro"):
+                reset_simulation_state(back_to_intro=True)
+                st.rerun()
 
     st.markdown(
         f"""
@@ -3715,6 +3733,321 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
+
+
+def _mount_sidebar_step_wizard():
+    components.html(
+        """
+        <script>
+        (function() {
+            const win = window.parent;
+            const doc = win.document;
+
+            function getSidebar() {
+                return doc.querySelector('section[data-testid="stSidebar"]');
+            }
+
+            function isSidebarOpen() {
+                const sb = getSidebar();
+                if (!sb) return false;
+                if (sb.getAttribute('aria-expanded') === 'false') return false;
+                const r = sb.getBoundingClientRect();
+                return r.width > 120 && r.right > 50;
+            }
+
+            function openSidebarIfClosed() {
+                if (isSidebarOpen()) return;
+                const candidates = [
+                    doc.querySelector('button[data-testid="stExpandSidebarButton"]'),
+                    doc.querySelector('[data-testid="stExpandSidebarButton"] button'),
+                    doc.querySelector('[data-testid="stExpandSidebarButton"]'),
+                    doc.querySelector('button[data-testid="collapsedControl"]'),
+                    doc.querySelector('[data-testid="collapsedControl"] button'),
+                    doc.querySelector('[data-testid="collapsedControl"]'),
+                    doc.querySelector('button[aria-label*="Expand sidebar" i]'),
+                    doc.querySelector('button[aria-label*="Open sidebar" i]'),
+                    doc.querySelector('button[aria-label*="sidebar" i]'),
+                    doc.querySelector('header[data-testid="stHeader"] button')
+                ];
+                for (const el of candidates) {
+                    if (el) {
+                        const btn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
+                        if (btn && btn.offsetParent !== null) {
+                            btn.click();
+                            break;
+                        }
+                    }
+                }
+            }
+
+            function isElementDisabled(el) {
+                if (!el) return true;
+                if (el.disabled || el.getAttribute('aria-disabled') === 'true') return true;
+                const parentBlock = el.closest('[data-testid="stTextInput"], [data-testid="stTextArea"], [data-testid="stSelectbox"], [data-testid="stRadio"], [data-testid="stSlider"]');
+                if (parentBlock) {
+                    if (parentBlock.getAttribute('aria-disabled') === 'true') return true;
+                    if (parentBlock.querySelector('input:disabled, textarea:disabled, select:disabled, [aria-disabled="true"]')) return true;
+                }
+                return false;
+            }
+
+            function getWizardSteps() {
+                const sb = getSidebar();
+                if (!sb) return [];
+                const steps = [];
+
+                // Ordered sidebar widget containers inside stSidebarUserContent
+                const blocks = sb.querySelectorAll(
+                    '[data-testid="stTextInput"], [data-testid="stSelectbox"], [data-testid="stTextArea"], [data-testid="stRadio"], [data-testid="stSlider"], [data-testid="stButton"]'
+                );
+
+                blocks.forEach((blk) => {
+                    const testId = blk.getAttribute('data-testid');
+                    if (testId === 'stTextInput' || testId === 'stTextArea') {
+                        const field = blk.querySelector('input, textarea');
+                        if (!field || isElementDisabled(field)) return;
+                        const label = field.getAttribute('aria-label') || '';
+                        // 선택 항목(⑦ 첫 대사 (선택), ⑧ 세부 상황 메모 (선택), ⑨ 코칭 중점 메모 (선택))은 자동 스킵
+                        if (
+                            label.startsWith('⑦ ') ||
+                            label.startsWith('⑧ ') ||
+                            label.startsWith('⑨ ') ||
+                            label.includes('직접 입력') ||
+                            label.startsWith('저장할 프리셋 이름') ||
+                            label.startsWith('말투 규칙') ||
+                            label.startsWith('이상적 응대 방향')
+                        ) {
+                            return;
+                        }
+                        steps.push({
+                            key: 'field:' + label,
+                            kind: testId === 'stTextArea' ? 'textarea' : 'input',
+                            el: field,
+                            block: blk
+                        });
+                    } else if (testId === 'stSelectbox') {
+                        const combo = blk.querySelector('input[role="combobox"], [role="combobox"], input');
+                        if (!combo || isElementDisabled(combo)) return;
+                        const label = combo.getAttribute('aria-label') || (blk.innerText || '').split('\n')[0].trim();
+                        steps.push({
+                            key: 'select:' + label,
+                            kind: 'selectbox',
+                            el: combo,
+                            block: blk
+                        });
+                    } else if (testId === 'stButton') {
+                        const btn = blk.querySelector('button');
+                        if (!btn || isElementDisabled(btn)) return;
+                        const txt = (btn.innerText || '').trim();
+                        if (txt.includes('새 훈련 시작')) {
+                            steps.push({
+                                key: 'btn:start_training',
+                                kind: 'start_button',
+                                el: btn,
+                                block: blk
+                            });
+                        }
+                    }
+                    // stRadio & stSlider (⑩, ⑪) and disabled stTextInput (⑫) are intentionally excluded/skipped!
+                });
+
+                return steps;
+            }
+
+            function highlightElement(el) {
+                if (!el) return;
+                el.style.transition = 'box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease';
+                el.style.borderColor = '#2563eb';
+                el.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.34)';
+                setTimeout(() => {
+                    el.style.boxShadow = '';
+                    el.style.borderColor = '';
+                }, 2000);
+            }
+
+            function activateStep(step, openDropdown) {
+                if (!step || !step.el) return false;
+                const el = step.el;
+                const rect = el.getBoundingClientRect();
+                if (rect.width < 16 || rect.height < 10) return false;
+
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                if (step.kind === 'input' || step.kind === 'textarea') {
+                    el.focus({ preventScroll: true });
+                    el.click();
+                    try {
+                        const len = (el.value || '').length;
+                        el.setSelectionRange(len, len);
+                    } catch (e) {}
+                    highlightElement(el);
+                    return doc.activeElement === el;
+                }
+
+                if (step.kind === 'selectbox') {
+                    const boxContainer = step.block.querySelector('[data-baseweb="select"]') || el;
+                    el.focus({ preventScroll: true });
+                    highlightElement(boxContainer);
+                    if (openDropdown) {
+                        setTimeout(() => {
+                            try {
+                                boxContainer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+                                el.click();
+                            } catch (e) {}
+                        }, 60);
+                    }
+                    return true;
+                }
+
+                if (step.kind === 'start_button') {
+                    el.focus({ preventScroll: true });
+                    highlightElement(el);
+                    return true;
+                }
+
+                return false;
+            }
+
+            function scheduleAdvanceToStepKey(targetKey, openDropdown) {
+                win.__safelinkPendingStep = {
+                    key: targetKey,
+                    openDropdown: !!openDropdown,
+                    expiresAt: Date.now() + 3000
+                };
+                runPendingStepCheck();
+            }
+
+            function runPendingStepCheck() {
+                const pending = win.__safelinkPendingStep;
+                if (!pending) return;
+                if (Date.now() > pending.expiresAt) {
+                    win.__safelinkPendingStep = null;
+                    return;
+                }
+                const steps = getWizardSteps();
+                const found = steps.find(s => s.key === pending.key) ||
+                    (pending.key === 'btn:start_training' ? steps.find(s => s.kind === 'start_button') : null);
+                if (found) {
+                    const ok = activateStep(found, pending.openDropdown);
+                    if (ok) {
+                        win.__safelinkPendingStep = null;
+                    }
+                }
+            }
+
+            if (!win.__safelinkWizardInstalled) {
+                win.__safelinkWizardInstalled = true;
+
+                // Watch DOM reruns in Streamlit so pending step focus executes right after Python reruns!
+                const observer = new MutationObserver(() => {
+                    if (win.__safelinkPendingStep) {
+                        runPendingStepCheck();
+                    }
+                });
+                observer.observe(doc.body, { childList: true, subtree: true });
+
+                // Track IME composition accurately for Korean input
+                doc.addEventListener('compositionstart', (e) => {
+                    if (e.target) e.target.__isComposing = true;
+                }, true);
+                doc.addEventListener('compositionend', (e) => {
+                    if (e.target) e.target.__isComposing = false;
+                }, true);
+
+                // Step-by-step Enter key navigation inside sidebar
+                doc.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter') return;
+                    if (e.isComposing || (e.target && e.target.__isComposing)) return;
+
+                    const sb = getSidebar();
+                    if (!sb || !sb.contains(e.target)) return;
+
+                    // If a selectbox dropdown listbox is currently open, let Enter select the highlighted option first;
+                    // then advance to the next step right after the option commits!
+                    const openListbox = doc.querySelector('[role="listbox"]');
+                    const steps = getWizardSteps();
+                    const curIdx = steps.findIndex(s => s.el === e.target || s.block.contains(e.target));
+                    if (curIdx === -1) return;
+
+                    const curStep = steps[curIdx];
+
+                    // Allow Shift+Enter for multiline notes in textarea; plain Enter advances step
+                    if (curStep.kind === 'textarea' && e.shiftKey) return;
+
+                    // If already on the final "새 훈련 시작" button, pressing Enter clicks it!
+                    if (curStep.kind === 'start_button') {
+                        return;
+                    }
+
+                    const nextStep = steps[curIdx + 1];
+                    if (!nextStep) return;
+
+                    if (curStep.kind === 'textarea') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+
+                    // Delay slightly so Streamlit's own Enter commit handler fires first on text_input,
+                    // and then our pending step observer focuses the next field across the rerun!
+                    setTimeout(() => {
+                        scheduleAdvanceToStepKey(nextStep.key, nextStep.kind === 'selectbox');
+                    }, openListbox ? 220 : 60);
+                }, true);
+
+                // Also advance automatically after picking an option from a sidebar selectbox dropdown!
+                doc.addEventListener('click', (e) => {
+                    // 1) Main page "클릭하여 이동" jump button -> open sidebar & blink cursor in ① 이름 입력
+                    const clickedBtn = e.target && e.target.closest('button');
+                    if (clickedBtn) {
+                        const btnText = (clickedBtn.innerText || '');
+                        if (btnText.includes('클릭하여 이동') || btnText.includes('칸으로 이동하기')) {
+                            const targetLabel = btnText.includes('API Key') ? 'Gemini API Key (관리자용)' : '① 이름 입력';
+                            openSidebarIfClosed();
+                            win.__safelinkPendingStep = {
+                                key: 'field:' + targetLabel,
+                                openDropdown: false,
+                                expiresAt: Date.now() + 3000
+                            };
+                            let tries = 0;
+                            const iv = setInterval(() => {
+                                tries += 1;
+                                if (!isSidebarOpen() && tries <= 6) openSidebarIfClosed();
+                                runPendingStepCheck();
+                                if (!win.__safelinkPendingStep || tries >= 20) clearInterval(iv);
+                            }, 90);
+                            return;
+                        }
+                    }
+
+                    // 2) Option selected inside a dropdown listbox opened from a sidebar selectbox
+                    const optionEl = e.target && e.target.closest('[role="option"]');
+                    if (optionEl) {
+                        const sb = getSidebar();
+                        const activeEl = doc.activeElement;
+                        if (sb && activeEl && sb.contains(activeEl)) {
+                            const steps = getWizardSteps();
+                            const curIdx = steps.findIndex(s => s.el === activeEl || s.block.contains(activeEl));
+                            if (curIdx !== -1 && curIdx + 1 < steps.length) {
+                                const nextStep = steps[curIdx + 1];
+                                setTimeout(() => {
+                                    scheduleAdvanceToStepKey(nextStep.key, false);
+                                }, 180);
+                            }
+                        }
+                    }
+                }, true);
+            }
+
+            // Execute any pending step immediately on render as well
+            runPendingStepCheck();
+        })();
+        </script>
+        """,
+        height=0,
+        width=0,
+    )
+
+_mount_sidebar_step_wizard()
 
 current_signature = json.dumps(
     {
@@ -3754,24 +4087,22 @@ DEFAULT_README_FALLBACK = """
 
 ---
 
-### 참여 방법
-
-1. **훈련 설정 (왼쪽 사이드바)**
-   * **① 이름 입력** → **② 상대 역할** → **③ 시나리오 프리셋** 선택
-   * *(⑩ 압박 강도·⑪ 턴 수·⑫ 회피 설정·프리셋 삭제는 추후 업데이트 반영)*
-2. **실전 대화 진행**
-   * 하단 <kbd>안내를 확인했습니다 · 시뮬레이션 시작하기</kbd> 클릭 후 직접 응답
-   * 중단 필요 시 상단 <kbd>🛑 일시정지 / 안전 종료</kbd> 클릭
-3. **오프라인 코칭 시트 확인**
-   * 종료 후 턴별 전환점 분석·권장 응대 예시 **코칭 요약 시트(Word / Excel)** 확인
-
----
-
 ### 안전 및 연습 팁
 
 * **1단계 — 평소의 나 점검 (최초 연습):** **② 상대 역할**의 말에 평소 대응 습관대로 실제 반응 입력
 * **2단계 — 경계 세우기 변화 확인 (반복 연습):** 코칭 안내 **권장 응대 예시** 확인 후 분명하게 경계를 세워 재응답
-* **3단계 — 다른 상황 연습:** 사이드바 <kbd>새 훈련 시작 (처음 안내로)</kbd> 클릭 후 **② 상대 역할**·**③ 프리셋** 변경
+* **3단계 — 다른 상황 연습:** 사이드바 <kbd>새 훈련 시작</kbd> 클릭 후 **② 상대 역할**·**③ 프리셋** 변경
+
+---
+
+### 참여 방법
+
+1. **훈련 설정**
+   * 왼쪽 사이드바에서 **① 이름** · **② 역할** · **③ 프리셋** 선택
+2. **실전 대화 진행**
+   * 시작 버튼 클릭 후 직접 응답 *(중단 시 상단 **일시정지 / 안전 종료**)*
+3. **오프라인 코칭 시트 확인**
+   * 종료 후 권장 대응 문장 연습 시 활용 **(Word 파일)**
 """
 
 
@@ -4231,13 +4562,15 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
         }
         .canva-card-sublist {
             margin: 0;
-            padding-left: 1.0rem;
-            font-size: 0.79rem;
+            padding-left: 0;
+            list-style: none;
+            font-size: 0.81rem;
             color: #334155;
-            line-height: 1.48;
+            line-height: 1.52;
+            word-break: keep-all;
         }
         .canva-card-sublist li {
-            margin-bottom: 0.22rem;
+            margin-bottom: 0.18rem;
         }
         .canva-card-sublist kbd {
             font-size: 0.74rem;
@@ -4560,6 +4893,26 @@ if not st.session_state["intro_acknowledged"]:
         has_api_key=bool(api_key),
         has_participant_name=bool(raw_participant_input),
         deployed_mode=is_deployed_key_mode,
+    )
+
+if st.session_state.pop("collapse_sidebar_on_start", False):
+    components.html(
+        """
+        <script>
+        (function() {
+            const doc = window.parent.document;
+            if (window.parent.innerWidth <= 920) {
+                const closeBtn =
+                    doc.querySelector('[data-testid="stSidebarCollapseButton"] button') ||
+                    doc.querySelector('button[aria-label*="Close sidebar" i]') ||
+                    doc.querySelector('section[data-testid="stSidebar"] button[kind="header"]');
+                if (closeBtn) closeBtn.click();
+            }
+        })();
+        </script>
+        """,
+        height=0,
+        width=0,
     )
 
 client = genai.Client(api_key=api_key.strip())
