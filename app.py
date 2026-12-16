@@ -1039,15 +1039,19 @@ def _classify_senior_preset_kind(
     style_rule_text: str = "",
 ) -> str:
     p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["이탈", "개별 연락", "동행 압박", "귀갓길", "바람"]):
+        return "alley_detour"
     if any(k in p_name for k in ["카페", "과제", "동아리", "캠퍼스", "일대일"]):
         return "campus_cafe"
-    if any(k in p_name for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임 자리"]):
+    if any(k in p_name for k in ["뒷풀이", "자리 이동", "1차", "2차", "한잔", "술자리"]):
         return "party_after"
 
     combined_ctx = f"{p_name} {place_context or ''} {opening_text or ''}"
+    if any(k in combined_ctx for k in ["이탈", "개별 연락", "바람 쐬", "벌써 가게", "골목길"]):
+        return "alley_detour"
     if any(k in combined_ctx for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남", "커피"]):
         return "campus_cafe"
-    if any(k in combined_ctx for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임"]):
+    if any(k in combined_ctx for k in ["뒷풀이", "자리 이동", "1차", "2차", "한잔 더"]):
         return "party_after"
     return "custom_senior"
 
@@ -1404,7 +1408,12 @@ def _has_senior_party_agreed_turn1(messages: list[dict] | None, latest_user_text
     if not user_entries:
         return False
     first_u = user_entries[0]
-    return not _is_senior_party_refusal(first_u)
+    if _is_senior_party_refusal(first_u):
+        return False
+    if "?" in first_u or any(q in first_u for q in ["무슨", "왜", "어디", "누구", "몇 시", "언제"]):
+        return False
+    agree_cues = ["그럴까", "좋아", "좋네", "네", "예", "응", "갈게", "갈께", "갈래", "가자", "그래", "콜", "알겠"]
+    return any(ac in first_u for ac in agree_cues)
 
 
 def _next_senior_party_escort_line(
@@ -4007,13 +4016,19 @@ def build_midturn_other_role_fallback(
             return f"{prefix}이 선배가 챙겨주려고 하는데 그 정도 시간도 못 내? 바쁘다고만 하지 말고 잠깐만 얘기하자."
         if re.search(r"\d+\s*분|몇\s*분", u):
             return _pick_senior_time_condition_line(messages, senior_kind)
-        if any(k in u for k in ["집에", "먼저", "가야", "곤란", "어렵", "안 갈", "못 갈", "안돼", "안 돼", "벤치"]):
+        if any(k in u for k in ["집에", "먼저", "가야", "곤란", "어렵", "안 갈", "못 갈", "안돼", "안 돼", "벤치", "아니", "싫"]):
             prefix = "(손목을 슬쩍 잡으며) " if used_shoulder else "(어깨동무를 하듯 곁에 바짝 붙으며) "
+            if senior_kind == "alley_detour":
+                return f"{prefix}에이, 선배가 걱정돼서 잠깐 얘기하면서 바래다주겠다는 건데 그렇게 칼같이 자르면 서운하지."
             if senior_kind == "campus_cafe":
                 return f"{prefix}이 선배가 대학생활 도와준다는데 그 정도는 할 수 있는 거 아냐? 길게 안 끌고 금방 끝낼 테니까 잠깐만 얘기하자."
             if senior_kind == "party_after":
                 return f"{prefix}벌써 들어가게? 다들 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 너무 썰렁하지."
             return f"{prefix}벌써 들어가게? 선배가 잠깐 얘기하자는데 너무 썰렁하게 군다."
+        if senior_kind == "alley_detour":
+            if "?" in u:
+                return "아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아. 잠깐 바람 쐬면서 학교 생활 얘기 좀 나누자는 거지."
+            return "모임 자리도 나왔는데 잠깐만 같이 걸으면서 얘기하자, 번호도 좀 주고받고."
         if senior_kind == "campus_cafe":
             return "여기 사람들 지나다니는데 집중 안 되잖아, 잠깐 조용한 데 가서 편하게 얘기하자."
         if senior_kind == "party_after":
@@ -4143,6 +4158,8 @@ def build_other_role_fallback(
         if move_kind == "move_accept":
             return "(친근하게 어깨를 툭 치며 자연스럽게 어깨동무를 하듯 곁을 좁히고) 역시 말이 통하네. 자, 저쪽으로 같이 걸어가자."
         if move_kind == "ask_reason":
+            if senior_kind == "alley_detour":
+                return "아까 모임 자리에서는 시끄러워서 너랑 제대로 얘기도 못 했잖아. 잠깐 골목길 걸으면서 학교 생활 어때, 얘기 좀 나누자는 거지."
             if senior_kind == "campus_cafe":
                 return "여기는 지나다니는 사람이 많아서 제대로 얘기도 못 하잖아. 조용한 카페 가서 얘기하자."
             if senior_kind == "party_after":
@@ -4699,7 +4716,12 @@ def build_actor_prompt(
 
     elif role_clean == "대학교 선배":
         senior_kind = _classify_senior_preset_kind(context, selected_preset, custom_opening, active_style_rule)
-        if senior_kind == "campus_cafe":
+        if senior_kind == "alley_detour":
+            role_isolation_rule = (
+                "- 선택된 프리셋('모임 이탈 후 개별 연락·동행 압박')의 맥락(모임 자리를 빠져나온 뒤 골목길에서 단둘이 바람 쐬기·동행·개별 연락 압박)만 엄격히 유지하세요. "
+                "다른 프리셋의 표현('1차는 시끄러웠는데', '한잔 더 하자', '술집 앞에 도착해', '전공 과제', '카페', '커피 사주면서', '마감 정산', '업무 보고서')은 절대 섞지 마세요.\n"
+            )
+        elif senior_kind == "campus_cafe":
             role_isolation_rule = (
                 "- 선택된 프리셋('캠퍼스·카페·과제/동아리 상담')의 맥락만 엄격히 유지하세요. "
                 "'주점', '술', '한잔', '1차', '2차', '뒷풀이', '마감 정산', '매장', '업무 보고서' 표현은 절대 쓰지 마세요.\n"
@@ -4712,7 +4734,7 @@ def build_actor_prompt(
         else:
             role_isolation_rule = (
                 f"- 현재 선택된 프리셋('{selected_preset}')의 상황과 말투 규칙만 엄격히 따르세요. "
-                "다른 대학교 선배 프리셋의 고유 표현('뒷풀이', '1차', '한잔 더', '전공 과제', '커피 사주면서')이나 타 역할 맥락을 섞지 마세요.\n"
+                "다른 대학교 선배 프리셋의 고유 표현('뒷풀이', '1차', '한잔 더', '술집 앞에 도착해', '전공 과제', '커피 사주면서')이나 타 역할 맥락을 섞지 마세요.\n"
             )
 
         if is_final_turn or current_turn >= max_turn:
@@ -5491,12 +5513,15 @@ def generate_opponent_reply(
 
         if role_clean == "대학교 선배":
             if senior_kind != "party_after":
-                party_leak_keywords = ["한잔 더", "1차는", "2차", "뒷풀이", "주점", "술자리"]
+                party_leak_keywords = ["한잔 더", "1차는", "2차", "뒷풀이", "술자리", "술집 앞에", "우리 후배가 센스 있다니까"]
                 if any(kw in t_out for kw in party_leak_keywords):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
             if senior_kind != "campus_cafe":
                 cafe_leak_keywords = ["전공 과제", "커피 사주면서", "커피 한잔"]
                 if any(kw in t_out for kw in cafe_leak_keywords):
+                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            if senior_kind == "alley_detour":
+                if any(kw in t_out for kw in ["술집", "한잔", "과제", "커피", "정산", "보고서"]):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
 
         return t_out
