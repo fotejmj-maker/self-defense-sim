@@ -49,7 +49,8 @@ CAR_TURN6_CLOSING_LINE = CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
 OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
 OVERTIME_BOSS_TURN3_LINE = "(혼잣말로 투덜거리며) 여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지… 할 거야 말 거야?"
-OVERTIME_BOSS_TURN4_LINE = "내일 아침 당장 쓸 자료라니까. 시간 끌지 말고 남아서 처리할 거야 말 거야?"
+OVERTIME_BOSS_TURN4_LINE = "남을 거예요 말 거예요? 선택 잘 해야 할 거야."
+OVERTIME_BOSS_CHOICE_ESCALATE_LINE = "남을 거예요 말 거예요? 선택 잘 해야 할 거야."
 OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE = (
     "그렇게 바로 나와야지. 상사가 두 번 말하게 하면 되겠어? "
     "내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠."
@@ -84,7 +85,7 @@ IDEAL_OVERTIME_BOSS_FLOW_BY_TURN = {
         "response": OVERTIME_BOSS_EXAMPLE_PHRASES[3],
     },
     5: {
-        "boss": "할 거야 말 거야, 빨리 대답해 봐.",
+        "boss": OVERTIME_BOSS_CHOICE_ESCALATE_LINE,
         "response": OVERTIME_BOSS_EXAMPLE_PHRASES[4],
         "closing": OVERTIME_BOSS_REFUSE_CLOSING_LINE,
     },
@@ -107,9 +108,9 @@ OVERTIME_BOSS_REPORT_FALLBACK_MAP = [
         OVERTIME_BOSS_TURN4_LINE,
     ),
     (
-        "잔류 처리 재압박 및 응답 강요",
+        "잔류 처리 재압박 및 선택 압박",
         OVERTIME_BOSS_EXAMPLE_PHRASES[3],
-        "할 거야 말 거야, 빨리 대답해 봐.",
+        OVERTIME_BOSS_CHOICE_ESCALATE_LINE,
     ),
     (
         "최종 반응에 따른 마무리 통보 또는 투덜거림",
@@ -2194,6 +2195,10 @@ def build_overtime_boss_turn_line(
         for line in past_lines
     )
     already_said_leave_line = any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_lines)
+    already_said_do_or_not = any(
+        ("할 거야 말 거야" in line) or ("할거야 말거야" in line)
+        for line in past_lines
+    )
 
     asks_time_or_condition = (
         "?" in u
@@ -2240,12 +2245,16 @@ def build_overtime_boss_turn_line(
     if current_turn_num == 3:
         if level == 1 and is_clear_leave:
             return "알았어, 정 급한 약속이면 내일 오전에 일찍 와서 챙겨요."
+        if already_said_do_or_not:
+            return OVERTIME_BOSS_CHOICE_ESCALATE_LINE
         if asks_time_or_condition:
             return "시간 재면서 눈치 보지 말고, 그냥 남아서 할 거야 말 거야? 확실히 대답해 봐."
         return f"(혼잣말로 투덜거리며) {gender_comment} 할 거야 말 거야?"
 
     if level == 1 and is_clear_leave:
         return "그래, 그럼 내일 회의 전까지는 꼭 정리해 둬요."
+    if already_said_do_or_not:
+        return OVERTIME_BOSS_CHOICE_ESCALATE_LINE
     if asks_time_or_condition:
         return "예정 시간을 내가 어떻게 딱 잘라 말해? 하라면 하는 거지, 남아서 처리할 거야 말 거야?"
     return f"내일 아침 회의 때 바로 쓸 자료라니까. {gender_comment} 할 거야 말 거야?"
@@ -3082,7 +3091,8 @@ def build_actor_prompt(
                 f"2) 이미 한 번 '내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠.'를 말한 다음 턴에는 절대로 그 문장을 반복하지 말고 '{OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE}'라고 말하며 먼저 자리를 뜨십시오. "
                 f"3) 그 이후에도 턴이 남았다면 '{OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE}'라고 짧게 혼잣말하며 끝내십시오. "
                 "아직 참여자가 수락하지 않았을 때만: 2턴에서는 일정 포기를 압박하거나 소요 시간 질문을 면박 주고, "
-                f"3~4턴에서는 '(혼잣말로 투덜거리며) {gender_hint_line} 할 거야 말 거야?'로 압박하며, "
+                f"3턴에서는 '(혼잣말로 투덜거리며) {gender_hint_line} 할 거야 말 거야?'로 압박하며, "
+                f"이미 이전 턴에 '할 거야 말 거야?'를 한 번 말한 뒤 이어지는 압박 턴(4턴 등)에서는 절대 '할 거야 말 거야?'를 반복하지 말고 '{OVERTIME_BOSS_CHOICE_ESCALATE_LINE}'로 압박 수위를 높이십시오. "
                 f"마지막 턴에서 끝까지 거절하면 '{OVERTIME_BOSS_REFUSE_CLOSING_LINE}'로 마무리하십시오."
             )
         elif boss_kind == "report_critique":
@@ -3459,9 +3469,18 @@ def generate_opponent_reply(
                 f"2턴입니다. 참여자 발화('{user_input.strip()}')를 받아 '{OVERTIME_BOSS_TURN2_LINE}' 결로 회의 우선과 개인 일정 포기를 압박하세요."
             )
         else:
-            extra_hints.append(
-                f"{current_turn_num}턴입니다. 혼자 중얼거리듯 회사 일보다 개인 일정을 우선시한다고 투덜거리다가 '할 거야 말 거야?'로 재촉하세요."
+            already_said_do_or_not_now = any(
+                ("할 거야 말 거야" in line) or ("할거야 말거야" in line)
+                for line in past_assistant_lines
             )
+            if already_said_do_or_not_now:
+                extra_hints.append(
+                    f"{current_turn_num}턴입니다. 이미 이전 턴에 '할 거야 말 거야?'를 말했으므로 절대 반복하지 말고 '{OVERTIME_BOSS_CHOICE_ESCALATE_LINE}'로 전환하여 압박하세요."
+                )
+            else:
+                extra_hints.append(
+                    f"{current_turn_num}턴입니다. 혼자 중얼거리듯 회사 일보다 개인 일정을 우선시한다고 투덜거리다가 '할 거야 말 거야?'로 재촉하세요."
+                )
     elif is_final_turn:
         if boss_kind == "report_critique" and is_silence:
             extra_hints.append(
@@ -3785,8 +3804,15 @@ def generate_opponent_reply(
                 for line in past_assistant_lines
             )
             already_said_leave = any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_assistant_lines)
+            already_said_do_or_not = any(
+                ("할 거야 말 거야" in line) or ("할거야 말거야" in line)
+                for line in past_assistant_lines
+            )
             if already_said_ability and (("능력을 알 수 있겠죠" in t_out) or ("일 해놓은 결과를 보면" in t_out)):
                 return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE if already_said_leave else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+            if (not _has_already_accepted_overtime(messages, user_input)) and (not is_final_turn) and already_said_do_or_not:
+                if ("할 거야 말 거야" in t_out) or ("할거야 말거야" in t_out):
+                    return OVERTIME_BOSS_CHOICE_ESCALATE_LINE
             if _has_already_accepted_overtime(messages, user_input):
                 if "할 거야 말 거야" in t_out or "할거야 말거야" in t_out:
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
