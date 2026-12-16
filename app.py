@@ -4606,6 +4606,22 @@ def generate_opponent_reply(
     if (
         role_clean == "알바 사장님"
         and owner_kind == "car_intrusion"
+        and (not is_final_turn)
+        and current_turn_num == 3
+    ):
+        return CAR_TURN3_LINE
+
+    if (
+        role_clean == "알바 사장님"
+        and owner_kind == "car_intrusion"
+        and (not is_final_turn)
+        and current_turn_num == 4
+    ):
+        return CAR_TURN4_LINE
+
+    if (
+        role_clean == "알바 사장님"
+        and owner_kind == "car_intrusion"
         and is_final_turn
     ):
         return _apply_level_intensity_to_fallback(
@@ -4846,7 +4862,12 @@ def generate_opponent_reply(
     elif role_clean == "알바 사장님":
         if owner_kind == "car_intrusion":
             u_now = (user_input or "").strip()
-            if current_turn_num == 4:
+            if current_turn_num == 3:
+                extra_hints.append(
+                    f"차 안 이동 3턴입니다. '{CAR_TURN3_LINE}' 결로 "
+                    "차 안 자세·가방 위치('가방도 뒤로 놔. 무릎에 올려두지 말고.')와 데이트 멘트를 자연스럽게 연결하세요."
+                )
+            elif current_turn_num == 4:
                 extra_hints.append(
                     f"차 안 이동 4턴입니다. '{CAR_TURN4_LINE}' 결로 자연스럽게 남친·연애 탐색으로 이어가세요."
                 )
