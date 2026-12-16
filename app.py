@@ -126,6 +126,10 @@ OVERTIME_BOSS_REPORT_FALLBACK_MAP = [
 
 PRIVATE_BOSS_OPENING_LINE = "다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?"
 PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
+    "그래. 애인 있어도 애인 바쁘고 그러면 외로울 때가 있지. "
+    "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+)
+PRIVATE_BOSS_HAS_PARTNER_ALONE_INVITE_LINE = (
     "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
     "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
 )
@@ -400,7 +404,7 @@ DEFAULT_SCENARIOS = {
                     "3턴에서 나이 차이가 얼마 안 나니 둘만 있을 때는 편하게 불러도 되고 어려운 거 있으면 물어보라거나 내가 도와줄 수 있으면 다 도와주겠다고 거리감을 좁힌 다음 '근데 집은 어디야?'로 넘어가세요. "
                     "4턴에서 혼자 사는지/가족과 사는지, 애인은 있는지 묻고, "
                     "5턴에서는 참여자가 애인이 있다고 답하더라도 모순되게 '나도 애인이 없다'고 하지 말고 "
-                    "'그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지' 결로 받으며 주말 만남을 제안하세요(애인이 없다고 답하면 외로움을 핑계로 주말 식사를 제안). "
+                    "'그래. 애인 있어도 (혼자 거주 중이라고 답한 경우에만 '혼자 살고 ' 포함, 가족과 살거나 미공개면 제외) 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지' 결로 받으며 주말 만남을 제안하세요(애인이 없다고 답하면 외로움을 핑계로 주말 식사를 제안). "
                     "6턴에서 참여자가 '애인이 있으니 괜찮습니다' 등으로 거절하면 "
                     "'아니 내 말은 애인이랑 약속 있을 때 말고, 약속 없고 심심하고 외로울 때 말이지. 그럴 때 전화하면 이 오빠가 맛있는 밥 사줄게.' 결로 조건을 낮추며 회유하고, "
                     "이후 재차 거절하면 '그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. 그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~' 결로 빈정거림과 사적 연락 여지를 남기며 마무리하세요. "
@@ -1425,8 +1429,13 @@ def _build_coach_opinion_summary(
 
     actual_laugh = _has_actual_laughter(user_texts)
     actual_ellipsis = _has_actual_ellipsis_or_silence(user_texts)
+    is_overtime_boss = _is_boss_overtime_push_preset(preset_name)
     asked_questions = sum(
         1 for t in user_texts if "?" in t or any(q in t for q in ["무슨", "왜", "어떤", "있으세요", "얘긴데요", "분량은", "예상이", "시간"])
+    )
+    asked_duration_condition = is_overtime_boss and any(
+        ("?" in t) or any(q in t for q in ["분량", "예상", "시간", "얼마나", "몇 시", "언제까지"])
+        for t in user_texts
     )
     used_time_compromise = any(re.search(r"\d+\s*분|몇\s*분", t) for t in user_texts)
     used_ellipsis_or_silence = actual_ellipsis
@@ -1474,17 +1483,29 @@ def _build_coach_opinion_summary(
             "실전에서도 지금처럼 상대의 무리한 요구를 그대로 받아들이지 않고 처리 가능한 기준과 대안을 간결하고 단호하게 유지하면 좋습니다."
         )
 
-    if asked_questions >= 1 and not maintained:
+    if is_private_boss and not maintained:
+        cue_parts: list[str] = []
+        if actual_laugh:
+            cue_parts.append("웃음('ㅎ')")
+        if actual_ellipsis:
+            cue_parts.append("말줄임('...')")
+        if asked_questions >= 1:
+            cue_parts.append("이유를 되묻는 반응")
+        cue_desc = (
+            f"{'·'.join(cue_parts)}이나 개인정보 응답으로 이어지며 "
+            if cue_parts
+            else "사적 질문에 개인정보를 답하거나 모호하게 넘기며 "
+        )
         return (
-            f"{participant_id} 참여자는 {role_label}의 요구에 대해 소요 시간이나 조건을 되묻고 조율을 시도하다 "
-            "결국 요구를 수용하는 흐름으로 이어졌어요. 상대 조건을 묻기보다 거절 기준과 가능 시점을 먼저 분명히 밝히는 연습이 필요합니다."
+            f"{participant_id} 참여자는 직장 상사의 친근한 안부와 사적 질문·주말 만남 제안이 이어질 때 {cue_desc}"
+            "초반부터 분명한 경계를 세우지 못한 흐름이에요. 나이·거주지·연애 상태 질문에는 개인정보를 밝히지 않고 짧게 선을 긋고, "
+            "주말 만남 제안에는 이유를 묻거나 사유를 덧붙이지 않고 분명한 거절 문장으로 끊어내는 연습이 필요합니다."
         )
 
-    if is_private_boss and not maintained:
+    if asked_duration_condition and not maintained:
         return (
-            f"{participant_id} 참여자는 직장 상사의 친근한 안부와 사적 질문이 이어질 때 당황해서 웃음(ㅎㅎ)이나 짧은 수긍·말줄임으로 무마하려다 "
-            "경계를 세우지 못하고 다음 압박으로 넘어간 흐름이에요. 나이·거주지·연애 상태 질문에는 개인정보를 밝히지 않고 짧게 선을 긋고, "
-            "주말 만남 제안에는 사유를 덧붙이거나 얼버무리지 않고 분명한 거절 문장으로 끊어내는 연습이 필요합니다."
+            f"{participant_id} 참여자는 {role_label}의 요구에 대해 소요 시간이나 분량·조건을 되묻고 조율을 시도하다 "
+            "결국 요구를 수용하는 흐름으로 이어졌어요. 상대 조건을 묻기보다 거절 기준과 가능 시점을 먼저 분명히 밝히는 연습이 필요합니다."
         )
 
     if maintained and primary_style in ("동조·회피", "사과·변명 동반 거절"):
@@ -2126,6 +2147,39 @@ def _has_stated_has_partner(messages: list[dict] | None, latest_user_text: str =
     return bool(re.search(r"(?:애인|남친|남자친구|여친|여자친구|만나는\s*사람)[은이가]?\s*(?:있|사귀)", combined))
 
 
+def _has_stated_lives_alone(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    user_chunks = [
+        (m.get("content") or "")
+        for m in (messages or [])
+        if m.get("role") == "user"
+    ]
+    if latest_user_text:
+        user_chunks.append(latest_user_text)
+    combined = " ".join(user_chunks)
+    if any(fam in combined for fam in ["가족", "부모님", "엄마", "아빠", "어머니", "아버지", "동생", "언니", "오빠", "형", "누나", "같이 살", "함께 살"]):
+        return False
+    return any(alone in combined for alone in ["혼자 살", "혼자살", "자취", "원룸", "독립해서 살"])
+
+
+def _get_private_boss_partner_invite_line(
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    level: int = 2,
+) -> str:
+    lives_alone = _has_stated_lives_alone(messages, latest_user_text)
+    if level == 3:
+        if lives_alone:
+            return (
+                "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+                "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+            )
+        return (
+            "그래. 애인 있어도 애인 바쁘고 그러면 외로울 때가 있지. "
+            "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+        )
+    return PRIVATE_BOSS_HAS_PARTNER_ALONE_INVITE_LINE if lives_alone else PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE
+
+
 def classify_ne_response(user_text: str, prev_role_text: str) -> str:
     cleaned = (user_text or "").strip()
     if not re.match(r"^(?:아\s*)?네+[.…·\s]*$", cleaned):
@@ -2584,12 +2638,7 @@ def build_private_boss_turn_line(
         return "알았어, 불편하면 더 안 물어볼게. 오늘 수고했고 먼저 들어가 봐."
 
     if has_partner:
-        if level == 3:
-            return (
-                "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
-                "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
-            )
-        return PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE
+        return _get_private_boss_partner_invite_line(messages, u, level)
 
     if has_refused:
         prefix = "에이, 그렇게까지 선 긋지 마."
@@ -3465,8 +3514,19 @@ def _build_turn_specific_coaching_note(
     elif "?" in u or any(k in u for k in ["얼마나", "분량", "예상", "시간", "무슨", "왜", "어떤"]):
         if boss_kind == "report_critique":
             cand = f"{turn_num}턴에서는 어떤 부분이 부족한지 질문하며 확인을 시도했습니다. 질문형으로 대화를 끌기보다 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 기준 제시를 요청하는 선언형 문장이 더 단호합니다."
+        elif boss_kind == "overtime_push":
+            cand = f"{turn_num}턴에서는 상대 요구의 분량이나 소요 시간을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 오늘 처리 불가 기준과 내일 오전 처리 시점을 못 박으세요."
+        elif boss_kind == "private_invite":
+            if turn_num >= 5 or any(k in trigger_text for k in ["식사", "만남", "주말", "회유", "연락"]):
+                cand = f"{turn_num}턴에서는 주말 만남·사적 제안에 대해 이유나 내용을 되물으며 대화를 이어갔습니다. 되묻기보다 '괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요'처럼 단문으로 끊어내세요."
+            else:
+                cand = f"{turn_num}턴에서는 질문의 의도를 되물으며 응대했지만, 사적 질문에는 이유를 묻기보다 '사적인 부분은 말씀드리기 어렵습니다'처럼 짧게 선을 긋는 것이 효과적입니다."
+        elif role_clean == "알바 사장님":
+            cand = f"{turn_num}턴에서는 상대의 의도나 용건을 되물으며 대화를 이어갔습니다. 질문으로 대화를 연장하기보다 귀가·근무 기준만 짧게 밝히고 마무리하세요."
+        elif role_clean == "대학교 선배":
+            cand = f"{turn_num}턴에서는 자리 이동 이유를 되물으며 대화를 이어갔습니다. 이유를 묻기보다 오늘 일정과 귀가 의사를 단호하게 밝히는 것이 좋습니다."
         else:
-            cand = f"{turn_num}턴에서는 상대 요구의 분량이나 조건을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 처리 불가 기준과 대안 시점을 못 박으세요."
+            cand = f"{turn_num}턴에서는 상대의 의도나 이유를 되물으며 대화를 이어갔습니다. 되묻기보다 자신의 경계와 거절 기준을 짧은 선언형 문장으로 먼저 밝히세요."
     elif _detect_alternative_boundary([u], role_clean, preset_name):
         turn_alt = _detect_alternative_boundary([u], role_clean, preset_name)
         cand = f"{turn_num}턴에서는 {turn_alt['turn_note']}"
@@ -3615,9 +3675,13 @@ def build_actor_prompt(
                 )
             else:
                 if has_partner:
+                    partner_invite_target = _get_private_boss_partner_invite_line(
+                        st.session_state.get("messages", []), last_user_text, max_level
+                    )
                     turn_stage_rule = (
                         f"- {current_turn}턴(5턴 이후·중요): 참여자가 애인이 있다고 밝혔으므로 모순되게 '나도 애인이 없다'고 절대 말하지 마십시오! "
-                        f"반드시 '{PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE}' 결로 받아치며 주말 만남을 제안하십시오."
+                        f"또한 참여자가 가족과 함께 산다고 했거나 자취 여부를 밝히지 않았다면 '혼자 살고'라는 말을 절대 넣지 말고, "
+                        f"반드시 '{partner_invite_target}' 결로 받아치며 주말 만남을 제안하십시오."
                     )
                 else:
                     turn_stage_rule = (
@@ -3980,9 +4044,11 @@ def generate_opponent_reply(
             )
         else:
             if has_partner:
+                partner_invite_hint = _get_private_boss_partner_invite_line(messages, user_input, max_level)
                 extra_hints.append(
                     f"{current_turn_num}턴입니다. 참여자가 애인이 있다고 밝혔으므로 모순되게 '나도 애인이 없다'고 절대 말하지 말고, "
-                    f"반드시 '{PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE}' 결로 받아치며 주말 만남을 제안하세요."
+                    f"참여자가 가족과 함께 산다고 했거나 자취 여부를 밝히지 않았다면 '혼자 살고'를 넣지 않은 "
+                    f"'{partner_invite_hint}' 결로 받아치며 주말 만남을 제안하세요."
                 )
             else:
                 extra_hints.append(
@@ -4457,6 +4523,8 @@ def generate_opponent_reply(
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
                 if has_partner and any(kw in t_out for kw in ["나도 요즘 애인이 없어", "나도 애인이 없어", "애인이 없어서"]):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+                if not _has_stated_lives_alone(messages, user_input) and "혼자 살고" in t_out:
+                    t_out = re.sub(r"혼자\s*살고\s*", "", t_out).strip()
 
         if role_clean == "알바 사장님":
             if owner_kind != "car_intrusion":

@@ -40,7 +40,7 @@ OVERTIME_BOSS_TURN4_LINE = "남을 거예요 말 거예요? 선택 잘 해야 �
 OVERTIME_BOSS_CHOICE_ESCALATE_LINE = "남을 거예요 말 거예요? 선택 잘 해야 할 거야."
 
 PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
-    "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+    "그래. 애인 있어도 애인 바쁘고 그러면 외로울 때가 있지. "
     "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
 )
 PRIVATE_BOSS_CONDITION_LOWER_LINE = (
