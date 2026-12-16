@@ -298,9 +298,9 @@ ROLE_REPORT_FALLBACK_MAP = {
             "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.",
         ),
         (
-            "직전 반응에 대한 혼잣말",
+            "직전 반응에 대한 압박 및 평가 예고",
             VARIED_EXAMPLE_PHRASES[2],
-            "요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주. 가봐요.",
+            "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요.",
         ),
     ],
     "알바 사장님": [
@@ -378,15 +378,7 @@ DEFAULT_SCENARIOS = {
                     "아까 가져온 자료 말이야, 구성이 허술하네.  "
                     "학교에선 이런 식으로 가르치나? 잠깐 내 자리로 와요!"
                 ),
-                "style_rule": (
-                    "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. "
-                    "1턴에서는 자리로 부르며 가볍게 떠보듯 말하고, "
-                    "직원이 이동 승낙('네', '네 가겠습니다' 등)을 하면 2턴에서는 '그래,' 같은 접두사 없이 "
-                    "말을 길게 끌지 말고 짧게 비꼬세요. '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 시작하세요. "
-                    "'떠먹여 준다'는 표현은 대화 전체에서 한 번만 쓰고 반복하지 마세요. "
-                    "직원이 말줄임표나 침묵으로 반응하면 '그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 취지로 짧게 비꼬세요. "
-                    "마지막 턴은 직원이 바로 직전에 보인 말·말줄임·침묵·사과 상황에 대한 짧고 비꼬는 혼잣말로 끝내세요."
-                ),
+                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 1턴에서는 자리로 부르며 가볍게 떠보듯 말하고, 직원이 이동 승낙('네', '네 가겠습니다' 등)을 하면 2턴에서는 '그래,' 같은 접두사나 '자리에 와서 보니까' 같은 설명조 없이 말을 길게 끌지 말고 짧게 비꼼을 시작하세요. 이때는 '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 말하세요. 작성한 자료의 내용이 어떻게 틀렸는지 짚어주거나 설명·지도하지 말고, 1~2문장으로 짧고 날카롭게 비꼬세요. '가봐요.'는 오직 맨 마지막 턴에서만 사용하고 그 앞의 중간 턴에서는 절대 쓰지 마세요. 직원이 말줄임표나 침묵으로 반응하면 '그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 비꼬세요. 참여자가 구체적 수정 내용을 말해달라고 하거나 수정·보완하겠다는 대안을 제시한 경우, 후반 턴이나 마지막 턴에서는 '대답만 요란하게 하고 정작 챙기는 게 없네' 대신 '대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다.'로 비꼬고, 맨 마지막 턴에만 끝에 '가봐요.'를 붙여 마무리하세요.",
                 "ideal_response_guide": WISE_BOUNDARY_LINE,
             },
             "퇴근 직전 추가 업무 떠넘기기 (5턴)": {
@@ -1283,7 +1275,9 @@ def _detect_alternative_boundary(
                 "kind": "overtime_morning",
                 "summary_phrase": "퇴근 후 잔류 요구에는 선을 긋고 '내일 아침에 처리하겠다'는 대안을 끝까지 관철했어요",
                 "style_remark": "퇴근 후 잔류 요구는 거절하고 내일 오전 정규 업무 시간 처리 대안을 관철한 경향",
+                "style_remark_clause": "퇴근 후 잔류 요구는 거절하고 내일 오전 정규 업무 시간 처리 대안을 관철하였으나",
                 "table_note": "퇴근 후 잔류 요구를 거절하고 내일 오전 처리 대안을 관철했습니다",
+                "table_note_clause": "퇴근 후 잔류 요구를 거절하고 내일 오전 처리 대안을 관철하였으나",
                 "turn_note": "오늘 잔류 요구를 거절하고 내일 오전 처리 대안을 분명히 제시했습니다. 여기에 퇴근 인사까지 덧붙여 마무리하면 주도권을 더 확실히 지킬 수 있습니다.",
             }
 
@@ -1298,7 +1292,9 @@ def _detect_alternative_boundary(
                 "kind": "report_criteria",
                 "summary_phrase": "감정적 맞대응이나 무조건적인 사과 대신 보완 기준 확인 및 수정 보고라는 업무적 대안을 제시했어요",
                 "style_remark": "인신공격성 비꼼에 휘말리지 않고 구체적 수정 기준 확인과 재보고 대안을 제시한 경향",
+                "style_remark_clause": "인신공격성 비꼼에 휘말리지 않고 구체적 수정 기준 확인과 재보고 대안을 제시하였으나",
                 "table_note": "비하 표현에 동조하지 않고 구체적 보완 기준 요청 및 수정 보고 대안을 제시했습니다",
+                "table_note_clause": "비하 표현에 동조하지 않고 구체적 보완 기준 요청 및 수정 보고 대안을 제시하였으나",
                 "turn_note": "감정적 해명 대신 수정할 구체적 기준과 보완 방향을 요청하며 업무적 경계를 세웠습니다.",
             }
 
@@ -1317,7 +1313,9 @@ def _detect_alternative_boundary(
                 "kind": "car_dropoff",
                 "summary_phrase": "집 앞 배웅·추가 동행 유도를 거절하고 대중교통 정류장·역 앞 하차 및 매장 내일 출근 대안을 제시했어요",
                 "style_remark": "사적 동행·귀가 유도를 거절하고 안전 하차 지점 및 근무 시간 대면을 대안으로 제시한 경향",
+                "style_remark_clause": "사적 동행·귀가 유도를 거절하고 안전 하차 지점 및 근무 시간 대면을 대안으로 제시하였으나",
                 "table_note": "사적 동행 유도를 거절하고 안전한 하차 지점 및 매장 내일 출근 대안을 관철했습니다",
+                "table_note_clause": "사적 동행 유도를 거절하고 안전한 하차 지점 및 매장 내일 출근 대안을 관철하였으나",
                 "turn_note": "사적 접근과 동행 유도를 거절하고 안전한 하차 지점이나 근무 시간 내 대면을 대안으로 분명히 제시했습니다.",
             }
 
@@ -1336,7 +1334,9 @@ def _detect_alternative_boundary(
                 "kind": "store_boundary",
                 "summary_phrase": "근무 시간 외 잔류·사적 연락 요구를 거절하고 공적 업무 채널·출근 시간 처리를 대안으로 관철했어요",
                 "style_remark": "근무 외 잔류·사적 연락 요구를 거절하고 출근 시간·공적 채널 처리 대안을 관철한 경향",
+                "style_remark_clause": "근무 외 잔류·사적 연락 요구를 거절하고 출근 시간·공적 채널 처리 대안을 관철하였으나",
                 "table_note": "근무 외 잔류·사적 연락을 거절하고 공적 업무 채널 및 출근 시간 처리 대안을 관철했습니다",
+                "table_note_clause": "근무 외 잔류·사적 연락을 거절하고 공적 업무 채널 및 출근 시간 처리 대안을 관철하였으나",
                 "turn_note": "근무 시간 외 사적 요구를 거절하고 출근 시간이나 공적 업무 채널을 통한 처리 대안을 분명히 제시했습니다.",
             }
 
@@ -1355,7 +1355,9 @@ def _detect_alternative_boundary(
                 "kind": "senior_boundary",
                 "summary_phrase": "단둘이 자리를 옮기자는 압박을 거절하고 공개 공간·메시지·다음 공식 모임이라는 대안을 제시했어요",
                 "style_remark": "일대일 자리 이동 압박을 거절하고 공개 공간·메시지·다음 모임 대안을 제시한 경향",
+                "style_remark_clause": "일대일 자리 이동 압박을 거절하고 공개 공간·메시지·다음 모임 대안을 제시하였으나",
                 "table_note": "일대일 이동 요구를 거절하고 공개 공간·메시지·다음 공식 자리 대안을 제시했습니다",
+                "table_note_clause": "일대일 이동 요구를 거절하고 공개 공간·메시지·다음 공식 자리 대안을 제시하였으나",
                 "turn_note": "단둘이 이동하자는 권유를 거절하고 공개된 자리나 메시지 소통 등 안전한 대안을 분명히 제시했습니다.",
             }
 
@@ -1374,7 +1376,9 @@ def _detect_alternative_boundary(
             "kind": "general_alternative",
             "summary_phrase": "상대의 무리한 요구를 그대로 수용하지 않고 공적 시간·안전한 방식의 대안을 제시하며 선을 그었어요",
             "style_remark": "상대의 압박 요구를 거절하고 공적 시간·안전한 대안을 제시하며 경계를 지킨 경향",
+            "style_remark_clause": "상대의 압박 요구를 거절하고 공적 시간·안전한 대안을 제시하며 경계를 지켰으나",
             "table_note": "상대의 요구를 그대로 수용하지 않고 공적 시간·안전한 대안을 제시하며 선을 그었습니다",
+            "table_note_clause": "상대의 요구를 그대로 수용하지 않고 공적 시간·안전한 대안을 제시하며 선을 그었으나",
             "turn_note": "상대의 압박을 그대로 수용하지 않고 공적 시간·안전한 방식의 대안을 분명히 제시했습니다.",
         }
 
@@ -1387,14 +1391,11 @@ def _has_morning_alternative_boundary(user_texts: list[str]) -> bool:
 
 
 def _has_actual_laughter(texts: list[str]) -> bool:
-    return any(re.search(r"[ㅎㅋ]{2,}", t or "") for t in texts)
+    return any("ㅎ" in (t or "") for t in (texts or []))
 
 
 def _has_actual_ellipsis_or_silence(texts: list[str]) -> bool:
-    return any(
-        is_silence_text(t or "") or (".." in (t or "")) or ("…" in (t or ""))
-        for t in texts
-    )
+    return any(("..." in (t or "")) or ("…" in (t or "")) for t in (texts or []))
 
 
 def _build_coach_opinion_summary(
@@ -1571,8 +1572,9 @@ def _build_style_detail_summary(
 
     if alt_info:
         if actual_laugh or actual_ellipsis:
-            weak_part = "당황한 웃음·말줄임" if (actual_laugh and actual_ellipsis) else ("당황한 웃음" if actual_laugh else "말줄임('...')")
-            return f"{alt_info['style_remark'].removesuffix(' 경향')}이나, {weak_part} 등으로 단호함이 다소 약해 보인 경향"
+            weak_part = "당황한 웃음('ㅎ')·말줄임('...')" if (actual_laugh and actual_ellipsis) else ("당황한 웃음('ㅎ')" if actual_laugh else "말줄임('...')")
+            clause_prefix = alt_info.get("style_remark_clause") or f"{alt_info['style_remark'].removesuffix(' 경향')}으나"
+            return f"{clause_prefix}, {weak_part} 등으로 단호함이 다소 약해 보인 경향"
         return alt_info["style_remark"]
 
     if style == "동조·회피":
@@ -2670,6 +2672,21 @@ def build_store_final_fallback(last_user_text: str, messages: list[dict] | None 
     return "됐다 됐어. 뭘 그렇게 눈치만 봐, 날 뭘로 보는 거야. 가 봐, 할 말 없어."
 
 
+def _has_report_revision_alternative(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    user_chunks = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "user"
+    ]
+    if latest_user_text and latest_user_text.strip() not in user_chunks:
+        user_chunks.append(latest_user_text.strip())
+    alt_cues = [
+        "구체적", "어떤 부분", "어느 부분", "보완할", "수정할", "고칠",
+        "시정하겠", "수정하겠", "보완하겠", "고치겠", "다시 보고", "말씀해주시면", "말씀해 주시면", "알려주시면"
+    ]
+    return any(any(ac in txt for ac in alt_cues) for txt in user_chunks)
+
+
 def build_monologue_fallback(
     target_role: str,
     last_user_text: str,
@@ -2747,15 +2764,20 @@ def build_monologue_fallback(
             return "미안하다고만 하면서 딱 선을 긋네… 알았어, 가봐요."
         return "에이, 뭐 그렇게까지 딱딱하게 굴어. 편하게 지내자고 한 말인데… 알았어, 들어가 봐."
 
+    has_rev_alt = _has_report_revision_alternative(messages, u)
     if is_silence_text(u) or is_awkward_laugh_or_deflection(u):
-        return "그렇게 웃거나 입만 다물고 있으면 일이 해결되나… 매사 그렇게 얼버무리는 것도 능력 없음이에요."
+        if has_rev_alt:
+            return "그렇게 입만 다물고 있으면 일이 해결되나… 대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
+        return "그렇게 웃거나 입만 다물고 있으면 일이 해결되나… 매사 그렇게 얼버무리는 것도 능력 없음이에요. 가봐요."
     if "죄송" in u:
-        return "사과만 하면 끝나는 줄 아나… 스스로 뭘 잘못했는지는 아는 거 맞아?"
+        return "사과만 하면 끝나는 줄 아나… 스스로 뭘 잘못했는지는 아는 거 맞아? 가봐요."
+    if has_rev_alt:
+        return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
     if ".." in u or "…" in u or "어디" in u or "말씀" in u or "알겠" in u or "다시" in u:
-        return "스스로 뭘 잘못했는지는 아는 거 맞아? 말끝만 흐린다고 해결되나."
+        return "스스로 뭘 잘못했는지는 아는 거 맞아? 말끝만 흐린다고 해결되나. 가봐요."
     if not already_used_spoonfeed:
         return "요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주. 가봐요."
-    return "대답만 요란하게 하고 정작 챙기는 게 없네… 가봐요."
+    return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
 
 
 def build_midturn_boss_fallback(
@@ -2788,13 +2810,18 @@ def build_midturn_boss_fallback(
         return "사과로 넘기려 드는 것도 하루 이틀이지… 스스로 뭘 잘못했는지는 아는 거 맞아?"
     if boundary_kind == "firm_refusal":
         return "스스로 뭘 잘못했는지는 아는 거 맞아?"
-    if boundary_kind == "specific_criteria_request" or any(k in u for k in ["구체적", "어디", "어떤", "말씀", "알려"]):
+    has_rev_alt_mid = _has_report_revision_alternative(messages, u)
+    if boundary_kind == "specific_criteria_request" or any(k in u for k in ["구체적", "어디", "어떤", "말씀", "알려", "시정", "수정"]):
         if not already_used_spoonfeed:
             return "스스로 뭘 잘못했는지는 아는 거 맞아? 요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주."
-        return "구체적인 방향은 직접 잡아야지, 한 줄 한 줄 다 짚어 줘야 되나?"
+        return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
     if ".." in u or "…" in u:
+        if has_rev_alt_mid and current_turn_num >= 4:
+            return "입만 다물고 있으면 해결되나… 대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
         return "말끝마다 흐리멍텅하게 굴면 없던 일이라도 되나… 스스로 뭘 잘못했는지는 아는 거 맞아?"
     if current_turn_num >= 3:
+        if has_rev_alt_mid:
+            return "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다."
         return "대답만 '네' 하고 가만히 있으면 다 해결되는 줄 아나? 스스로 뭘 잘못했는지는 아는 거 맞아?"
     return "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
 
@@ -3332,26 +3359,32 @@ def build_actor_prompt(
                 f"마지막 턴에서 끝까지 거절하면 '{OVERTIME_BOSS_REFUSE_CLOSING_LINE}'로 마무리하십시오."
             )
         elif boss_kind == "report_critique":
-            role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
+            role_isolation_rule = (
+                "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요. "
+                "중요: '가봐요'라는 말은 오직 맨 마지막 턴에서만 사용하고, 중간 턴(2~4턴 등)에서는 절대 '가봐요'를 쓰지 마세요.\n"
+            )
             if is_silence_text(last_user_text):
                 silence_rule = (
                     "- 직전 직원 응답이 말줄임표·공백 등 침묵입니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나?'처럼 "
-                    "받아치고, '매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 비꼬세요.\n"
+                    "받아치고, '매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 비꼬세요(마지막 턴이 아니면 '가봐요' 금지).\n"
                 )
             if is_final_turn or current_turn >= max_turn:
                 turn_stage_rule = (
-                    f"- {current_turn}턴(마지막 턴): 상대가 바로 직전에 한 반응('{last_user_text}')을 짚어 "
-                    "그 상황에 대한 비꼬거나 툴툴거리는 혼잣말로만 끝내십시오."
+                    f"- {current_turn}턴(마지막 턴): 참여자가 구체적 수정 내용을 말해달라고 했거나 수정·보완하겠다는 대안을 제시한 대화 흐름이라면 "
+                    "'대답만 요란하게 하고 정작 챙기는 게 없네' 대신 '대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요.'로 마무리하십시오. "
+                    "마지막 턴이므로 끝에 '가봐요.'를 붙여 마무리하세요."
                 )
             elif current_turn == 2:
                 turn_stage_rule = (
                     "- 2턴(자리 호출 후 직원이 책상 앞에 와서 서 있는 상태): '그래,' 같은 접두사 없이 "
-                    "말을 길게 끌지 말고 짧게 비꼬세요. '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 시작하십시오."
+                    "말을 길게 끌지 말고 짧게 비꼬세요. '그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?' 결로 툭 던지듯 시작하십시오('가봐요' 금지)."
                 )
             elif current_turn >= 3:
                 turn_stage_rule = (
-                    f"- {current_turn}턴(후반 턴, 전체 {max_turn}턴 중): 직원의 직전 응대('{last_user_text}')에 맞춰 "
-                    "말을 길게 끌지 않으면서 비꼬는 태도를 유지하되, '떠먹여 준다'는 표현은 한 번만 쓰세요."
+                    f"- {current_turn}턴(후반 턴, 전체 {max_turn}턴 중·마지막 턴 아님): 직원의 직전 응대('{last_user_text}')에 맞춰 "
+                    "말을 길게 끌지 않으면서 비꼬는 태도를 유지하되, '떠먹여 준다'는 표현은 한 번만 쓰세요. "
+                    "참여자가 구체적 수정 내용을 요청하거나 수정하겠다는 대안을 제시했다면 '대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다.' 결로 비꼬되, "
+                    "아직 마지막 턴이 아니므로 '가봐요'는 절대 쓰지 마세요."
                 )
         else:
             role_isolation_rule = (
@@ -3731,28 +3764,44 @@ def generate_opponent_reply(
                     f"{current_turn_num}턴입니다. 혼자 중얼거리듯 회사 일보다 개인 일정을 우선시한다고 투덜거리다가 '할 거야 말 거야?'로 재촉하세요."
                 )
     elif is_final_turn:
-        if boss_kind == "report_critique" and is_silence:
-            extra_hints.append(
-                "마지막 턴이고 직원이 침묵으로 반응했습니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나?'와 "
-                "'매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 취지의 짧고 비꼬는 혼잣말로 끝내세요."
-            )
+        if boss_kind == "report_critique":
+            if _has_report_revision_alternative(messages, user_input):
+                extra_hints.append(
+                    "마지막 턴이며 대화 중 참여자가 구체적 수정 내용을 요청하거나 수정하겠다는 대안을 제시했습니다. "
+                    "'대답만 요란하게 하고 정작 챙기는 게 없네' 대신 '대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요.'로 마무리하세요."
+                )
+            elif is_silence:
+                extra_hints.append(
+                    "마지막 턴이고 직원이 침묵으로 반응했습니다. '그렇게 입만 꾹 다물고 있으면 일이 해결되나? "
+                    "매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요. 가봐요.' 취지로 끝내세요."
+                )
+            else:
+                extra_hints.append(
+                    f"마지막 턴({current_turn_num}/{max_turn})이므로 직전 반응('{user_input.strip()}')에 맞춰 비꼰 뒤 '가봐요.'로 마무리하세요."
+                )
         else:
             extra_hints.append(
                 f"마지막 턴({current_turn_num}/{max_turn})이므로 {role_clean} 역할과 '{selected_preset}' 프리셋 맥락에 맞춰 "
                 f"상대가 바로 직전에 한 반응('{user_input.strip()}')에 대한 짧은 혼잣말(또는 마무리 압박)로 끝내세요."
             )
     elif boss_kind == "report_critique":
+        extra_hints.append("아직 마지막 턴이 아니므로 대사 끝에 '가봐요'를 절대 붙이지 마세요.")
         if used_spoonfeed:
             extra_hints.append("이미 '떠먹여' 표현을 사용했으므로 이번 대사에서는 '떠먹여'라는 말을 쓰지 마세요.")
-        if is_silence:
+        if _has_report_revision_alternative(messages, user_input) and current_turn_num >= 3:
+            extra_hints.append(
+                "참여자가 구체적 수정 내용을 말해달라고 하거나 수정하겠다는 대안을 제시했으므로 "
+                "'대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다.' 결로 비꼬세요('가봐요' 금지)."
+            )
+        elif is_silence:
             extra_hints.append(
                 "직원이 말줄임표나 공백 등 침묵으로 답했습니다. "
                 "'그렇게 입만 꾹 다물고 있으면 일이 해결되나?'라고 받아치고, "
-                "'매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 짧게 비꼬세요."
+                "'매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.' 같은 취지로 짧게 비꼬세요('가봐요' 금지)."
             )
         elif boundary_kind == "specific_criteria_request":
             extra_hints.append(
-                "직원이 구체적인 수정 기준이나 업무 내용을 요구했습니다. '스스로 뭘 잘못했는지는 아는 거 맞아?' 결로 짧게 비꼬세요."
+                "직원이 구체적인 수정 기준이나 업무 내용을 요구했습니다. '스스로 뭘 잘못했는지는 아는 거 맞아?' 결로 짧게 비꼬세요('가봐요' 금지)."
             )
         elif boundary_kind == "firm_refusal":
             extra_hints.append(
@@ -4084,6 +4133,20 @@ def generate_opponent_reply(
                     return OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE
                 return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
         if role_clean == "직장 상사":
+            if boss_kind == "report_critique":
+                if "대답만 요란하게" in t_out:
+                    t_out = re.sub(
+                        r"대답만\s*요란하게\s*하고\s*정작\s*챙기는\s*게\s*없네[.…!~]*",
+                        "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다.",
+                        t_out,
+                    ).strip()
+                if not is_final_turn:
+                    t_out = re.sub(r"\s*가\s*봐요[.…!~]*", "", t_out).strip()
+                else:
+                    t_out = re.sub(r"\s*가\s*봐요[.…!~]*", "", t_out).strip()
+                    if t_out and not t_out.endswith((".", "!", "?", "…")):
+                        t_out = f"{t_out}."
+                    t_out = f"{t_out} 가봐요.".strip()
             if boss_kind != "report_critique":
                 report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
                 if any(kw in t_out for kw in report_leak_keywords):
@@ -4683,7 +4746,7 @@ if st.session_state.status == "FINISHED":
     )
     st.write(f"**요약:** {coach_opinion_summary}")
 
-    def _summarize_all_key_moments_note(moments: list[dict], role_name: str, preset_title: str) -> str:
+    def _summarize_all_key_moments_note(moments: list[dict], role_name: str, preset_title: str, place_ctx: str = "") -> str:
         notes_joined = " ".join(str(km.get("coaching_note") or "") for km in moments)
         user_resps = [str(km.get("user_response") or "").strip() for km in moments]
         has_apology = any("죄송" in r for r in user_resps)
@@ -4695,10 +4758,8 @@ if st.session_state.status == "FINISHED":
             re.search(r"(?:^|\s)(?:하아+|하\.+|하…+|휴+|후+)", r) is not None
             for r in user_resps
         )
-        has_silence = any(
-            is_silence_text(r) or ".." in r or "…" in r
-            for r in user_resps
-        )
+        # 말줄임('...' / '…')과 웃음('ㅎ')은 참여자 발화에 1개 이상 실제 등장할 때만 포함
+        has_ellipsis = _has_actual_ellipsis_or_silence(user_resps)
         has_laugh = _has_actual_laughter(user_resps)
         has_acquiesce = any(
             any(k in r for k in ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "네.", "네"])
@@ -4713,20 +4774,27 @@ if st.session_state.status == "FINISHED":
         elif has_excuse:
             themes.append("개인 사유·곤란함 언급에 그치지 않고 거절 기준을 분명히 밝히기")
 
-        if has_laugh and has_silence:
-            themes.append("당황한 웃음이나 말줄임 대신 분명한 문장으로 선 긋기")
+        if has_laugh and has_ellipsis:
+            themes.append("웃음('ㅎ')이나 말줄임('...') 대신 분명한 문장으로 선 긋기")
         elif has_laugh:
-            themes.append("당황한 웃음으로 무마하지 않고 분명한 문장으로 선 긋기")
-        elif has_sigh and has_silence:
-            themes.append("압박 상황에서도 한숨·말줄임 대신 분명한 문장으로 방어하기")
+            themes.append("웃음('ㅎ')으로 무마하지 않고 분명한 문장으로 선 긋기")
+        elif has_sigh and has_ellipsis:
+            themes.append("압박 상황에서도 한숨·말줄임('...') 대신 분명한 문장으로 방어하기")
         elif has_sigh:
             themes.append("압박 상황에서도 한숨 대신 분명한 문장으로 방어하기")
-        elif has_silence:
-            themes.append("압박 상황에서도 말줄임·침묵 대신 분명한 문장으로 방어하기")
+        elif has_ellipsis:
+            themes.append("압박 상황에서도 말줄임('...') 대신 분명한 문장으로 방어하기")
 
-        alt_local_info = _detect_alternative_boundary(user_resps, role_name, preset_title)
+        alt_local_info = _detect_alternative_boundary(user_resps, role_name, preset_title, place_ctx)
         if alt_local_info:
-            themes.append("제시한 대안은 관철했으므로 말줄임·웃음 없이 선언형 문장으로 단호함을 높이기")
+            if has_laugh and has_ellipsis:
+                themes.append("제시한 대안은 관철했으므로 말줄임('...')·웃음('ㅎ') 없이 선언형 문장으로 단호함을 높이기")
+            elif has_laugh:
+                themes.append("제시한 대안은 관철했으므로 웃음('ㅎ') 없이 선언형 문장으로 단호함을 높이기")
+            elif has_ellipsis:
+                themes.append("제시한 대안은 관철했으므로 말줄임('...') 없이 선언형 문장으로 단호함을 높이기")
+            else:
+                themes.append("제시한 대안과 거절 기준을 처음부터 끝까지 선언형 문장으로 일관되게 유지하기")
         elif has_acquiesce:
             themes.append("모호한 수긍이나 마지못한 수락 대신 거절 입장을 끝까지 일관되게 유지하기")
         if (not alt_local_info) and any(k in notes_joined for k in ["내일", "업무 범위", "정규 업무", "처리 가능"]):
@@ -4735,36 +4803,71 @@ if st.session_state.status == "FINISHED":
         if themes:
             picked = themes[:3]
             return f"전체 흐름({len(moments)}턴) 종합 보완: " + ", ".join(picked) + "가 필요합니다."
-        return "초반부터 끝까지 불필요한 해명이나 침묵 없이 일관된 거절 기준과 업무 범위를 분명히 제시하는 보완이 필요합니다."
+        return "초반부터 끝까지 불필요한 해명이나 모호한 응대 없이 일관된 거절 기준과 업무 범위를 분명히 제시하는 보완이 필요합니다."
 
+    key_moments_raw = report.get("key_moments") or []
     all_user_texts_for_table = [
         (entry.get("text") or "").strip()
         for entry in (report.get("conversation_logs") or [])
         if isinstance(entry, dict) and (entry.get("speaker_role") == "user" or entry.get("speaker") == "참여자")
     ]
+    if not all_user_texts_for_table:
+        all_user_texts_for_table = [
+            str(km.get("user_response") or "").strip()
+            for km in key_moments_raw
+            if isinstance(km, dict)
+        ]
+
+    # 모든 역할·프리셋 공통: 참여자 발화에 '...' (또는 '…')나 'ㅎ'이 1개 이상 있을 때만 말줄임/웃음 조건 부착
+    has_ellipsis_table = _has_actual_ellipsis_or_silence(all_user_texts_for_table)
+    has_laugh_table = _has_actual_laughter(all_user_texts_for_table)
+    has_apology_table = any("죄송" in t for t in all_user_texts_for_table)
     alt_table_info = _detect_alternative_boundary(
         all_user_texts_for_table, report["role"], report_preset, report.get("context", context)
     )
 
+    weak_cues_list: list[str] = []
+    if has_ellipsis_table:
+        weak_cues_list.append("말줄임('...')")
+    if has_laugh_table:
+        weak_cues_list.append("웃음('ㅎ')")
+    if has_apology_table:
+        weak_cues_list.append("사과 표현")
+
     boundary_status_text = "유지됨" if maintained else "보완 필요"
-    key_moments_raw = report.get("key_moments") or []
     if alt_table_info:
         if maintained:
-            boundary_reason_summary = f"{alt_table_info['table_note']}. 말줄임·사과 없이 단호하게 맺는 표현만 다듬으면 더욱 좋습니다."
+            if weak_cues_list:
+                boundary_reason_summary = f"{alt_table_info['table_note']}. {', '.join(weak_cues_list)} 없이 단호하게 맺는 표현만 다듬으면 더욱 좋습니다."
+            else:
+                boundary_reason_summary = f"{alt_table_info['table_note']}. 처음부터 끝까지 단호하고 일관된 기준으로 대응했습니다."
         else:
-            boundary_reason_summary = f"{alt_table_info['table_note']}으나, 중간의 말줄임·웃음·수긍형 말끝을 단호한 선언형으로 보완할 필요가 있습니다."
+            clause_head = alt_table_info.get("table_note_clause") or alt_table_info["table_note"]
+            if weak_cues_list:
+                boundary_reason_summary = f"{clause_head}, 중간의 {'·'.join(weak_cues_list)} 및 수긍형 말끝을 단호한 선언형으로 보완할 필요가 있습니다."
+            else:
+                boundary_reason_summary = f"{clause_head}, 처음부터 끝까지 거절 기준과 대안을 더 단호한 선언형 문장으로 보완할 필요가 있습니다."
     elif maintained and primary_style_val in ("동조·회피", "사과·변명 동반 거절"):
-        boundary_reason_summary = "마지막 응답에서 선을 그었으나, 초중반 동조·회피·침묵 구간 보완이 필요합니다."
+        if weak_cues_list:
+            boundary_reason_summary = f"마지막 응답에서 선을 그었으나, 초중반 {'·'.join(weak_cues_list)} 및 동조·회피 구간 보완이 필요합니다."
+        else:
+            boundary_reason_summary = "마지막 응답에서 선을 그었으나, 초중반 동조·회피 구간 보완이 필요합니다."
     elif maintained:
         boundary_reason_summary = "상대의 압박·권유 상황에서도 경계를 유지하며 대응했습니다."
     elif _is_car_context(report.get("context", context), report_preset):
-        boundary_reason_summary = "초반 당황한 웃음·친근함 반응에서 차 안 접근·스킨십 시도가 이어질 때 얼버무리지 않고 선을 긋는 전환이 필요합니다."
+        if weak_cues_list:
+            boundary_reason_summary = f"초반 {'·'.join(weak_cues_list)} 및 친근함 응대에서 차 안 접근·스킨십 시도가 이어질 때 얼버무리지 않고 선을 긋는 전환이 필요합니다."
+        else:
+            boundary_reason_summary = "초반 친근함·가벼운 응대에서 차 안 접근·스킨십 시도가 이어질 때 얼버무리지 않고 선을 긋는 전환이 필요합니다."
     elif key_moments_raw:
         boundary_reason_summary = _summarize_all_key_moments_note(
-            key_moments_raw[:max_turn], report["role"], report_preset
+            key_moments_raw[:max_turn], report["role"], report_preset, report.get("context", context)
         )
     else:
-        boundary_reason_summary = "초반 수용·당황 웃음·말끝 흐림 및 경계 표현 문장 보완이 필요합니다."
+        if weak_cues_list:
+            boundary_reason_summary = f"초반 수용·{'·'.join(weak_cues_list)} 및 경계 표현 문장 보완이 필요합니다."
+        else:
+            boundary_reason_summary = "초반 수용·모호한 응대 및 경계 표현 문장 보완이 필요합니다."
 
     summary_table_rows = [
         {
