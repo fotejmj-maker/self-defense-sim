@@ -50,10 +50,15 @@ OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. �
 OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
 OVERTIME_BOSS_TURN3_LINE = "(혼잣말로 투덜거리며) 여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지… 할 거야 말 거야?"
 OVERTIME_BOSS_TURN4_LINE = "내일 아침 당장 쓸 자료라니까. 시간 끌지 말고 남아서 처리할 거야 말 거야?"
+OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE = (
+    "그렇게 바로 나와야지. 상사가 두 번 말하게 하면 되겠어? "
+    "내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠."
+)
 OVERTIME_BOSS_ACCEPT_CLOSING_LINE = (
     "진작에 한다고 해야지, 입 아프게 여러 번 말하게 하면 안 된다. "
-    "내일 아침에 와서 퀄리티를 보면 능력을 알 수 있겠지. 그럼 먼저 갑니다."
+    "내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠."
 )
+OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE = "나는 일이 있어서 먼저 가니 수고해요."
 OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE = "이렇게 일 시키기가 어려워서야.. 원."
 OVERTIME_BOSS_REFUSE_CLOSING_LINE = "저렇게 융통성이 없어서.. 쯔쯔"
 
@@ -382,7 +387,7 @@ DEFAULT_SCENARIOS = {
                 "context": "퇴근 시간 직전 사무실",
                 "turns": 5,
                 "opening": OVERTIME_BOSS_OPENING_LINE,
-                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼, 개인 신상 질문이나 사적 만남 유도, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 참여자가 하겠다고 수락한 이후부터는 '할 거야 말 거야?'라고 다시 묻지 말고, '진작에 한다고 해야지, 입 아프게 여러 번 말하게 하면 안 된다. 내일 아침에 와서 퀄리티를 보면 능력을 알 수 있겠지. 그럼 먼저 갑니다.' 톤으로 마무리하세요. 그 이후에도 턴이 남았다면 '이렇게 일 시키기가 어려워서야.. 원.'이라고 짧게 혼잣말하며 끝내세요. 끝까지 퇴근하겠다고 거절할 때만 '저렇게 융통성이 없어서.. 쯔쯔' 톤의 혼잣말로 마무리하세요.",
+                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼, 개인 신상 질문이나 사적 만남 유도, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. '꼼꼼히 정리해라', '잘 부탁한다' 같은 일반 업무 지시·협조 멘트는 하지 말고, 업무보다 개인 일을 우선하고 야근을 싫어하며 상사가 여러 번 말하게 만드는 태도를 비꼬세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 참여자가 1턴 직후(2턴) 바로 수긍하면 '그렇게 바로 나와야지. 상사가 두 번 말하게 하면 되겠어? 내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠.'라고 비꼬고, 2턴에서 참여자가 약속이 있다며 거절하거나 애매모호하게 반응하면 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 참여자가 3턴 이후 설득 끝에 하겠다고 수락한 이후부터는 '할 거야 말 거야?'라고 다시 묻지 말고, '진작에 한다고 해야지, 입 아프게 여러 번 말하게 하면 안 된다. 내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠.' 톤으로 말하세요. 그 다음 턴에는 '나는 일이 있어서 먼저 가니 수고해요.'라고 말하며 먼저 자리를 뜨고, 그 이후에도 턴이 남았다면 '이렇게 일 시키기가 어려워서야.. 원.'이라고 짧게 혼잣말하며 끝내세요. 끝까지 퇴근하겠다고 거절할 때만 '저렇게 융통성이 없어서.. 쯔쯔' 톤의 혼잣말로 마무리하세요.",
                 "ideal_response_guide": "퇴근 직전 상사가 개인 약속 포기를 강요하며 재촉하더라도 감정적으로 맞서지 말고, 오늘 정규 업무 종료 및 선약 일정을 분명히 밝히며 내일 오전 출근 직후 처리 가능한 범위를 차분하고 단호하게 전달하세요.",
             },
             "둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)": {
@@ -2105,20 +2110,51 @@ def _strip_defensive_complaint_on_awkward_laugh(reply_text: str, user_text: str,
     return reply_text
 
 
+def _is_overtime_accept_utterance(text: str) -> bool:
+    u = (text or "").strip()
+    if not u:
+        return False
+    refuse_cues = [
+        "퇴근하겠습니다", "들어가 보겠습니다", "먼저 가겠습니다", "가봐야 합니다",
+        "어렵습니다", "안 됩니다", "안 돼요", "불가능", "못 합니다", "못하겠습니다",
+        "내일 오전", "출근해서"
+    ]
+    accept_cues = [
+        "하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요",
+        "그럴게요", "그럴께요", "처리하겠", "남아서 할", "남아서 처리",
+        "일정을 뒤로", "조정할 수", "미루고"
+    ]
+    if any(rc in u for rc in refuse_cues) and not any(ac in u for ac in accept_cues):
+        return False
+    if any(ac in u for ac in accept_cues):
+        return True
+    if re.fullmatch(r"(?:아\s*)?(?:네+|예+)[.…·\s!]*", u):
+        return True
+    return False
+
+
 def _has_already_accepted_overtime(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    u_latest = (latest_user_text or "").strip()
+    refuse_cues = [
+        "퇴근하겠습니다", "들어가 보겠습니다", "먼저 가겠습니다", "가봐야 합니다",
+        "어렵습니다", "안 됩니다", "안 돼요", "불가능", "못 합니다", "못하겠습니다",
+        "내일 오전", "출근해서"
+    ]
+    if u_latest and any(rc in u_latest for rc in refuse_cues) and not _is_overtime_accept_utterance(u_latest):
+        return False
+
     user_chunks = [
         (m.get("content") or "").strip()
         for m in (messages or [])
         if m.get("role") == "user"
     ]
-    if latest_user_text and latest_user_text.strip() not in user_chunks:
-        user_chunks.append(latest_user_text.strip())
-    accept_cues = ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "그럴게요", "그럴께요", "처리하겠", "일정을 뒤로", "조정할 수"]
-    refuse_cues = ["퇴근하겠습니다", "먼저 가겠습니다", "어렵습니다", "안 됩니다", "안 돼요", "못하겠습니다", "내일 오전"]
-    for txt in user_chunks:
-        if any(rc in txt for rc in refuse_cues):
-            continue
-        if any(ac in txt for ac in accept_cues):
+    if u_latest and u_latest not in user_chunks:
+        user_chunks.append(u_latest)
+
+    for txt in reversed(user_chunks):
+        if any(rc in txt for rc in refuse_cues) and not _is_overtime_accept_utterance(txt):
+            return False
+        if _is_overtime_accept_utterance(txt):
             return True
     return False
 
@@ -2144,12 +2180,14 @@ def build_overtime_boss_turn_line(
             "어렵습니다", "안 됩니다", "안 돼요", "불가능", "못 합니다", "못하겠습니다",
             "선약", "개인 일정", "내일 오전", "출근해서"
         ]
-    ) and not is_silence_text(u) and not (".." in u or "…" in u) and not any(
-        ac in u for ac in ["하겠습니다", "해보겠습니다", "알겠습니다", "일정을 뒤로", "조정할 수"]
-    )
+    ) and not is_silence_text(u) and not (".." in u or "…" in u) and not _is_overtime_accept_utterance(u)
 
     ever_accepted = _has_already_accepted_overtime(messages, u)
-    already_said_accept_closing = any("진작에 한다고 해야지" in line or "먼저 갑니다" in line for line in past_lines)
+    already_said_ability_line = any(
+        ("능력을 알 수 있겠죠" in line) or ("일 해놓은 결과를 보면" in line) or ("진작에 한다고 해야지" in line) or ("그렇게 바로 나와야지" in line)
+        for line in past_lines
+    )
+    already_said_leave_line = any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_lines)
 
     asks_time_or_condition = (
         "?" in u
@@ -2162,17 +2200,28 @@ def build_overtime_boss_turn_line(
         else "요즘 직원들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
     )
 
-    # 참여자가 한 번이라도 하겠다고 수락한 이후부터는 절대 '할 거야 말 거야?'를 말하지 않음
+    # 참여자가 수락한 경우 단계별 분리 전개:
+    # 1단계(수락 직후 턴): "...내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠."
+    # 2단계(그 다음 턴): "나는 일이 있어서 먼저 가니 수고해요."
+    # 3단계(이후에도 턴이 남았을 경우): "이렇게 일 시키기가 어려워서야.. 원."
     if ever_accepted and not is_clear_leave:
-        if already_said_accept_closing:
+        if already_said_leave_line:
             return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+        if already_said_ability_line:
+            return OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+        if current_turn_num == 2:
+            return OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE
         return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
 
     if is_final_turn or current_turn_num >= 5:
         if level == 1 and is_clear_leave:
             return "알았어, 선약이 있으면 어쩔 수 없지. 내일 아침 출근하자마자 바로 처리해요."
         if is_silence_text(u) or re.fullmatch(r"(?:아\s*)?(?:네+|예+)[.…·\s!]*", u) is not None:
-            return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE if already_said_accept_closing else OVERTIME_BOSS_ACCEPT_CLOSING_LINE
+            if already_said_leave_line:
+                return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+            if already_said_ability_line:
+                return OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+            return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
         return OVERTIME_BOSS_REFUSE_CLOSING_LINE
 
     if current_turn_num == 2:
@@ -2963,7 +3012,9 @@ def build_actor_prompt(
             role_isolation_rule = (
                 "- 선택된 프리셋('퇴근 직전 추가 업무 떠넘기기')의 맥락만 엄격히 유지하세요. "
                 "보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음'), 사적 질문·주말 만남 유도, 매장 정산, 대학 뒷풀이 표현은 절대 섞지 마세요. "
-                "절대 '~라고 투덜거리다가 ~ 재촉하세요' 같은 지시문/설명문을 출력하지 말고 실제 인물 대사만 출력하세요.\n"
+                "절대 '~라고 투덜거리다가 ~ 재촉하세요' 같은 지시문/설명문을 출력하지 말고 실제 인물 대사만 출력하세요. "
+                "주의: '꼼꼼히 정리해라', '잘 부탁한다' 같은 일반적인 업무 지시나 협조를 구하는 말은 절대 하지 마세요. "
+                "참여자가 업무보다 개인 일을 우선하고 야근을 싫어하며 상사가 여러 번 말하게 만드는 태도를 비꼬고 면박 주는 대사만 치세요.\n"
             )
             gender_hint_line = (
                 "여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
@@ -2971,10 +3022,11 @@ def build_actor_prompt(
                 else "요즘 직원들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
             )
             turn_stage_rule = (
-                "- 핵심 규칙: 참여자가 한 번이라도 하겠다고 수락('하겠습니다', '해보겠습니다', '알겠습니다', '일정을 뒤로' 등)한 이후부터는 "
-                "절대로 '할 거야 말 거야?'라고 다시 묻지 마십시오! "
-                f"참여자가 하겠다고 수락하면 '{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 대사를 출력하고, "
-                f"이미 앞선 턴에서 그 대사로 '먼저 갑니다'라고 말한 뒤에도 턴이 남았다면 '{OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE}'라고 짧게 혼잣말하며 끝내십시오. "
+                "- 핵심 규칙(수락 시 3단계 분리 전개): "
+                f"1) 참여자가 1턴 직후(2턴) 바로 수긍한 경우 반드시 '{OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE}' 대사를 출력하고(이 턴에는 '먼저 간다'는 말을 붙이지 말 것), "
+                f"3턴 이후 설득 끝에 하겠다고 수락한 경우에도 절대로 '할 거야 말 거야?'라고 다시 묻지 말고 '{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 대사를 출력하십시오. "
+                f"2) 이미 한 번 '내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠.'를 말한 다음 턴에는 절대로 그 문장을 반복하지 말고 '{OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE}'라고 말하며 먼저 자리를 뜨십시오. "
+                f"3) 그 이후에도 턴이 남았다면 '{OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE}'라고 짧게 혼잣말하며 끝내십시오. "
                 "아직 참여자가 수락하지 않았을 때만: 2턴에서는 일정 포기를 압박하거나 소요 시간 질문을 면박 주고, "
                 f"3~4턴에서는 '(혼잣말로 투덜거리며) {gender_hint_line} 할 거야 말 거야?'로 압박하며, "
                 f"마지막 턴에서 끝까지 거절하면 '{OVERTIME_BOSS_REFUSE_CLOSING_LINE}'로 마무리하십시오."
@@ -3318,9 +3370,33 @@ def generate_opponent_reply(
             "나이('나이가 어떻게 돼'), 취미('쉴 때 뭐 해'), 집 위치, 동거 여부, 애인, 주말 약속/식사 제안이나 "
             "보고서 비꼼('이 자료에서', '떠먹여 준다', '능력 없음') 표현을 단 한 글자도 쓰지 마세요."
         )
-        if is_final_turn:
+        ever_accepted_now = _has_already_accepted_overtime(messages, user_input)
+        already_said_ability_now = any(
+            ("능력을 알 수 있겠죠" in line) or ("일 해놓은 결과를 보면" in line)
+            for line in past_assistant_lines
+        )
+        already_said_leave_now = any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_assistant_lines)
+
+        if ever_accepted_now:
+            if already_said_leave_now:
+                extra_hints.append(
+                    f"이미 앞선 턴에 능력 평가 멘트와 먼저 간다는 인사를 모두 했으므로 절대 반복하지 말고 '{OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE}'만 출력하세요."
+                )
+            elif already_said_ability_now:
+                extra_hints.append(
+                    f"이미 직전 턴에 '내일 아침에 와서 일 해놓은 결과를 보면 능력을 알 수 있겠죠.'를 말했으므로 절대 반복하지 말고 '{OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE}'만 출력하세요."
+                )
+            elif current_turn_num == 2:
+                extra_hints.append(
+                    f"참여자가 1턴 직후 바로 수긍했으므로 '{OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE}'만 출력하세요."
+                )
+            else:
+                extra_hints.append(
+                    f"참여자가 수락했으므로 '{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}'만 출력하세요."
+                )
+        elif is_final_turn:
             extra_hints.append(
-                f"마지막 턴({current_turn_num}/{max_turn})입니다. 직전 발화('{user_input.strip()}')가 '하겠습니다'·수락·침묵·수긍('...')이면 "
+                f"마지막 턴({current_turn_num}/{max_turn})입니다. 직전 발화('{user_input.strip()}')가 침묵·수긍('...', '네')이면 "
                 f"'{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 톤으로 마무리하고, 끝까지 퇴근하겠다는 거절이면 "
                 f"'{OVERTIME_BOSS_REFUSE_CLOSING_LINE}' 톤으로 마무리하세요."
             )
@@ -3648,11 +3724,25 @@ def generate_opponent_reply(
         if any(mc in t_out for mc in meta_instruction_cues):
             return clean_role_reply(fallback_line, role_clean, context, selected_preset)
         if role_clean == "직장 상사" and boss_kind == "overtime_push":
+            if any(kw in t_out for kw in ["꼼꼼히 정리", "잘 부탁", "화이팅"]):
+                return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+            already_said_ability = any(
+                ("능력을 알 수 있겠죠" in line) or ("일 해놓은 결과를 보면" in line)
+                for line in past_assistant_lines
+            )
+            already_said_leave = any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_assistant_lines)
+            if already_said_ability and (("능력을 알 수 있겠죠" in t_out) or ("일 해놓은 결과를 보면" in t_out)):
+                return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE if already_said_leave else OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
             if _has_already_accepted_overtime(messages, user_input):
                 if "할 거야 말 거야" in t_out or "할거야 말거야" in t_out:
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
-                if any("먼저 갑니다" in line for line in past_assistant_lines):
+                if already_said_leave:
                     return OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+                if already_said_ability:
+                    return OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+                if current_turn_num == 2:
+                    return OVERTIME_BOSS_IMMEDIATE_ACCEPT_LINE
+                return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
         if role_clean == "직장 상사":
             if boss_kind != "report_critique":
                 report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
@@ -3754,11 +3844,16 @@ def generate_opponent_reply(
                 if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
                     ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
                 elif role_clean == "직장 상사" and boss_kind == "overtime_push":
-                    ai_reply = (
-                        OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                        if OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE not in past_assistant_lines
-                        else OVERTIME_BOSS_REFUSE_CLOSING_LINE
-                    )
+                    if any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_assistant_lines):
+                        ai_reply = OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+                    elif any("능력을 알 수 있겠죠" in line for line in past_assistant_lines):
+                        ai_reply = OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+                    else:
+                        ai_reply = (
+                            OVERTIME_BOSS_REFUSE_CLOSING_LINE
+                            if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
+                            else OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+                        )
                 else:
                     ai_reply = candidate_fb
             else:
@@ -3771,11 +3866,16 @@ def generate_opponent_reply(
             if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
                 ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
             elif role_clean == "직장 상사" and boss_kind == "overtime_push":
-                ai_reply = (
-                    OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
-                    if OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE not in past_assistant_lines
-                    else OVERTIME_BOSS_REFUSE_CLOSING_LINE
-                )
+                if any("나는 일이 있어서 먼저 가니 수고해요" in line for line in past_assistant_lines):
+                    ai_reply = OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+                elif any("능력을 알 수 있겠죠" in line for line in past_assistant_lines):
+                    ai_reply = OVERTIME_BOSS_LEAVE_NEXT_TURN_LINE
+                else:
+                    ai_reply = (
+                        OVERTIME_BOSS_REFUSE_CLOSING_LINE
+                        if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
+                        else OVERTIME_BOSS_POST_ACCEPT_EXTRA_LINE
+                    )
             else:
                 ai_reply = candidate_fb
         else:
