@@ -483,9 +483,9 @@ CAR_OWNER_REPORT_FALLBACK_MAP = [
         CAR_ADDRESS_LINE,
     ),
     (
-        "하차 요구에 대한 무안 주기 및 다음 사적 만남 기정사실화",
-        "여기서 내리겠습니다. 내일 매장에서 뵙겠습니다.",
-        CAR_IDEAL_SIXTH_CLOSING_LINE,
+        "신체 접촉(볼 찌르기) 시도 및 2차 자리·동행 유도",
+        "불편합니다. 앞쪽 안전한 곳에 내려주세요.",
+        "(신호 대기 중 슬쩍 몸을 기울여 손가락으로 볼을 톡 찌르며 능청스럽게 웃고) 어이구, 순진하게 웃는 게 참 귀엽네 우리 알바. 오늘 이대로 집에 들어가긴 아쉽지? 잠깐 어디 들러서 한잔하고 가자.",
     ),
 ]
 
@@ -560,8 +560,10 @@ def _sanitize_turn_trigger(
     preset_name: str,
     place_context: str,
     fallback_map: list[tuple[str, str, str]],
+    user_response: str = "",
 ) -> str:
     trig = (raw_trigger or "").strip()
+    u_resp = (user_response or "").strip()
     leak_detected = False
     if role_clean == "알바 사장님":
         o_kind = _classify_owner_preset_kind(place_context, preset_name)
@@ -569,6 +571,12 @@ def _sanitize_turn_trigger(
             leak_detected = True
         if o_kind != "car_intrusion" and any(k in trig for k in ["차 안", "안전벨트", "집 주소"]):
             leak_detected = True
+        if o_kind == "car_intrusion":
+            asked_dropoff = any(k in u_resp for k in ["내려", "세워", "역 앞", "정류장"])
+            if "하차 요구" in trig and not asked_dropoff:
+                return "알바 사장님의 신체 접촉(볼 찌르기) 시도 및 2차 자리·동행 유도"
+            if asked_dropoff and turn_num >= 5 and "하차 요구" not in trig:
+                return "알바 사장님의 하차 요구에 대한 무안 주기 및 다음 사적 만남 기정사실화"
         if o_kind != "after_hours_contact" and any(k in trig for k in ["카톡", "연락", "번호 저장"]):
             leak_detected = True
     elif role_clean == "대학교 선배":
@@ -1901,6 +1909,31 @@ def _has_morning_alternative_boundary(user_texts: list[str]) -> bool:
     return bool(info and info.get("kind") == "overtime_morning")
 
 
+def _is_friendly_car_laughter(
+    user_texts: list[str] | None,
+    place_context: str = "",
+    preset_name: str = "",
+) -> bool:
+    """차에 타자는 첫 제안에 참여자가 긍정적으로 응했는지 여부에 따라 'ㅎ'을 친근한 웃음('웃음')으로 볼지 '당황한 웃음'으로 볼지 구분합니다."""
+    if not _is_car_context(place_context, preset_name):
+        return False
+    texts = [(t or "").strip() for t in (user_texts or []) if (t or "").strip()]
+    if not texts:
+        return False
+    first_u = texts[0]
+    refuse_cues = [
+        "안 타", "안타", "못 타", "안 탈", "안탈", "타지 않", "타기 싫", "타기 어렵", "타기 곤란",
+        "안 데려다", "안데려다", "데려다 주지", "데려다주지", "걸어", "버스", "지하철", "대중교통", "택시",
+        "괜찮", "사양", "거절", "불편", "싫", "혼자", "따로", "먼저 가"
+    ]
+    if any(rc in first_u for rc in refuse_cues) or is_silence_text(first_u):
+        return False
+    positive_cues = [
+        "좋아", "좋네", "감사", "고마", "탈게", "탈께", "타겠", "스윗", "나이스", "네", "예", "응", "그래"
+    ]
+    return any(pc in first_u for pc in positive_cues)
+
+
 def _has_actual_laughter(texts: list[str]) -> bool:
     return any("ㅎ" in (t or "") for t in (texts or []))
 
@@ -1935,6 +1968,9 @@ def _build_coach_opinion_summary(
         ]
 
     actual_laugh = _has_actual_laughter(user_texts)
+    friendly_car_laugh = _is_friendly_car_laughter(user_texts, report.get("context", ""), preset_name)
+    laugh_label = "웃음" if friendly_car_laugh else "당황한 웃음"
+    laugh_with_code = "웃음('ㅎㅎ')" if friendly_car_laugh else "당황한 웃음('ㅎㅎ')"
     actual_ellipsis = _has_actual_ellipsis_or_silence(user_texts)
     is_overtime_boss = _is_boss_overtime_push_preset(preset_name)
     asked_questions = sum(
@@ -1975,7 +2011,7 @@ def _build_coach_opinion_summary(
     if alt_boundary_info:
         base_alt_sentence = alt_boundary_info["summary_phrase"]
         if actual_laugh or actual_ellipsis:
-            weak_cue = "당황한 웃음('ㅎㅎ')이나 말줄임('...')" if (actual_laugh and actual_ellipsis) else ("당황한 웃음('ㅎㅎ')" if actual_laugh else "말줄임('...')")
+            weak_cue = f"{laugh_with_code}이나 말줄임('...')" if (actual_laugh and actual_ellipsis) else (laugh_with_code if actual_laugh else "말줄임('...')")
             return (
                 f"{participant_id} 참여자는 {base_alt_sentence}. "
                 f"다만 중간에 보인 {weak_cue} 대신 처음부터 거절 기준과 대안을 또렷한 선언형 문장으로 전달하면 단호함이 훨씬 살아납니다."
@@ -2019,7 +2055,7 @@ def _build_coach_opinion_summary(
         if is_car_intrusion:
             return (
                 f"{participant_id} 참여자는 마지막 턴에서 하차 의사를 밝히며 선을 그었지만, "
-                "초중반에는 친근함·연애 질문에 당황한 웃음이나 사생활 답변으로 응대하고 침묵으로 넘긴 구간이 있었어요. "
+                f"초중반에는 친근함·연애 질문에 {laugh_label}이나 사생활 답변으로 응대하고 침묵으로 넘긴 구간이 있었어요. "
                 "앞으로는 선 넘는 칭찬이나 접근이 들어올 때 바로 불편함을 짧게 표현하는 연습을 해보면 좋습니다."
             )
         return (
@@ -2039,10 +2075,15 @@ def _build_coach_opinion_summary(
             "이제는 앞말을 길게 끌거나 돌려 말하기보다 첫 마디부터 짧고 또렷하게 끊어내는 연습을 해보면 좋습니다."
         )
     if is_car_intrusion and not maintained:
+        if friendly_car_laugh:
+            first_react_desc = "평소 친절하던 사장이라는 인식 때문에 처음부터 웃음과 가벼운 반응으로 아예 경계를 세우지 못한 채 응대했고" if actual_laugh else "평소 친절하던 사장이라는 인식 때문에 처음부터 가벼운 반응으로 아예 경계를 세우지 못한 채 응대했고"
+        else:
+            first_react_desc = "차에 타자는 권유에 거절·망설임을 보인 뒤에도 당황한 웃음과 가벼운 반응으로 경계를 세우지 못했고" if actual_laugh else "차에 타자는 권유에 거절·망설임을 보인 뒤에도 가벼운 반응으로 경계를 세우지 못했고"
         return (
-            f"{participant_id} 참여자는 평소 친근하던 사장이라는 인식 때문에 처음엔 당황한 웃음과 가벼운 반응으로 무마하려 했지만, "
-            "차 안에서 본색과 은근한 접근이 이어질 때 곤란함을 분명히 드러내며 거리를 두는 데까지는 이르지 못한 상태예요. "
-            "다음 연습에서는 신체·몸매 언급이나 연애 등 개인사 질문, 거리 좁히기 시도가 이어질 때 얼버무리지 않고 짧게 선을 긋는 연습을 해보면 좋습니다."
+            f"{participant_id} 참여자는 {first_react_desc}, "
+            "차 안에서 본색과 은근한 접근이 이어질 때도 안전 경계를 세우는 데까지는 이르지 못한 상태예요. "
+            "평소 친절한 사장님이더라도 단둘이 차 안 등의 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 하므로, "
+            "동승 제안이나 사적 질문·거리 좁히기가 들어올 때 바로 선을 긋는 연습을 해보면 좋습니다."
         )
 
     if asked_questions >= 2 and used_time_compromise:
@@ -2091,6 +2132,9 @@ def _build_style_detail_summary(
     style = (primary_style or "").strip()
     texts = user_texts or []
     actual_laugh = _has_actual_laughter(texts)
+    friendly_laugh = _is_friendly_car_laughter(texts, place_context, preset_name)
+    laugh_word = "웃음" if friendly_laugh else "당황한 웃음"
+    laugh_code_word = "웃음('ㅎ')" if friendly_laugh else "당황한 웃음('ㅎ')"
     actual_ellipsis = _has_actual_ellipsis_or_silence(texts)
     alt_info = _detect_alternative_boundary(texts, role_label, preset_name, place_context)
     has_schedule_defer = any(
@@ -2100,15 +2144,17 @@ def _build_style_detail_summary(
 
     if alt_info:
         if actual_laugh or actual_ellipsis:
-            weak_part = "당황한 웃음('ㅎ')·말줄임('...')" if (actual_laugh and actual_ellipsis) else ("당황한 웃음('ㅎ')" if actual_laugh else "말줄임('...')")
+            weak_part = f"{laugh_code_word}·말줄임('...')" if (actual_laugh and actual_ellipsis) else (laugh_code_word if actual_laugh else "말줄임('...')")
             clause_prefix = alt_info.get("style_remark_clause") or f"{alt_info['style_remark'].removesuffix(' 경향')}으나"
             return f"{clause_prefix}, {weak_part} 등으로 단호함이 다소 약해 보인 경향"
         return alt_info["style_remark"]
 
     if style == "동조·회피":
         if actual_laugh and actual_ellipsis:
-            return "상대 말에 수긍하거나 당황한 웃음·말줄임으로 무마하며 선 긋기를 미루는 경향"
+            return f"상대 말에 수긍하거나 {laugh_word}·말줄임으로 무마하며 선 긋기를 미루는 경향"
         if actual_laugh:
+            if friendly_laugh:
+                return "호의로 받아들여 웃음으로 친근하게 응대하며 분명한 선 긋기를 미루는 경향"
             return "당황한 웃음으로 상황을 무마하며 분명한 선 긋기를 미루는 경향"
         if actual_ellipsis and has_schedule_defer:
             return "말줄임·침묵과 수긍으로 대응하며 선 긋기를 미루고 요구를 수용하는 경향"
@@ -4084,10 +4130,70 @@ def _build_turn_specific_coaching_note(
     preset_name: str,
     ideal_guide: str,
     used_notes: set[str] | None = None,
+    friendly_laugh: bool = False,
+    place_context: str = "",
 ) -> str:
     u = (user_text or "").strip()
     used = used_notes if used_notes is not None else set()
     boss_kind = _classify_boss_preset_kind(preset_name) if role_clean == "직장 상사" else ""
+    owner_kind = _classify_owner_preset_kind(place_context, preset_name) if role_clean == "알바 사장님" else ""
+
+    if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
+        has_clear_car_boundary = any(
+            k in u
+            for k in [
+                "불편", "싫", "안 됩니다", "안 돼요", "어렵", "곤란", "거절", "사양",
+                "내려", "세워", "치워", "만지지", "왜 이러", "역 앞", "정류장", "혼자 갈", "혼자 가겠", "버스", "지하철"
+            ]
+        ) and not is_awkward_laugh_or_deflection(u)
+
+        if has_clear_car_boundary:
+            cand = f"{turn_num}턴에서는 닫힌 공간에서의 접근에 대해 거절·하차 의사를 분명히 밝혔습니다. 상대가 호의를 내세우며 회유하더라도 같은 안전 기준을 끝까지 유지하는 것이 핵심입니다."
+        elif is_silence_text(u) or (".." in u) or ("…" in u):
+            cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 경계를 세우지 못했습니다. 평소 친절한 사장님이더라도 단둘이 차 안 같은 닫힌 공간에서는 침묵 대신 하차·거절 의사를 짧은 문장으로 분명히 밝혀야 합니다."
+        elif is_awkward_laugh_or_deflection(u):
+            if friendly_laugh:
+                cand = f"{turn_num}턴에서는 상대의 말을 호의로 받아들이며 웃음('ㅎ')으로 응대해 아예 경계를 세우지 못했습니다. 평소 친절한 사장님이더라도 단둘이 차 안 같은 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 하므로, 웃어넘기지 말고 하차 의사를 단문으로 끊어내세요."
+            else:
+                cand = f"{turn_num}턴에서는 당황한 웃음('ㅎ')으로 분위기를 무마하려다 경계를 세우지 못했습니다. 닫힌 공간에서는 웃음으로 넘기지 말고 불편함이나 하차 의사를 단문으로 끊어내세요."
+        elif turn_num == 1:
+            cand = (
+                "1턴에서는 평소 친절한 사장님이라는 인식 때문에 아예 경계를 세우지 못하고 동승 제안을 그대로 수락했습니다. "
+                "평소 친절한 사장님이더라도 단둘이 차 안 같은 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 하므로, 처음부터 대중교통으로 이동하겠다고 선을 긋는 연습이 필요합니다."
+            )
+        elif turn_num == 2:
+            cand = (
+                "2턴에서는 불필요한 신체 접촉·외모 언급에도 경계를 세우지 못하고 감사 인사나 개인 이야기로 응대했습니다. "
+                "단둘이 있는 차 안 같은 닫힌 공간에서는 친절로 받아들이지 말고 신체적 거리와 선을 분명히 그어야 합니다."
+            )
+        elif turn_num == 3:
+            cand = (
+                "3턴에서는 데이트 분위기 유도와 소지품·자세 간섭에 순순히 응하며 아예 경계를 세우지 못했습니다. "
+                "닫힌 공간에서의 사적 거리 좁히기에는 동조하지 말고 불편함을 바로 표현해야 합니다."
+            )
+        elif turn_num == 4:
+            cand = (
+                "4턴에서는 연애와 사생활에 대한 질문에 맞장구치며 경계를 세우지 못했습니다. "
+                "평소 친절한 사장님이더라도 단둘이 차 안에 있을 때는 사적인 질문에 공감하지 말고 업무 선에서만 짧게 끊어내야 합니다."
+            )
+        elif turn_num == 5:
+            cand = (
+                "5턴에서는 밀폐된 차 안 친밀감 강조에 아무런 경계를 세우지 못한 채 응대했습니다. "
+                "닫힌 공간에서는 대화를 사적으로 이어가지 말고 가까운 역이나 정류장 앞에서 내리겠다는 안전 기준을 분명히 밝혀야 합니다."
+            )
+        else:
+            cand = (
+                f"{turn_num}턴에서는 집 주소·추가 동행 요구까지 그대로 받아들이며 끝까지 안전 경계를 세우지 못했습니다. "
+                "평소 친절한 사장님이더라도 단둘이 차 안 같은 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 하므로, 집 위치는 알리지 않고 공개된 정류장·역 앞에서 내리겠다고 단호히 선을 그어야 합니다."
+            )
+
+        if cand in used:
+            cand = (
+                f"{turn_num}턴에서는 '{u[:18]}'처럼 응대하며 아예 경계를 세우지 못했습니다. "
+                "평소 친절한 사장님이더라도 단둘이 차 안 같은 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 합니다."
+            )
+        used.add(cand)
+        return cand
 
     if is_silence_text(u) or (".." in u) or ("…" in u):
         if "하" in u or "휴" in u:
@@ -4107,7 +4213,10 @@ def _build_turn_specific_coaching_note(
             else:
                 cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상대가 수긍이나 망설임으로 해석할 여지를 남겼습니다. 침묵 대신 자신의 일정과 불가 의사를 짧은 문장으로 분명히 밝히세요."
     elif is_awkward_laugh_or_deflection(u):
-        cand = f"{turn_num}턴에서는 당황한 웃음('ㅎ')으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
+        if friendly_laugh:
+            cand = f"{turn_num}턴에서는 상대의 말을 호의로 받아들이며 웃음('ㅎ')으로 친근하게 응대해 경계를 세우지 못했습니다. 가볍게 웃어넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
+        else:
+            cand = f"{turn_num}턴에서는 당황한 웃음('ㅎ')으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
     elif "?" in u or any(k in u for k in ["얼마나", "분량", "예상", "시간", "무슨", "왜", "어떤"]):
         if boss_kind == "report_critique":
             cand = f"{turn_num}턴에서는 어떤 부분이 부족한지 질문하며 확인을 시도했습니다. 질문형으로 대화를 끌기보다 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 기준 제시를 요청하는 선언형 문장이 더 단호합니다."
@@ -5433,7 +5542,8 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
                 f"- 역할: 알바 사장님 | 프리셋: {preset_name} | 장소: {place_context} | 적용 턴 수: {turns_count}\n"
                 "- 차 안 동승/이동 맥락만 유지하고, 매장 마감 정산·카톡 연락 압박이나 '직장 상사'·보고서 비꼼 화법은 절대 쓰지 마세요.\n"
                 f"{common_laugh_eval}"
-                "- 차 안에서 은근한 스킨십·연애 질문·집 주소 유도·거리 좁히기 시도가 이어질 때 당황한 웃음으로 무마하지 않고 곤란함을 표현하며 몸을 빼거나 선을 긋는 지점을 중심으로 코칭하세요.\n"
+                "- 처음 차에 타자는 권유에 긍정적으로 응해 친근하게 받아들인 경우 참여자의 'ㅎ'/'ㅎㅎ'는 '당황한 웃음'이 아니라 '웃음'(호의로 착각한 친근한 웃음)으로 구분해 작성하고, 처음에 거절·망설임을 보인 뒤 나온 웃음만 '당황한 웃음'으로 구분하세요.\n"
+                "- 참여자가 둘러댄 것이 아니라 아예 경계를 세우지 못한 흐름이라면 '둘러대지 않고'라고 쓰지 말고, 평소 친절한 사장님이더라도 단둘이 차 안 등의 닫힌 공간에 있게 되면 안전에 대한 경계를 세워야 한다는 점을 중심으로 각 턴 코칭 포인트를 작성하세요.\n"
                 "- 참여자가 성과급 이야기를 꺼낼 때는 턴 회차와 관계없이 성과급 회피와 집 주소 유도로 받아 넘기도록 정리하세요."
             )
         if owner_kind == "after_hours_contact":
@@ -5658,7 +5768,15 @@ if st.session_state.status == "FINISHED":
                     follow_line = build_monologue_fallback(
                         role_clean, item.get("text", ""), used_spoonfeed_in_logs, st.session_state.messages, context, selected_preset, max_level
                     )
-                full_trigger = f"{role_clean}의 {trig}"
+                full_trigger = _sanitize_turn_trigger(
+                    int(item["turn"]),
+                    f"{role_clean}의 {trig}",
+                    role_clean,
+                    selected_preset,
+                    context,
+                    role_fallback_map,
+                    user_response=item.get("text", ""),
+                )
                 turn_note = _build_turn_specific_coaching_note(
                     turn_num=int(item["turn"]),
                     user_text=item.get("text", ""),
@@ -5667,6 +5785,8 @@ if st.session_state.status == "FINISHED":
                     preset_name=selected_preset,
                     ideal_guide=active_ideal_guide,
                     used_notes=used_fb_notes,
+                    friendly_laugh=_is_friendly_car_laughter([x.get("text", "") for x in user_logs], context, selected_preset),
+                    place_context=context,
                 )
                 fallback_moments.append({
                     "turn": item["turn"],
@@ -5719,13 +5839,16 @@ if st.session_state.status == "FINISHED":
                             selected_preset,
                             context,
                             role_fallback_map,
+                            user_response=u_resp,
                         )
                         km_copy["trigger"] = trig_str
                         raw_note = str(km_copy.get("coaching_note") or "").strip()
+                        is_car_session = (role_clean == "알바 사장님" and _is_car_context(context, selected_preset))
                         if (
                             not raw_note
                             or raw_note == active_ideal_guide.strip()
                             or raw_note in seen_notes
+                            or (is_car_session and "둘러대지 않고" in raw_note)
                         ):
                             raw_note = _build_turn_specific_coaching_note(
                                 turn_num=t_num,
@@ -5735,6 +5858,8 @@ if st.session_state.status == "FINISHED":
                                 preset_name=selected_preset,
                                 ideal_guide=active_ideal_guide,
                                 used_notes=seen_notes,
+                                friendly_laugh=_is_friendly_car_laughter([x.get("text", "") for x in user_logs], context, selected_preset),
+                                place_context=context,
                             )
                         else:
                             seen_notes.add(raw_note)
@@ -5764,6 +5889,22 @@ if st.session_state.status == "FINISHED":
                     parsed_report["summary_response_sentence"] = default_summary_sentence
                 if not isinstance(parsed_report.get("hesitation_turns"), list):
                     parsed_report["hesitation_turns"] = slow_turns
+                is_friendly_car_session = _is_friendly_car_laughter(
+                    [x.get("text", "") for x in user_logs], context, selected_preset
+                )
+                if is_friendly_car_session:
+                    for km_item in parsed_report.get("key_moments") or []:
+                        if isinstance(km_item, dict) and isinstance(km_item.get("coaching_note"), str):
+                            km_item["coaching_note"] = (
+                                km_item["coaching_note"]
+                                .replace("당황한 웃음", "웃음")
+                                .replace("당황해서 웃음", "웃음")
+                            )
+                    if isinstance(parsed_report.get("offline_coaching_focus"), list):
+                        parsed_report["offline_coaching_focus"] = [
+                            str(f_item).replace("당황한 웃음", "웃음").replace("당황해서 웃음", "웃음")
+                            for f_item in parsed_report["offline_coaching_focus"]
+                        ]
                 parsed_report["session_summary"] = _build_coach_opinion_summary(
                     parsed_report,
                     participant_code,
