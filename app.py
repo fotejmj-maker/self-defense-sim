@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from pydantic import BaseModel, Field
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -14,7 +15,7 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 BASE_DIR = Path(__file__).resolve().parent
 SCENARIO_FILE = BASE_DIR / "scenarios.json"
 
-FOTE_LOGO_DATA_URI = "data:image/png;base64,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"
+FOTE_LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJUAAACWCAYAAADXNsrhAAAKr2lDQ1BJQ0MgUHJvZmlsZQAAeJyVlwdQU+kWgP9700NCC4QiJfSOdAJICaEFUJAOohKSAKGEmIKAXVlcwbWgIoJlQVeago0qNkSxsCj2vkEWEXVdLNhQeRcYwu6+ee/NOzMn55uT859y5/4z5wJA1mQLhZmwMgBZAokoItCXFhefQMMNARJAI+oEaGyOWMgIDw8FiEzbv8uHOwCasDdtJnL9+///VVS4PDEHACgc4WSumJOF8AlE33OEIgkAqBrEb7RUIpzgHoTVREiDCMsmOHWK309w8iSj8ZMxURFMhHUAwJPYbFEqACRzxE/L4aQieUhBCNsJuHwBwrkIe2VlZXMRbkXYHIkRIjyRn578lzypf8uZLM/JZqfKeWqWScH78cXCTHbe//k4/rdkZUqna5giSkoTBUUgFukLupeRHSJnQfK8sGnmcyfjJzlNGhQ9zRwxM2GauWy/EPnZzHmh05zCD2DJ80hYUdPME/tHTrMoO0JeK0XEZEwzWzRTV5oRLfen8Vjy/PlpUbHTnMOPmTfN4ozIkJkYptwvkkbI++cJAn1n6gbIZ88S/2VePkt+VpIWFSSfnT3TP0/AmMkpjpP3xuX5+c/ERMvjhRJfeS1hZrg8npcZKPeLcyLlZyXICzlzNlz+DNPZweHTDCKBBEgBF/BBNqABP8SKgRBkAjbIk/ByJRMDMbOFeSJ+apqExkBuGo/GEnBsrWkOdg6OAEzc26nX4h118j5C1CszvnW1AHi2jY+Pn5zxBV8H4GgSAMSmGZ/5QgCUhwC41MGRinKmfOiJHwwgAiWgBrSAHjAC5sAGOAAX4AF8gD8IBmEgCsSDRYAD0kAWEIGlYDlYAwpBMdgCdoBysA/sBzXgMDgGWkAHOAcugqvgOrgNHgIZGAQvwQj4AMYgCMJBZIgCaUH6kAlkBTlAdMgL8odCoQgoHkqCUiEBJIWWQ+ugYqgEKocqoVroKNQGnYMuQ33QfagfGobeQl9gFEyC1WBd2BSeDdNhBhwCR8EL4VR4CZwPF8Cb4DK4Cj4EN8Pn4KvwbVgGv4RHUQClgKKiDFA2KDqKiQpDJaBSUCLUSlQRqhRVhWpAtaO6UTdRMtQr1Gc0Fk1B09A2aA90EDoazUEvQa9Eb0SXo2vQzegu9E10P3oE/R1DxuhgrDDuGBYmDpOKWYopxJRiDmKaMBcwtzGDmA9YLJaKNcO6YoOw8dh07DLsRuwebCP2LLYPO4AdxeFwWjgrnCcuDMfGSXCFuF24Q7gzuBu4QdwnvAJeH++AD8An4AX4tfhSfB3+NP4Gfgg/RlAmmBDcCWEELiGPsJlwgNBOuEYYJIwRVYhmRE9iFDGduIZYRmwgXiA+Ir5TUFAwVHBTmK/AV1itUKZwROGSQr/CZ5IqyZLEJCWSpKRNpGrSWdJ90jsymWxK9iEnkCXkTeRa8nnyE/InRYqirSJLkau4SrFCsVnxhuJrJYKSiRJDaZFSvlKp0nGla0qvlAnKpspMZbbySuUK5Tblu8qjKhQVe5UwlSyVjSp1KpdVnqviVE1V/VW5qgWq+1XPqw5QUBQjCpPCoayjHKBcoAyqYdXM1Fhq6WrFaofVetVG1FXVndRj1HPVK9RPqcuoKKoplUXNpG6mHqPeoX7R0NVgaPA0Nmg0aNzQ+Kg5S9NHk6dZpNmoeVvzixZNy18rQ2urVovWY220tqX2fO2l2nu1L2i/mqU2y2MWZ1bRrGOzHujAOpY6ETrLdPbr9OiM6urpBuoKdXfpntd9pUfV89FL19uud1pvWJ+i76XP19+uf0b/BU2dxqBl0spoXbQRAx2DIAOpQaVBr8GYoZlhtOFaw0bDx0ZEI7pRitF2o06jEWN947nGy43rjR+YEEzoJmkmO026TT6ampnGmq43bTF9bqZpxjLLN6s3e2RONvc2X2JeZX7LAmtBt8iw2GNx3RK2dLZMs6ywvGYFW7lY8a32WPVZY6zdrAXWVdZ3bUg2DJscm3qbfluqbajtWtsW29ezjWcnzN46u3v2dztnu0y7A3YP7VXtg+3X2rfbv3WwdOA4VDjcciQ7Bjiucmx1fONk5cRz2ut0z5niPNd5vXOn8zcXVxeRS4PLsKuxa5Lrbte7dDV6OH0j/ZIbxs3XbZVbh9tndxd3ifsx9z89bDwyPOo8ns8xm8Obc2DOgKehJ9uz0lPmRfNK8vrZS+Zt4M32rvJ+6mPkw/U56DPEsGCkMw4xXvva+Yp8m3w/Mt2ZK5hn/VB+gX5Ffr3+qv7R/uX+TwIMA1ID6gNGAp0DlwWeDcIEhQRtDbrL0mVxWLWskWDX4BXBXSGkkMiQ8pCnoZahotD2ufDc4Lnb5j6aZzJPMK8lDISxwraFPQ43C18SfnI+dn74/Ir5zyLsI5ZHdEdSIhdH1kV+iPKN2hz1MNo8WhrdGaMUkxhTG/Mx1i+2JFYWNztuRdzVeO14fnxrAi4hJuFgwugC/wU7FgwmOicWJt5ZaLYwd+HlRdqLMhedWqy0mL34eBImKTapLukrO4xdxR5NZiXvTh7hMDk7OS+5Ptzt3GGeJ6+EN5TimVKS8jzVM3Vb6nCad1pp2is+k1/Of5MelL4v/WNGWEZ1xnhmbGZjFj4rKatNoCrIEHRl62XnZvcJrYSFQtkS9yU7loyIQkQHxZB4obhVooYsSD1Sc+kP0v4cr5yKnE9LY5Yez1XJFeT25Fnmbcgbyg/I/2UZehlnWedyg+VrlvevYKyoXAmtTF7ZucpoVcGqwdWBq2vWENdkrPl1rd3akrXv18Wuay/QLVhdMPBD4A/1hYqFosK76z3W7/sR/SP/x94Njht2bfhexC26UmxXXFr8dSNn45Wf7H8q+2l8U8qm3s0um/duwW4RbLmz1XtrTYlKSX7JwLa525q307YXbX+/Y/GOy6VOpft2EndKd8rKQstadxnv2rLra3la+e0K34rG3Tq7N+z+uIe758Zen70N+3T3Fe/78jP/53uVgZXNVaZVpfux+3P2PzsQc6D7F/ovtQe1DxYf/FYtqJbVRNR01brW1tbp1G2uh+ul9cOHEg9dP+x3uLXBpqGykdpYfAQckR55cTTp6J1jIcc6j9OPN5wwObG7idJU1Aw15zWPtKS1yFrjW/vagts62z3am07anqzuMOioOKV+avNp4umC0+Nn8s+MnhWefXUu9dxA5+LOh+fjzt/qmt/VeyHkwqWLARfPdzO6z1zyvNRx2f1y2xX6lZarLlebe5x7mn51/rWp16W3+Zrrtdbrbtfb++b0nb7hfePcTb+bF2+xbl29Pe92353oO/fuJt6V3ePee34/8/6bBzkPxh6ufoR5VPRY+XHpE50nVb9Z/NYoc5Gd6vfr73ka+fThAGfg5e/i378OFjwjPysd0h+qfe7wvGM4YPj6iwUvBl8KX469KvxD5Y/dr81fn/jT58+ekbiRwTeiN+NvN77Telf93ul952j46JMPWR/GPhZ90vpU85n+uftL7JehsaVfcV/Lvll8a/8e8v3ReNb4uJAtYk+uAihE4ZQUAN5WA0COB4CC7BDEBVN79aRAU98CkwT+E0/t3pPiAkADYibWI+ZZAI4garoaACUfACZWoygfADs6ynV6B57c1ycEi3y5NLjDeYtynlhX5oJ/yNQu/5e+/2mBPOvf7L8Ag38NBnYK7MsAACelSURBVHja7V15fFTV9f+ee997MxOyQxJBdgE1uFRx1zoBqbvilrgVcQMVcAG1WMRORilKrahFa93rUq1Eq1W02EUZW1cEESUiW0IQsgBZJsvMvOWe3x8ziQHCEkjphN/7fj75hDzee/e+e7/3nHPPPfdcwv8WBIDHBG7NlDFzDQmZzcrhxHUXOwYrZkrvkRa57PSzh519wsgfAoGACAaDKhkqR8lAKv+t4zJVLLqGSGQzKwa7pNolqcCUmZq2+ckpwUP69u27hZmJiDgZKqclSytpQgNJAVbKpcwuKcUMKSjFm7J5QP/+WwAgWQiVVKRiMMAMZnZJs2sBzwAgpai2HYeomAhBJM1oFG4HdU9JpWkaNCHXExH74U+qfnRJ1S0FVVy2p3h91QCAhclVPZdU3RCKGZqmIxYzVwNAQUGBSyoXe63+iAAcMmhwNBmr55Kqe2o/wbaDipqN3wBAaWkpu6RysVfmlMMMr8fLI48+HgBQWFiYVHXU3G5qm1AxA85Wo41o6/Zh2ApdIxQEkcQeOJ8ZYE3TKBKJbN7QsGkNABQVFSmXVMnHKEhNI91jaEj4yZgZZjTWnnTQvR5Niq4R7rFoDNhDn5yjHGSk9aTbLrjanoJrwMwgIpdUyUMoKEgpPJr23SF9+v/FthwpNenEbDNjZcW6iTYrwcxI8XhxaN+BzzBQzYqJ95ARzEyalLymcsO1DZGm3sTo7FonCylJKacSgAnmpFvSckkFKM3QRTQWW/Lw1MCM1otvvfVM2toN62+wbSWUUpzi89GtF4+bNXDgwLKuKPSyuyef1hgTvdlhBbDslPqTEqy4kohMBCAoibzpLqnaqT+Q8AQCAa00HNZr0tOthWvX52wjYfDJ0kU9A4HA+tLhw0X+8uWqHNBawuFOSYpIczON7HEwf+asMfbUUFeskJvdSxEADiZfc7qkauss5mAwaE+YMIFKHn7YPuGRgL3tPT6fzw4Gg3aAWQTjxrG9J2XNj0sqc09nFJqmY+OWqq8YgD8QEKEkCXlxSbUXKC0pIQJw9+O/+XlNuL43lKOUo8TuN7rAxobavomIjE5JOgVACIEBef2SNjzIJdUeoObxx0mAULGpakZNpPFgtlWnnQOxaBQJ70Tnp5PM8Op6DQAUAAi5pNp/4ChV29LcYpPDDnfC2Ab23E/V+kxZ1YZSACgdXpp0sUKuR31v7DAiSCKIxO/O/Oz5nILhNQycdPjRXgAoRGHStYsrqfbGF6E4kwxNg6W0zsocZdl7IqZYEIlIS9Te0tK0BgCWL1/OLqn2A+ROmsQqFMKwfgPeyW7KWKEsRzHvvtSXJFBevaGgMRrJInTS+UlEADtN9Q2bXUN9P0J+YSEzgOIJU6bt6Tsuv/vmz5qt2PGdcX4SANtxkJaRpV161jmeR6bOcEm1v2HCk0/qFd9+2ym7NBIO00XpR/PHamWn254Blpok0zKrh+b0qwWAYDDoqr/9CU/dcIO1J8+F8AIunT65847T+MI3LNva1KtXr/CPXHNJ1e1RWlJCAPDE6y+f3BRpzrQsi4VSu2UXKaXIq+v8yffLs1kxwEy7bVERwXEc9MzKMQxNh2lbSdk+Lqn2ADWPP04ShC9XfPNkTUt4OFsOOuUlIKC5uSWx5thJtw4RdCkbE+WRK6n2M0Ri0cb6hgZnT5yfUgiBzjo/GUrXdVFVu2l5zLLgD/hlKBiyXVLtRxBEQgoh46FVnSPV3qBnRnZyt4tLje6HvOxs3SWViy5FzHIqXVK56CIwhBAo37huRfzvApdULvYOigEpBAb26aclL6VcUnUzORWXVL179krqfnNJ1a0QX37u4UtpcUnloms6iyCj0Sg+/GrRN60a0SWVi71Tf8zQNQ0D+vRJbvK7XdW9bCpNSgzIcUnlomusKbBiGLqBg/r1i/dbcbFLKhd7SSxBUI5jZWb0bAaA4iStp0uqbmNPgTVdp4am8OZfPj97HZBcGYldUnVXb4JieHQPTR85NqnzzLuk6maGumHoGDFiROsFl1QuusClIHX0SbgUOElZ5ZKqO83+GNA1LelPL3BJ1a0klYLX8GhI8gOhXFJ1p9mfpiHc0rgRgIlAQLizPxd7RyoCa7qOLfX1G4nIKiwtTVpp5ZKqmxnqPbw+DQBKXPXnoqt0oKbrrqHuogs5BcCQyb8BSttP274zc3VG0roRt3YpAICutXZZiUuqfccops7MuJkhGEwqCfORd9hhmiup9q0uJ2Iptc5GQ9qapkPxj0eIJLVNJaVLqn2k7xzN0KWy7b8P6d1nIkUh2Lt7obbStljrkUpRB00A0Lt3byeJvxPStan2mb3BRASlOPzELx9Yuz8b621n45S4pNpX5NInTJigx2Ix6fF4dl/ijAC+3/g9J2Oyix2SypVU+8xIjz311FMWAAv7KQSJ5MwftB+SSjqWDQE6efTksa/GE4nt9rqYI72GhGl99v7vXnwUcd+dSl5SJf8kdX8hFbFSICH6QpeXdUq6KQZpEmY0mg7g0crKyqTuNRIuqfat+nMU247Z2dmbTUQaA2G4cEnV4TSw89npiAkEBrl0cEnVgWoQpGlSdibdPTssdUOHZVkpLh1cUrUTNnA0XZOObf9HWLhXgYQA75ax7RAxWYp0IasBoK6uTiX1typ2SbWvtB4JAWbe8Pffv/yPvXlXfn5+Uveawy6p9jG5yHPmzTd7tFhM2p1xfgJIy67iGuSrUkD4AwEVU7Ht2iYSiWj+QEBDeblmFxRjLP+V9j2pnKQPqdD2I0ZBMaIL5s6NdcXrfv2ftzbdV/6XH19PhLOOP2XLFRcU2gBswgsYF7x9nztZ2XEl1b5paGahbAdEfIR/4uX3UHxGt0et3/ps8LW/ZChmAcQdjpFoFNc9ErzDP/HyKlIspCBVG67vD+7kqQ17CdtJCOBCJO363/5hUxEJZTmQmsyXun5vFxEVTswEJWaVLdEIYsqeaHi9bfeEI5E4l2jfRNASAMdJ+uXJ/Uz92YqVHXW67IX0Y/sQEZRl28q02pN5T4+s3dPRA1s5Lqn2taUOkPZfba//8dqbbbdKquTVf+7Gh+5iNyZ+m1byqz+XVN1Lw8OyTZdU/6NB3R1+9simaj3jrzCJO2A/s6kI1B0CjgCw0/nVIAIQs5M//lDbnwgF5hbBVAMkd3AkAVAk+ihWRidUiojFYhiY1+dgZvYRUYSZKRmTdOwvpFIkSHiEseKYIYc8YStLCMikXBhmpUhqGpeuL7u7trlxIJjV7pohDIBI+JDkqYT2F1IJZTuwNDp6cfnKp7tDhaPRaDyLWScIJUCImaZK9m/bb9QfEcG2bbYsi7vFKBCd3xZDRDDbzf7IJdU+IRYR0f4bwUmAZdtYvHHjj3ak61JwsVedRQJR0+R3/v5UUqtAl1TdBRxf5CaCkd6jb4pLKhddoNpBlmVxRlp6z2MGDx8IAJykmWq6jU3FzEoxq851BJGIRxJAKaW4k5tEBSAoYVBvWz4l1NEuX5EIi2GllOpk+RS350Xb7I8Ilm2jvGYDA8l7No3WTQgF3TCEx+MRu+/TJDi2jWg0CmaG1+cTuq536nnLMhGLxgNJdUMXHo838TyBwbBsG7yTmHHbsgGlwMzw7FH5FmLRKNrmHkSwHRvrq6riF5L0FC2tO0goqWuif3bO/IMOPPDtmKWEkFA7252uHAiPrquVP1Qcsc6snCxIoFdq2ovDBwz6T8yyhJByB8/Hr8WfF2rF+gr/D/amK4kIQ3r3e6dfr7x3TDsmNaE5UdPC5yu+gaUsAGIrO0IxpCA4ORmZF9Y2N5+llIPemVkvDDuw38e7U39HKenVPM43ZasKqh37CrYcBYIQRDBtG9+uW5XUoQrJTypAGYYhNE3/+O7rp3TKsXn01WN+mpmePllIDRu21Cx45b7fvdqZ58fcPj4qNXmlFBLp3pT/3H39LZ0q/45HZh5QX7H2LMkCjU1Nf7v7+imvdeb5E24oiqWnpl5hWk6r150BUE56zywAKB2enGmvu4WhzsxgdnoEAgHNHwh4uaLCx8wpO/rZ9N13acycMii3Tw7HY8jh0bS0QCCgjQuM8zKzdyfPe8cFAt5AIKAJIdLAgFIKIMpg5pTNK1emt977YdmHXn/Ar/kDfq2srCz+zg0bUj777LN0Zk5xWKVzQv0JIRLlB3ZVfsrKlfHne6alZyul2klAVl6vB0P6DMgHgPzl+a6hvlezHyYOBoO2JjX7F1nG2+WbKo8Es0Jic8LWJAQJIrYc2+fYytZ00pTDKhgM2gBsh7OedQRGWzFT0Y8Dy9G8HmlFou+//sATEwDggjsnKCEloi0Ru7RizaRL7578c6WYCLA1nyEHZOX+NRQM3QIAv8969Xc/1NecY8dMhxmaePslbolGM81YzPam+DQG2spvidU8r3k9o7Ypf+v6i5cYSqVZMROUCGumuGpEZV11UscUdzuPuiDC5nDDgVX1tf1pF7t1iQAB2s7+qK7f0seRor8dM9uMYGaGHvPAjER7dyTOGyMtGeFoJINa7zUN9JDGAa33bG6o713dUNf2TgZAzBDAduVXNWzJ0yPe/la78ndU/6226RBBKYXKLZsYABa6pOo6SCF8hsfArkjFiuF0EH6rCWkqZiWIHDBkvL+ETQxNCml2PBcjpsRZaK33avLHezUpTGIoQcIGs0ZttNi+jhIyXv+422OH9VdKQdnOVuR2lEK4uVl3JVUXImaZNPPZuX/Rdf0gxY6C2l59KGbShOC6xnCfyvotJ3dgpBEIguP5sUXimgAgsGOHIqF1DTdxb3vnYyLbjGh7z44NRDp41vS/GT5PlRk1Owx7UcSkQXB1Q+2Q2sbwMQm/BQEEZsawvgOPjt+50CXV3kBR3CFUUFwsQ8HgjN155meTrx4lNfmvZEpq4S8ulk8G7//N7tw7avLPr9M9xjNWJOa03y4WbmlK6n7br5dpTMtS3bn+zB07sqpqt7h+qq7EwuJiNV6LXb6qan0excPctlNXpJRgIRQp5LOjFKRMmsFTACiaeMUYTdcH2abJLLbPt0hQgiEUQ52sbAcMFq0Gu1IKyrEzhBDIHZ7LLqn2RqRy3KL16IYaWzy1WPd5hu3KUFdKwYlZNhGJZGn9YDCo/JMun6r7PKdC0M4NdduBY1kgSiwyEoRt2+iVk51vSA0lRSWOS6ou0wuoNSNRWzA5YN7huRpMSRrGxqi3IlHbMm2HgB3XHyzaCNXOpdLQ0qjaEnW4pOoiECQRtZ4lLLGT6Ro68BMlg1cERFrCCbWT+tN2RpYQEuHmJjgqec1FN56qO40lIrJMC2kpqQOrmqoOAIBAICBcUrnYC60Zh+M4nn9/vsjjSioXXaM3hUBjS7N6/aOQ5ZLKRZdoQEcp5fV69ZMPyx8GAMOHDyeXVC72WguSFKKmvi7NlVQuuqbDSMC0TKytWK8BQEkSJj5zSdXtjHVmEgKDD+w3AkjOQD2XVN1NUgEAM8oq1ysgOeMUXFJ1P1sdtuNAMfIIQG5pKbukcrG3nCLlOEhLSTkYAEpKSlxSJYVdwuQws83Mtmr9QfxvMP77i2qM7cvv4Ic72DzLAISUWF+9McYAEAgkXftq/x9JJSRl+nwpmiVjGiUy+rBSmuHzosVpzPxvly+lyPT1SNFku/K3YX08NZJlwzK3jmMngGzLQnZG9uBERr1osmXU+39HqkAgICr16BxH0Ju2FuXWHiNAGR6PiBkpawKBgAgGg+q/cZRyIBAQZah/yOvxvRFrV/7WUEJAqE1N4VMUq0KV2EzaxisGTMvKWLxxIwFgSrJUVd0nnBhK+P1+beHChbh+5l2dbkRBFH8eC7XQjNA7O7vXHxjn9fv9NmPnyRKYmfx+v9b6753XH4nyy7VQ8IW3d6fO/kmXNxpeb5xU7UwVZoblON6Na0t7AagIFBdTMIlynHYPUhHB0IyWUChkSyJcP+uXnQtnicuiplAoZCO061CYUPCFKABccsIhTZGd5ATRNS0WCoVsADjkjJPNndVfFzJRfsje/c+WogOqECvFuqGlravamAugojTJlmooCcpn/63jMsmy1pAQ2azUVofVMjNLTSNdiNKoaX4rhYTXY4xuiUWzwbtxsC2DhSZIKbWIFZcRETHv/CTG1nukEAdBiBHKtrdVU0xCkFfX17VEo58DQIrHd2LUNvttW38ws9A0AvMix3E6VT6IDpJSjFC24vbBVcysvF6vOKT/4JGPTrlnYWFhoSwpSZ4oUC35hRSRsm2YmszXvZ58AGiORltbmHaDtqRsBaHLY4Uhj+2UynUcKMvuaHMesVKImOYA3esZAAARM9aaGJa2/QBl2xC6dqyue/agfGe7aD3FrDRDF1npmcMBLMzPz3dtqj1Rf2wrZdumiu9+Q+dOryLAsWyVsE06M/cXINrZHj62o6aTKGPHdYqfwNXp8jsKJ07wFJZt4dvVKwSQfF717jP7i89+xF5IvD14nnZ9A+1mG+5B+Ts6mVIktr/37pUT31S6MLlo5XrUuyMSWra88od4fHsBXFK52NteI7ItCz18PQ42dB2h4lBSba1JJvVng2HHTQmQy5ydiipFJLipuTnFtu2EO9Ql1VZwTIs0Qo7uM2hPTpf6/wgHDCHFYR8uX9Tbn39M5Y+rAC6pAAD5uUNjpmyZCyF6sOPsw7PTuyeIwMxEKR5PS0V5TTMABINBdlvGxf5L+mSpiD/g19zu6CwKEIqnfHThwoULFy5cuHDhwoULFy5cuHDhwsU2kG4T7D0Smx60SZMmUTJu7uxKBAIBUVBQIAsKChAKhTr8ViosLNwpsfLz8zlZFipbO7CgoGCrOhcUFKC4uNjpyr1vu2qXVpSUlCjso50su1OnZIpV/58wPtFI1IWN+j+JD5s3b96QJ55+cvILL7xwRjvJtV/1T2tu0edeeu7Yp597bvIbb7xxbPvr7aFdesUVY9avXw9N1xWR0zbilEPs8/noxOOOWxkMBld29S7Yzkq/RGiHs2zZsrwnnn3qjI0/bDh0Y9VG0b/vQOfoo44ou2XaLX9No7SarthZEggEtM8XLx4ViTQabRKShGBmIiEUKYcdG0hPT5c9MzP/s3LNmqO+/W753NxeOe8CeD8RutylEkMIgbHjrylY+/2aDCGls23SZccGBg4a1PLS889/2BX9tG3/LEwcpfr10m8uqNm8efrQoUMfALAIHRyxquke/S1hSHi8nq3OA1ZKwZPihUU8B8DtxcXFEokvaR2Ju6r8zu779a9/fcim+k2pB+Ye+N2dd97ZnBgRvCMJFQwGnUlTbrnmnnuLH7RtuyeIkJ3VE9FYBJ98/jm+GXvDr2cEZlw/Mzjz7Xnz5smioiJnR3VKbI7pqCwCwEOGDEn5Ysni93WP78fnlIJSCiQEhG5A6g40j4YoW2c5Sm1uDIftrIzMht359s7c01ovXdNYMD0jDe0gTUqA9K3Es60rEKERQCbQtnWNO1HGVm1w7+zZB9du3pzWu1ev76dNm9bYVFlJAGBZVnO4ocG2YrHmrdo0XggDgLBt23EsO+w4sfOtWGSkGW0ZFf9tFpjRlpE601wAKC4udhKiThIRJyrZoU2WuCba3Sfa3UfMLNdt+OHlNWvKF1VUVhwJQE6YMEHbEaFKSkqcW6feeu3qVaufi0ajPYcfmj97zFnnHPazglE5J5/80+P69j7wqarq6pwvl3z1+n333ze6qKjIaa0DABkIBETrTuJEfXgHqpcBwOPxNAPOKVYsMjJmxU6zYpGR0Wj0E19KijNk8JBfWLHISHbs00zLGp0iPZ+BOZ2INCKSHX37tioiEAgIFBZ21I47VJtxRnCDY9uOadrXta9bLBYZGYvERjLoZ1JKBYD8fr9EYgvhjvqqta7tVF1r/4iNFeueXbt29aKy9WXHApCn9uihJSgnhBAayfi3zp8/P67BiBiF8bbGZWOv5BNPPaV+wpMT9F2pn3bMNJjZI4Xc4X1CCDCzh5kN2noUQBBh/E03fDT6rDPUjHtnDN/FSKY333yz33kXXdBy2pmnOzPvn1nY0b1Tf3HHfaefcxZfXFRYysyejjrI4/G01qnTs94T/ae8deGlhfz6W2+duu3/zQgELjnnwjF8482TXkkQt7Uc3zYSYNt21JjZ0LRdRv2QYRi4evx1S089bST7Tz99yO7UWdO01np4dX3XRwR6DE+b1Jkw8aZ//OzsM9Vdd90+ov09E2+dPOO8iy7gu++5ZzoAGLqOxPG9bSm46bKxV/K6devCqT19Q2srausikQj5fD5OTU3l3NxcnjdvnkroCxWYOfOE0tJv77BtZzSzI4WQS484bPiLgRmBZ4qLiykYDAKAumvGXWevWVN2m+Ook2zbdnw+36c/OfInT949bdqbU6ZOHVSxccNL4cbGI6LRSFpaWupSgJpzevba+NzTz1xGRKpVBPv9fi0UCtm3Trl1WunK7x/IzMh8v+SVP585YsQI/dxzz3WCwSAHAgEZDAaZmVMvLir8rjnS0nvUT/3nTZs2bf5NN0+as2HDxkOO+Mnw2ys3VE9oaGg4WymVw+AtWRmZ8++fOeuevLy85vhm4K3VQ7uRKwE4P9RUvp2Xd8DZo0eedk7ogw/ez8/Pl7W1tTR37lzznmDwoiVfLX596EFDS7xevaR83fop0WjkUBBZXo9n0RFHHnXv9Dvv/DwQCGjBYNCeM2fO8EVLv7wzFjXPSRBv+SGHHjpvVvC+RxPfz9uoZzIMg68YN3bp2rVrjySSx+ZmZS1LSUkRLS0tCgBqampU6yz4/fffz3rj7bd+s6m65jgW6E8g1nV91RGHH/72jLumzyIixczymvHXv1ZdU73luquu/u3899/7ZW1t3Qm+lJRXWanjmpqaftrc3Jyenpq2TBGaemX3rHv5+RfOu/6mG+/eULlh5rEjRsyurqpZV1u75YaYGRvAQCQlxbew4ORTi9uGyIbaDS2li0u3y81dXFwsAKjbp08774svPnvLMAxBwL+jsViTrutnLVq85JRf3v3L/rPvn30PEeHGiTfevOyb5b8zDAO2ZS8A2NvU0nzGZ198dsb9Dz5wWek3paGGhoY+MdM0ACDc2JjjOCrD6/E620qXUCikdE1DbX3Dz4gEH3DAAe8CECNGjGgzJIPBoF2IQklEDVdcNfaDppbmK1aXrz0RwPxwOHxqY1PjiGVfLz/TNE3L5/WtY6Vq6sMNB0eisdtmP/RgjIjuKigo0LCN5dtq7BcWFqKkpMQ5yX8KJ0a/KikpcebNm4fly5cTAFaOqdm2jZWrvr/E8HgKLcuq8Pm8lY3hxtz6hvqzeelXR5fVlR06KGtQw30P3HfSvz76cIGm6WmCxJct0UiloRvnLf166XG33T7lUCnl9RdddNFOJxtC0+pKSkq2y91QUFAgiIhn3DujZ31d3dW2sst9npSN0UhUa2xsPPbzL744dsov7mgm4GEARrgxfEa4Mez948svXi01zTBNs1ZqWkZjuLG3chxPvH/COZZy0r2GYRABQkBGoxEsXrJkmuM4EEKu0TWtMhxuGBAOhy//9IvPD0voSaKRI0b2ueGiG+pM0yTDMFgIoTZv3lwXDAa5qqoq75bbp7ximqZ55ulnXnjn1KkLbMvCK6++evbzf3rxL98sXz5l0aJF969fv/6gl/78yu9s29444Zrrzr344ou/IiI88JsHJi34xz8e+/Tzz4NvznvjMCHE4OsmjP943fqKkw4/PP+8ObPnfAUA9OfXtjYhAFbMqG+o68WsyOc1VgNQo0ePpqeeeqqtMWv8NYQQKD09rXxz7WZSivPjkw3e4vP5nBFHHz1r4oQbH+zbt28jK8Zdv5p+3RdfLPpDRcX6E1vJu1ceZCkVCUJebt5Xo/wFV1x77bXfA4BZW5t7wdXjltQ31B/4yu9f6cvMzVdePe71SCSaVnDqsWNn3Tfr5Vgshvf+/t6Jj//+D++uWPn9NY899tjsm266adXONjIo2x51yuiCgUIJoZSpUjMycfxPRnwTDAZrmJkWLlxYdt899/XSNa1e03VEIhGaNn3a9UuWfv2HH37YMI6EeBiAYsU16Wnpg4cMHjJzpN//3Pnnn19dXl6uBg8aFB0/8aZ/la8rH3XwsCEXz3147mcJlQ4pJWtSQ/++/f56/DHHTr722mt/AIBXXnnlqGdf+uN/qjfVHC7iMz5OW7lizffvLHiv5v0P/lk9//2/1fzjw38tP+mkk3wA+ME5c0Y2NjWm5uXlvXDr5MkLTNOEYsZll132Xoo35e9M1OOTTz456u2/vXtazIzx4MGDZ11wwQVfOY4D27Zxx9Q7HvcYxspYzBz62GOPHcrMpJg1AIhGo0bCsOzQsHAcB3V1Dcq2bLxZ8mY5ACxfvnzrmUxBnIA5WT01IkIsFk8yx6ykYRjysMOOeC8nJ6dx5IQJHtMykZ9/+HKfz6c1NjXau8iVsXsOWUglpYa09PTlY8eO/d6yLM2yLDKysmsyszI3O0rxuurq8EMPPXREfX1d7+ys7Pd+dfevXo5Go2BmnPWzsz7tkZr6ipAarSlbM6ojn1viTGYwMzRdPOU1vP80vMbfdY/3nz6P95+m45ye0Cxy5MiRNhHV246DaDQKIuLZs2a/lpKSosIN9VLFD0tiRynD5/Xyww899NsxY8aUEVHLoEGDooqZlHIEAMRiMQMAXXXVVV4kmGgYBnJzen08duzYHwacNsBjWRZdcsklq9J6pFrRaJRbZ0R2v759P9M0zeLEnNtjeDY3NDSo+Iujp1imxYLEgbdMvS1g2wqAgqZpqKqq7NvUbGLJt19nCxInRCNRchznuFum3tZL2QpMzIZmYG15WUpTc5P41ycf+TrYp8a5uR0fiEhEMAwDQgqMHj06d9WqVd+VlpZ2OEsy4xWD1KTWzhhGXV1dOjNTcUkJL5g7F9FIxJewo7rUSWnZlicQCIiFCxciFAqxaZl01XXXaARQ/9xca1PdlpNsx2GSlBpvR7vNoN6yZfNhjmPT96tXpQLAwm22sidmf/E8CqYzCWyXQTApS6moHiVLyq9aZ+kJ2xbMnPbsiy8O+frbpZnjb7ghv6mpyfF4vFtLPaXo66+/zg4EAo3Dhw+noqIiaFI610y4fqvi09PTuX2bRmKxHoFAQJSilFcvWM0AvAnqkEZEYMXNzz759GlCCLP9g8u+WqolSOVlZqpYX3FudU31ua2jOyEVlJTS2rBxA3rn9k6xbRurVq26StP11iwoABHMWEwRkbVuXbmixIjb3RlMz549nXBjGGnZmUMAfLRdlpNE+2+urfUAgBmLlSWKbfXRKCLiwLx5rfX+ryw7EYiDwaDy+/0CAHxeHxf9/LK2D21ubvaBmSo3Vv60vq7+1K3a0YxBk5rV0tiyy7pJXX//wwUL1rS/9rf589t8cOvWrct64KEHHzj/4gsvl5pM06SGcDgcV19ie6dsWlqaEwwGVWdO5BJCqGAwqAoDbZPxtnq3jmgqOK8gnZnrthscAEjKZk3XuGd2dnDt+tXP6bYuiMgCAJmaKj1CGMePOL5ydXnZjYbHwAF5eVd9t2rtQo9HEbewnZjO6ykpPgnL2SilhBDkAIAUcofSwu/3y48++sj2eYxl9fXOiIry8kMA8PyEI25b8jU1N57iOAopqT0WtVcayQIhZYuUknNycp7cUF7xa13XBXO8fWRqquxheDThcG3CztuhoU7MGX6/X8vNzRU1NTUqIdmcoqIiwczqplsmP1JRUXFVWo/UJV6v8eDQYUPrylaVrVlZtmaJYtrN07fis2EpZacbsU1NeHwelVhaaPNsFxQUiFAohB7elGVCCDIMz5Ff/vvL9R29aMGCBbj+hgnfSamdldoj9ZAv//3vl3YmfSiRQTXcGLYAyLVr1263tDFp0iQOhUI4+JD8d2o2b762OdJyJTPPIqK6VhusqamJQqGQ9cwfnzn1jb+8dZRH15tPHHHcB8/iKXT1UsleiDCEw2HZM7vX16tpNWmaPOqLL774YZem2g7gKKVCoZDy+/1tk4yioiKRWNxOr6qsvMCyrMh9xcExw4YNayvn5IJTFZh3SxoRkQSApuYmE4CsqqrafSmWSKu8I5GrAOCC88//QJKMVFVXnzfn0UcnGIaBdk4++ac///mMP/3pT72OOeroN8BMFRXrJz/3wgtntzr1ZNwR6nv+pZfOmT17dppSCrFYtJmZ1bChw/oBcJYsWbKdO6OoqEgFAgEx/Re/eC83N3dRU3Nz72vGXz+vtLS0ZygUskOhkL106VLriWefOPKN1998wlFKHzZ02KPjx4/fKIhABNVR2uiEeledykEQT27X4btE6/918D5mZlas6uvrU381ffpSr8dbvXnzluPvnTXzbq/X2yZPfT4fXn/r9VNfnPfioB0vSjMDUJqmtQBQidSQCoBKuCA4USSYmf69aFHb2uWKFSt66bouAbbacV3tKK12LBZrUkqpgwYN6w/AeeONNyLt224Hyz4qUT9NAEhxLIc6WlQsLCyUfr+/7Ff3FU9buvTr37234L0nz7tozMTa2rqPs7Oye198WdGI9LS0/iedcuphN95446d3TLvzsdIVKya/+tqr74655OJPN22qXtz7gD5DLiq65Ji0tLTsO26b2mvatGnIzsz8cPOWLaM+/+LLp08/56yLDsg7oN/ogpHjr7rqqtXtptOcWGowP1386bgn//D0WxUVFaOn/uLO0kuvvOIT27J+IEHD3v7ru6czAYP6DSyZ8+Bvix9e9JCGENnM7NE0TfA2ozOeMVETMTO22wcxtr2rg0gIx3E0qWkCDGN7LgqvEEKkZqX6iKjxgQcfvOXzRZ//OfTRRzPPHXP+5XUNDZ+kpaWk69I4+u133h36kyMPPw1AWVFR0VaSm+IN4SUiYZmxt386amSEiImZEo5SprzcvI0Azs3Oyprf1NJyxZslry2YeMvkBeFw2HvvrJkX+lJ8qe1XE5jZp+uaaD9h8fv9IhQKqcyszA82bdl09uIli39/xrnnnHtAXl6/m2+aePnTf3zW1OJqW99euFGKEEII23aWMWMx6WTvKD6nsLBQzgrOnDuqwH9l7wPylkQi0SM9Xu9E0zIvFER2Xk7e1PHjxq0KBALagw/85tZTTj759uzsrO8jkZYTe/RIndzS0nymx+vZMGjg4CsPP/zwhkAgIB6Z88gTgwcOnAdGWkZGxlil1JCcnJzmbQ2hYDComJlOHHHid7fcNPmUw/Lz56alpXrrG+ovqK2vmxyJRU9PTe2x/Ijhh1/7wrPPFRGRXZhbyBxPCPq949jLFHMYACrr6uKZnYRodBx7GQMrdkWm/Pz81pyLKx3HWQagIeEU5eHDh3PC5V6rbGcZA2sAoHUmy8wA4xulnGVM3AiApk+bNm+0f+R5/fr1/bg50jJcN7TxjsOX2o7dI69Xr+Dpo07/gpkpocrakxrM+FY5zjIGCwIywJROQAYBGQxkCEE9AOCEY4+fOGjAgPdANLS8Yt3NkWh0vNfrfczQjNcVc1mbQCJa6jj2smg0arZzODsA6NHfznn2oEGDXiGCLz097edKqWEHHXRQhJmrlW0vA9EGAMiqzGqVWDaYFyvHWfZ/n8bxkUv583oAAAAASUVORK5CYII="
 
 
 WISE_BOUNDARY_LINE = "보완할 부분만 말씀해주시면 좋을 것 같습니다."
@@ -3736,41 +3737,41 @@ if st.session_state.get("session_signature") not in (None, current_signature):
 DEFAULT_README_FALLBACK = """
 ## 프로그램 안내
 
-일상·직장·학교의 미묘한 경계 침범과 위계 압박 상황을 가상 대화로 연습하고, 단호하고 정중한 경계 표현을 익히는 훈련 앱입니다.
+일상·직장·학교의 경계 침범·위계 압박 상황을 가상 대화로 연습하고 단호한 거절 기준을 익히는 훈련 앱입니다.
 
 ---
 
 ### 왼쪽 사이드바 <kbd>훈련 설정</kbd> 안내
 
-| 번호 · 설정 항목 | 안내 |
+| 번호 · 설정 항목 | 핵심 안내 |
 | :--- | :--- |
 | **① 이름 입력** | 본인 이름 입력 *(필수)* |
-| **② 상대 역할** | 직장 상사 · 알바 사장님 · 대학교 선배 중 선택 |
+| **② 상대 역할** | 직장 상사 · 알바 사장님 · 대학교 선배 선택 |
 | **③ 시나리오 프리셋** | 역할별 세부 상황 선택 |
 | **④ · ⑤ 성별** | 상대역 및 참여자 성별 선택 |
 | **⑥ 상황/장소 · ⑦ 첫 대사** | 프리셋 자동 반영 *(필요 시 수정)* |
-| **⑩ 강도 · ⑪ 턴 수 · ⑫ 회피 설정** | 현재 기본값 고정 *(추후 업데이트 시 반영)* |
+| **⑩ 강도 · ⑪ 턴 수 · ⑫ 회피 설정** | 현재 기본값 고정 *(추후 업데이트 반영)* |
 
 ---
 
 ### 참여 방법
 
 1. **훈련 설정 (왼쪽 사이드바)**
-   * **① 이름 입력** 후 **② 상대 역할**, **③ 시나리오 프리셋** 선택
-   * *(⑩ 압박 강도·⑪ 턴 수·⑫ 회피 설정·프리셋 삭제는 추후 업데이트 시 반영 예정)*
+   * **① 이름 입력** → **② 상대 역할** → **③ 시나리오 프리셋** 선택
+   * *(⑩ 압박 강도·⑪ 턴 수·⑫ 회피 설정·프리셋 삭제는 추후 업데이트 반영)*
 2. **실전 대화 진행**
-   * 아래 <kbd>안내를 확인했습니다 · 시뮬레이션 시작하기</kbd> 버튼을 누른 뒤 상대역의 말에 직접 응답
-   * 중단이 필요할 때는 대화 화면 상단의 <kbd>🛑 일시정지 / 안전 종료</kbd> 버튼 클릭
+   * 하단 <kbd>안내를 확인했습니다 · 시뮬레이션 시작하기</kbd> 클릭 후 직접 응답
+   * 중단 필요 시 상단 <kbd>🛑 일시정지 / 안전 종료</kbd> 클릭
 3. **오프라인 코칭 시트 확인**
-   * 대화 종료 후 턴별 전환점 분석 및 권장 응대 예시가 담긴 **코칭 요약 시트(Word / Excel)** 확인
+   * 종료 후 턴별 전환점 분석·권장 응대 예시 **코칭 요약 시트(Word / Excel)** 확인
 
 ---
 
 ### 안전 및 연습 팁
 
-* **1단계 — 평소의 나 점검 (최초 연습):** **② 상대 역할**의 말에 **평소의 나라면 어떻게 대응했을지** 실제 반응 그대로 입력하여 기존 대응 습관 점검
-* **2단계 — 경계 세우기 변화 확인 (반복 연습):** 코칭 안내의 **권장 응대 예시**를 익힌 뒤, 같은 상황에서 **다시 한 번 분명하게 경계를 세워 응답**하며 대화 흐름 변화 확인
-* **3단계 — 다른 상황 연습:** 왼쪽 사이드바의 <kbd>새 훈련 시작 (처음 안내로)</kbd> 버튼을 누른 뒤 **② 상대 역할**과 **③ 시나리오 프리셋**을 바꾸어 다른 상황 연습
+* **1단계 — 평소의 나 점검 (최초 연습):** **② 상대 역할**의 말에 평소 대응 습관대로 실제 반응 입력
+* **2단계 — 경계 세우기 변화 확인 (반복 연습):** 코칭 안내 **권장 응대 예시** 확인 후 분명하게 경계를 세워 재응답
+* **3단계 — 다른 상황 연습:** 사이드바 <kbd>새 훈련 시작 (처음 안내로)</kbd> 클릭 후 **② 상대 역할**·**③ 프리셋** 변경
 """
 
 
@@ -3787,56 +3788,228 @@ def _load_readme_markdown() -> tuple[str, bool]:
     return DEFAULT_README_FALLBACK.strip(), False
 
 
+def _build_canva_readme_html(readme_md: str) -> str:
+    """README.md의 최신 내용을 실시간으로 읽어 캔바 인포그래픽 카드/표 포맷 HTML로 변환합니다."""
+    import html as _html
+
+    def _inline_fmt(txt: str) -> str:
+        # Preserve <kbd>...</kbd> tags while escaping everything else safely
+        parts = re.split(r"(<kbd>.*?</kbd>)", txt)
+        out_parts: list[str] = []
+        for p in parts:
+            if p.startswith("<kbd>") and p.endswith("</kbd>"):
+                inner = _html.escape(p[5:-6])
+                out_parts.append(f"<kbd>{inner}</kbd>")
+            else:
+                esc = _html.escape(p)
+                esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
+                esc = re.sub(r"\*(.+?)\*", r"<em>\1</em>", esc)
+                out_parts.append(esc)
+        return "".join(out_parts)
+
+    lines = [ln.rstrip() for ln in (readme_md or "").splitlines()]
+    intro_title = "프로그램 안내"
+    intro_desc = ""
+    sections: list[dict] = []
+    cur_sec: dict | None = None
+
+    for ln in lines:
+        s = ln.strip()
+        if not s or s == "---":
+            continue
+        if s.startswith("## "):
+            intro_title = s[3:].strip()
+            continue
+        if s.startswith("### "):
+            cur_sec = {"heading": s[4:].strip(), "table_rows": [], "items": []}
+            sections.append(cur_sec)
+            continue
+        if cur_sec is None:
+            intro_desc = (intro_desc + " " + s).strip() if intro_desc else s
+            continue
+        if s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if cells and all(re.fullmatch(r":?-+:?", c) for c in cells):
+                continue
+            cur_sec["table_rows"].append(cells)
+            continue
+        num_m = re.match(r"^(\d+)\.\s+(.*)$", s)
+        if num_m:
+            cur_sec["items"].append({"num": num_m.group(1), "title": num_m.group(2).strip(), "subs": []})
+            continue
+        if s.startswith("* ") or s.startswith("- "):
+            bullet_txt = s[2:].strip()
+            if ln.startswith(("   ", "\t")) and cur_sec["items"]:
+                cur_sec["items"][-1]["subs"].append(bullet_txt)
+            else:
+                cur_sec["items"].append({"num": "", "title": bullet_txt, "subs": []})
+
+    html_chunks = [
+        '<div class="canva-guide-sheet">',
+        '  <div class="canva-guide-header">',
+        f'    <div class="canva-guide-title">📋 {_inline_fmt(intro_title)}</div>',
+        f'    <div class="canva-guide-lead">{_inline_fmt(intro_desc)}</div>' if intro_desc else "",
+        "  </div>",
+    ]
+
+    for sec in sections:
+        h_html = _inline_fmt(sec["heading"])
+        html_chunks.append('  <div class="canva-sec-block">')
+        html_chunks.append(f'    <div class="canva-sec-pill">{h_html}</div>')
+
+        # 1) 표 섹션 (왼쪽 사이드바 훈련 설정 안내)
+        if sec["table_rows"]:
+            hdr = sec["table_rows"][0]
+            body = sec["table_rows"][1:]
+            html_chunks.append('    <div class="canva-table-wrap"><table class="canva-table"><thead><tr>')
+            for col_h in hdr:
+                html_chunks.append(f"      <th>{_inline_fmt(col_h)}</th>")
+            html_chunks.append("    </tr></thead><tbody>")
+            for row in body:
+                c0 = row[0] if len(row) > 0 else ""
+                c1 = row[1] if len(row) > 1 else ""
+                clean_c0 = re.sub(r"\*\*", "", c0).strip()
+                badge_m = re.match(r"^([①②③④⑤⑥⑦⑧⑨⑩⑪⑫·\s]+)\s*(.*)$", clean_c0)
+                if badge_m and badge_m.group(1).strip():
+                    num_badge = _html.escape(badge_m.group(1).strip())
+                    label_txt = _html.escape(badge_m.group(2).strip())
+                    col0_html = f'<span class="canva-num-chip">{num_badge}</span> <span class="canva-field-name">{label_txt}</span>'
+                else:
+                    col0_html = _inline_fmt(c0)
+                html_chunks.append(f"      <tr><td>{col0_html}</td><td>{_inline_fmt(c1)}</td></tr>")
+            html_chunks.append("    </tbody></table></div>")
+
+        # 2) 카드 그리드 섹션 (참여 방법 / 안전 및 연습 팁)
+        if sec["items"]:
+            is_numbered = any(it["num"] for it in sec["items"])
+            grid_cls = "canva-cards-grid" if len(sec["items"]) >= 2 else "canva-cards-stack"
+            html_chunks.append(f'    <div class="{grid_cls}">')
+            accent_classes = ["accent-blue", "accent-teal", "accent-amber"]
+            for idx, it in enumerate(sec["items"]):
+                acc = accent_classes[idx % len(accent_classes)]
+                if is_numbered:
+                    step_tag = f"0{it['num']}" if len(it["num"]) == 1 else it["num"]
+                    title_html = _inline_fmt(it["title"])
+                    subs_html = ""
+                    if it["subs"]:
+                        li_tags = "".join(f"<li>{_inline_fmt(sub)}</li>" for sub in it["subs"])
+                        subs_html = f'<ul class="canva-card-sublist">{li_tags}</ul>'
+                    html_chunks.append(
+                        f'      <div class="canva-mini-card {acc}">'
+                        f'        <div class="canva-mini-top"><span class="canva-step-dot">{step_tag}</span><span class="canva-mini-title">{title_html}</span></div>'
+                        f"        {subs_html}"
+                        f"      </div>"
+                    )
+                else:
+                    # "**1단계 — 평소의 나 점검 (최초 연습):** 나머지 설명" 형태 분리
+                    raw_t = it["title"]
+                    split_m = re.match(r"^\*\*(.+?)\*\*\s*(.*)$", raw_t)
+                    if split_m:
+                        head_label = _html.escape(split_m.group(1).rstrip(":：").strip())
+                        body_txt = _inline_fmt(split_m.group(2).strip())
+                        html_chunks.append(
+                            f'      <div class="canva-mini-card {acc}">'
+                            f'        <div class="canva-tip-badge">{head_label}</div>'
+                            f'        <div class="canva-tip-body">{body_txt}</div>'
+                            f"      </div>"
+                        )
+                    else:
+                        html_chunks.append(
+                            f'      <div class="canva-mini-card {acc}">'
+                            f'        <div class="canva-tip-body">{_inline_fmt(raw_t)}</div>'
+                            f"      </div>"
+                        )
+            html_chunks.append("    </div>")
+
+        html_chunks.append("  </div>")
+
+    html_chunks.append(
+        f'''  <div class="canva-creator-footer">
+    <img src="{FOTE_LOGO_DATA_URI}" alt="주식회사 포테 (FOTE) 로고" class="canva-creator-logo" />
+    <div class="canva-creator-text">
+      <span class="canva-creator-sub">Feet On The Earth</span>
+      <span class="canva-creator-main">만든이 · 주식회사 포테 (FOTE)</span>
+    </div>
+  </div>'''
+    )
+    html_chunks.append("</div>")
+    return "\n".join(html_chunks)
+
+
 def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, deployed_mode: bool):
     readme_md, found_file = _load_readme_markdown()
+    canva_guide_html = _build_canva_readme_html(readme_md)
     st.markdown(
         """
         <style>
+        /* 첫 화면 전체 폭을 슬림하고 밀도 있게 정돈 */
+        .block-container {
+            max-width: 720px !important;
+            padding-top: 1.8rem !important;
+            padding-bottom: 2.2rem !important;
+        }
+
         /* 상단 히어로 배너 */
         .safelink-hero {
-            background: linear-gradient(135deg, #162e4d 0%, #244b73 52%, #3672c4 100%);
+            background: linear-gradient(135deg, #162e4d 0%, #244b73 55%, #3672c4 100%);
             color: #ffffff;
-            padding: 2.1rem 2.3rem;
-            border-radius: 20px;
-            margin-bottom: 1.35rem;
-            box-shadow: 0 14px 32px rgba(22, 46, 77, 0.20);
-            position: relative;
-            overflow: hidden;
+            padding: 1.55rem 1.65rem;
+            border-radius: 18px;
+            margin-bottom: 1.05rem;
+            box-shadow: 0 12px 28px rgba(22, 46, 77, 0.18);
+        }
+        @media (max-width: 520px) {
+            .safelink-hero {
+                padding: 1.25rem 1.05rem;
+            }
         }
         .safelink-hero-badge {
             display: inline-block;
             background: rgba(255, 255, 255, 0.18);
             border: 1px solid rgba(255, 255, 255, 0.28);
             color: #f0f7ff;
-            font-size: 0.80rem;
+            font-size: clamp(0.68rem, 2.5vw, 0.76rem);
             font-weight: 700;
-            padding: 0.30rem 0.85rem;
+            padding: 0.22rem 0.70rem;
             border-radius: 999px;
-            margin-bottom: 0.8rem;
-            letter-spacing: 0.03em;
+            margin-bottom: 0.58rem;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
         }
-        .safelink-hero h1 {
-            margin: 0 0 0.55rem 0;
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.3;
+        .safelink-hero h1.safelink-hero-title {
+            margin: 0 0 0.45rem 0 !important;
+            padding: 0 !important;
+            font-size: clamp(1.04rem, 4.2vw, 1.56rem) !important;
+            font-weight: 800 !important;
+            color: #ffffff !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.42rem !important;
+            letter-spacing: -0.02em !important;
+        }
+        .safelink-hero-icon {
+            width: 1.15em;
+            height: 1.15em;
+            flex-shrink: 0;
         }
         .safelink-hero p {
             margin: 0;
-            font-size: 1.02rem;
+            font-size: clamp(0.84rem, 3.1vw, 0.94rem);
             color: #e6f0ff;
-            line-height: 1.6;
+            line-height: 1.55;
+            word-break: keep-all;
         }
 
-        /* 3단계 요약 카드 (캔바 카드 스타일) */
+        /* 3단계 요약 카드 */
         .safelink-steps {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 0.95rem;
-            margin-bottom: 1.5rem;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
         }
-        @media (max-width: 680px) {
+        @media (max-width: 640px) {
             .safelink-steps {
                 grid-template-columns: 1fr;
             }
@@ -3845,10 +4018,9 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
             border: 1px solid #dbe6f5;
             border-top: 4px solid #2b5876;
-            border-radius: 16px;
-            padding: 1.1rem 1.15rem;
-            box-shadow: 0 6px 18px rgba(30, 58, 95, 0.07);
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            border-radius: 14px;
+            padding: 0.88rem 0.95rem;
+            box-shadow: 0 5px 14px rgba(30, 58, 95, 0.06);
         }
         .safelink-step-card.step-2 {
             border-top-color: #0d9488;
@@ -3858,20 +4030,15 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             border-top-color: #d97706;
             background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
         }
-        .safelink-step-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(30, 58, 95, 0.12);
-        }
         .safelink-step-num {
             display: inline-block;
-            font-size: 0.74rem;
+            font-size: 0.70rem;
             font-weight: 800;
             color: #1e40af;
             background: #e0ecff;
-            padding: 0.16rem 0.55rem;
+            padding: 0.14rem 0.48rem;
             border-radius: 6px;
-            margin-bottom: 0.45rem;
-            letter-spacing: 0.04em;
+            margin-bottom: 0.35rem;
         }
         .safelink-step-card.step-2 .safelink-step-num {
             color: #0f766e;
@@ -3882,147 +4049,266 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             background: #fef3c7;
         }
         .safelink-step-title {
-            font-size: 1.0rem;
+            font-size: 0.93rem;
             font-weight: 800;
             color: #0f172a;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.22rem;
         }
         .safelink-step-desc {
-            font-size: 0.86rem;
+            font-size: 0.81rem;
             color: #475569;
+            line-height: 1.42;
+        }
+
+        /* 캔바 인포그래픽 시트 (프로그램 안내 전체 카드) */
+        .canva-guide-sheet {
+            background: linear-gradient(180deg, #ffffff 0%, #f7fafe 100%);
+            border: 1.5px solid #d4e2f4;
+            border-top: 6px solid #2b5876;
+            border-radius: 18px;
+            padding: 1.35rem 1.45rem 1.25rem 1.45rem;
+            box-shadow: 0 12px 30px rgba(22, 46, 77, 0.08);
+            margin-bottom: 0.95rem;
+        }
+        .canva-guide-header {
+            margin-bottom: 1.15rem;
+        }
+        .canva-guide-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #162e4d;
+            margin-bottom: 0.48rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .canva-guide-lead {
+            background: linear-gradient(135deg, #ebf3fc 0%, #f5f9ff 100%);
+            border-left: 4px solid #3672c4;
+            border-radius: 10px;
+            padding: 0.68rem 0.92rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #1e3a5f;
+            line-height: 1.52;
+        }
+        .canva-sec-block {
+            margin-top: 1.1rem;
+            padding-top: 1.0rem;
+            border-top: 1px dashed #cbd8eb;
+        }
+        .canva-sec-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #e9f2fc;
+            border-left: 4px solid #2b5876;
+            color: #162e4d;
+            font-size: 0.98rem;
+            font-weight: 800;
+            padding: 0.34rem 0.85rem;
+            border-radius: 0 9px 9px 0;
+            margin-bottom: 0.72rem;
+        }
+
+        /* 캔바 비주얼 표 (사이드바 설정 안내) */
+        .canva-table-wrap {
+            border-radius: 13px;
+            overflow: hidden;
+            border: 1px solid #cbd8eb;
+            box-shadow: 0 5px 15px rgba(22, 46, 77, 0.06);
+            background: #ffffff;
+        }
+        .canva-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+        .canva-table thead th {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2f639d 100%);
+            color: #ffffff;
+            font-size: 0.83rem;
+            font-weight: 700;
+            padding: 0.58rem 0.85rem;
+            text-align: left;
+            letter-spacing: 0.01em;
+        }
+        .canva-table tbody tr:nth-child(odd) {
+            background: #ffffff;
+        }
+        .canva-table tbody tr:nth-child(even) {
+            background: #f5f9fe;
+        }
+        .canva-table tbody tr:hover {
+            background: #eaf3fd;
+        }
+        .canva-table tbody td {
+            padding: 0.52rem 0.85rem;
+            border-top: 1px solid #e4edf8;
+            font-size: 0.84rem;
+            color: #1e293b;
+            line-height: 1.42;
+            vertical-align: middle;
+        }
+        .canva-table tbody td:first-child {
+            width: 44%;
+            white-space: nowrap;
+        }
+        .canva-num-chip {
+            display: inline-block;
+            background: #e0ecff;
+            color: #1e40af;
+            font-weight: 800;
+            font-size: 0.76rem;
+            padding: 0.12rem 0.44rem;
+            border-radius: 6px;
+            margin-right: 0.28rem;
+        }
+        .canva-field-name {
+            font-weight: 700;
+            color: #162e4d;
+        }
+
+        /* 참여 방법 & 안전 연습 팁 — 3열 캔바 미니 카드 그리드 */
+        .canva-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.68rem;
+        }
+        @media (max-width: 640px) {
+            .canva-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .canva-mini-card {
+            background: #ffffff;
+            border: 1px solid #dce6f4;
+            border-top: 3.5px solid #3672c4;
+            border-radius: 12px;
+            padding: 0.75rem 0.82rem;
+            box-shadow: 0 4px 12px rgba(22, 46, 77, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+        }
+        .canva-mini-card.accent-teal {
+            border-top-color: #0d9488;
+            background: linear-gradient(180deg, #ffffff 0%, #f6fcfb 100%);
+        }
+        .canva-mini-card.accent-amber {
+            border-top-color: #d97706;
+            background: linear-gradient(180deg, #ffffff 0%, #fffcf5 100%);
+        }
+        .canva-mini-top {
+            display: flex;
+            align-items: center;
+            gap: 0.42rem;
+            margin-bottom: 0.12rem;
+        }
+        .canva-step-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e3a5f;
+            color: #ffffff;
+            font-size: 0.70rem;
+            font-weight: 800;
+            padding: 0.14rem 0.42rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .canva-mini-card.accent-teal .canva-step-dot {
+            background: #0f766e;
+        }
+        .canva-mini-card.accent-amber .canva-step-dot {
+            background: #b45309;
+        }
+        .canva-mini-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .canva-card-sublist {
+            margin: 0;
+            padding-left: 1.0rem;
+            font-size: 0.79rem;
+            color: #334155;
             line-height: 1.48;
         }
-
-        /* 프로그램 안내(README.md) 메인 카드 컨테이너 — 캔바 인포그래픽 시트 스타일 */
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) {
-            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
-            border: 1.5px solid #d5e3f5 !important;
-            border-top: 6px solid #2b5876 !important;
-            border-radius: 20px !important;
-            padding: 1.4rem 1.6rem 1.6rem 1.6rem !important;
-            box-shadow: 0 12px 32px rgba(22, 46, 77, 0.09) !important;
+        .canva-card-sublist li {
+            margin-bottom: 0.22rem;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h2 {
-            color: #162e4d !important;
-            font-size: 1.45rem !important;
-            font-weight: 800 !important;
-            margin-top: 0.2rem !important;
-            margin-bottom: 0.75rem !important;
-            padding-bottom: 0.55rem !important;
-            border-bottom: 2px solid #e2ecf8 !important;
+        .canva-card-sublist kbd {
+            font-size: 0.74rem;
+            padding: 0.12rem 0.42rem;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h2 + p {
-            background: linear-gradient(135deg, #eef5fd 0%, #f4f9ff 100%);
-            border-left: 4px solid #3672c4;
-            border-radius: 12px;
-            padding: 0.9rem 1.1rem;
-            color: #1e3a5f;
-            font-weight: 500;
-            line-height: 1.6;
-            box-shadow: 0 2px 8px rgba(54, 114, 196, 0.06);
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h3 {
+        .canva-tip-badge {
             display: inline-block;
-            background: linear-gradient(90deg, #e8f1fc 0%, #f3f7fd 100%);
-            border-left: 5px solid #2b5876;
-            color: #162e4d !important;
-            font-size: 1.12rem !important;
-            font-weight: 800 !important;
-            padding: 0.45rem 1.0rem !important;
-            border-radius: 0 10px 10px 0 !important;
-            margin-top: 0.6rem !important;
-            margin-bottom: 0.85rem !important;
+            align-self: flex-start;
+            background: #eef4fc;
+            color: #1e3a5f;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 0.16rem 0.50rem;
+            border-radius: 6px;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) hr {
-            border: none !important;
-            height: 1px !important;
-            background: linear-gradient(90deg, transparent, #cbd8eb, transparent) !important;
-            margin: 1.35rem 0 !important;
+        .canva-mini-card.accent-teal .canva-tip-badge {
+            background: #e2f7f3;
+            color: #0f766e;
         }
-
-        /* 인식 표 — 캔바 스타일 컬러 헤더 & 입체 라운드 테이블 */
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) table {
-            width: 100% !important;
-            border-collapse: separate !important;
-            border-spacing: 0 !important;
-            border-radius: 14px !important;
-            overflow: hidden !important;
-            border: 1px solid #cbd8eb !important;
-            box-shadow: 0 6px 18px rgba(22, 46, 77, 0.07) !important;
-            margin: 0.4rem 0 0.8rem 0 !important;
-            background: #ffffff !important;
+        .canva-mini-card.accent-amber .canva-tip-badge {
+            background: #fef3c7;
+            color: #92400e;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) thead th {
-            background: linear-gradient(135deg, #1e3a5f 0%, #2f639d 100%) !important;
-            color: #ffffff !important;
-            font-weight: 700 !important;
-            font-size: 0.92rem !important;
-            padding: 0.75rem 0.95rem !important;
-            border: none !important;
-            text-align: left !important;
+        .canva-tip-body {
+            font-size: 0.80rem;
+            color: #334155;
+            line-height: 1.48;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:nth-child(odd) {
-            background-color: #ffffff !important;
+        .canva-tip-body kbd {
+            font-size: 0.74rem;
+            padding: 0.12rem 0.42rem;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:nth-child(even) {
-            background-color: #f4f8fd !important;
+        .canva-creator-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.72rem;
+            margin-top: 1.05rem;
+            padding: 0.62rem 1.05rem;
+            background: linear-gradient(135deg, #f2f7f5 0%, #ffffff 100%);
+            border: 1px solid #c9dcd4;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(45, 99, 82, 0.06);
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:hover {
-            background-color: #e9f2fc !important;
+        .canva-creator-logo {
+            height: 40px;
+            width: auto;
+            border-radius: 5px;
+            flex-shrink: 0;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody td {
-            padding: 0.68rem 0.95rem !important;
-            border-top: 1px solid #e2ecf8 !important;
-            border-left: none !important;
-            border-right: none !important;
-            font-size: 0.90rem !important;
-            color: #1e293b !important;
-            line-height: 1.5 !important;
+        .canva-creator-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            line-height: 1.35;
         }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody td:first-child {
-            font-weight: 700 !important;
-            color: #162e4d !important;
-            white-space: nowrap !important;
+        .canva-creator-sub {
+            font-size: 0.70rem;
+            font-weight: 700;
+            color: #2d6352;
+            letter-spacing: 0.03em;
         }
-
-        /* 참여 방법 & 안전 및 연습 팁 — 항목별 미니 카드화 */
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol,
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ul {
-            padding-left: 0 !important;
-            list-style: none !important;
-            margin-top: 0.3rem !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li,
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ul > li {
-            background: #ffffff !important;
-            border: 1px solid #dde7f5 !important;
-            border-left: 4px solid #3672c4 !important;
-            border-radius: 12px !important;
-            padding: 0.78rem 1.0rem !important;
-            margin-bottom: 0.65rem !important;
-            box-shadow: 0 3px 10px rgba(22, 46, 77, 0.045) !important;
-            color: #1e293b !important;
-            line-height: 1.58 !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li ul {
-            margin-top: 0.45rem !important;
-            padding-left: 1.1rem !important;
-            list-style: disc !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li ul > li {
-            background: transparent !important;
-            border: none !important;
-            border-left: none !important;
-            border-radius: 0 !important;
-            padding: 0.18rem 0 !important;
-            margin-bottom: 0.25rem !important;
-            box-shadow: none !important;
-            color: #334155 !important;
+        .canva-creator-main {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #163026;
         }
         </style>
         <div class="safelink-hero">
             <div class="safelink-hero-badge">SAFELINK · 경계 설정 & 자기방어 시뮬레이션</div>
-            <h1>🛡️ 자기방어 대화 시뮬레이션 훈련</h1>
+            <h1 class="safelink-hero-title"><svg class="safelink-hero-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 5.5V11.5C4 16.85 7.41 21.85 12 23C16.59 21.85 20 16.85 20 11.5V5.5L12 2Z" fill="#60A5FA" stroke="#DBEAFE" stroke-width="1.6"/><path d="M9 12.2L11.1 14.3L15.4 9.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>자기방어 대화 시뮬레이션 훈련</span></h1>
             <p>불편하거나 선을 넘는 상황에서도 당황하지 않고 내 기준을 분명히 전하는 실전 대화 훈련 공간입니다.</p>
         </div>
         <div class="safelink-steps">
@@ -4046,39 +4332,100 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
         unsafe_allow_html=True,
     )
 
-    with st.container(border=True):
-        st.markdown('<div class="safelink-readme-anchor"></div>', unsafe_allow_html=True)
-        st.markdown(readme_md, unsafe_allow_html=True)
+    st.markdown(canva_guide_html, unsafe_allow_html=True)
 
-    st.markdown(
-        f"""
-        <div style="
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.85rem;
-            background: linear-gradient(135deg, #f2f7f5 0%, #ffffff 100%);
-            border: 1.5px solid #c9dcd4;
-            border-radius: 14px;
-            padding: 0.72rem 1.25rem;
-            margin: 0.85rem 0 0.65rem 0;
-            box-shadow: 0 4px 12px rgba(45, 99, 82, 0.08);
-        ">
-            <img src="{FOTE_LOGO_DATA_URI}" alt="주식회사 포테 (FOTE) 로고" style="height: 46px; width: auto; border-radius: 6px; flex-shrink: 0;" />
-            <div style="text-align: left; line-height: 1.4;">
-                <div style="font-size: 0.74rem; font-weight: 700; color: #2d6352; letter-spacing: 0.04em;">Feet On The Earth</div>
-                <div style="font-size: 0.96rem; font-weight: 800; color: #163026;">만든이 · 주식회사 포테 (FOTE)</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    def _trigger_sidebar_focus(target_aria_label: str, seq_num: int):
+        components.html(
+            f"""
+            <script>
+            (function() {{
+                const doc = window.parent.document;
+                const targetLabel = {json.dumps(target_aria_label)};
+                function focusInput() {{
+                    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+                    if (sidebar) {{
+                        const userContent = sidebar.querySelector('[data-testid="stSidebarUserContent"]') || sidebar;
+                        userContent.scrollTo({{ top: 0, behavior: 'smooth' }});
+                    }}
+                    let inp = doc.querySelector('input[aria-label="' + targetLabel + '"]');
+                    if (!inp && sidebar) {{
+                        inp = sidebar.querySelector('input[type="text"], input[type="password"]');
+                    }}
+                    if (inp) {{
+                        inp.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+                        inp.focus();
+                        const prevShadow = inp.style.boxShadow;
+                        const prevBorder = inp.style.borderColor;
+                        inp.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
+                        inp.style.borderColor = '#2563eb';
+                        inp.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.28)';
+                        setTimeout(() => {{
+                            inp.style.boxShadow = prevShadow;
+                            inp.style.borderColor = prevBorder;
+                        }}, 1800);
+                        return true;
+                    }}
+                    return false;
+                }}
+
+                const sidebarEl = doc.querySelector('section[data-testid="stSidebar"]');
+                const isCollapsed = sidebarEl && sidebarEl.getAttribute('aria-expanded') === 'false';
+                if (isCollapsed || !doc.querySelector('input[aria-label="' + targetLabel + '"]')) {{
+                    const expandBtn =
+                        doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
+                        doc.querySelector('[data-testid="collapsedControl"] button') ||
+                        doc.querySelector('button[aria-label*="sidebar" i]') ||
+                        doc.querySelector('button[title*="sidebar" i]');
+                    if (expandBtn) {{
+                        expandBtn.click();
+                    }}
+                }}
+
+                let attempts = 0;
+                const timer = setInterval(() => {{
+                    attempts += 1;
+                    if (focusInput() || attempts >= 12) {{
+                        clearInterval(timer);
+                    }}
+                }}, 120);
+            }})();
+            </script>
+            <!-- seq: {seq_num} -->
+            """,
+            height=0,
+            width=0,
+        )
+
     if not has_api_key:
-        st.info("👈 왼쪽 사이드바의 **Gemini API Key**와 **① 이름 입력**을 마친 뒤 아래 버튼으로 훈련을 시작해 주세요.")
+        if st.button(
+            "👈 왼쪽 사이드바의 Gemini API Key와 ① 이름 입력 칸으로 이동하기",
+            type="primary",
+            use_container_width=True,
+            key="btn_jump_api_and_name",
+        ):
+            st.session_state["jump_sidebar_seq"] = st.session_state.get("jump_sidebar_seq", 0) + 1
+            st.session_state["jump_sidebar_target"] = "Gemini API Key (관리자용)"
+        if st.session_state.get("jump_sidebar_seq"):
+            _trigger_sidebar_focus(
+                st.session_state.get("jump_sidebar_target", "Gemini API Key (관리자용)"),
+                st.session_state["jump_sidebar_seq"],
+            )
         st.stop()
 
     if deployed_mode and not has_participant_name:
-        st.info("왼쪽 사이드바의 **① 이름 입력** 칸에 이름을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
+        if st.button(
+            "👈 왼쪽 사이드바의 ① 이름 입력 칸에 이름을 입력하면 훈련을 시작할 수 있습니다 (클릭하여 이동)",
+            type="primary",
+            use_container_width=True,
+            key="btn_jump_participant_name",
+        ):
+            st.session_state["jump_sidebar_seq"] = st.session_state.get("jump_sidebar_seq", 0) + 1
+            st.session_state["jump_sidebar_target"] = "① 이름 입력"
+        if st.session_state.get("jump_sidebar_seq"):
+            _trigger_sidebar_focus(
+                st.session_state.get("jump_sidebar_target", "① 이름 입력"),
+                st.session_state["jump_sidebar_seq"],
+            )
         st.stop()
 
     col_spacer1, col_btn, col_spacer2 = st.columns([1, 2, 1])
