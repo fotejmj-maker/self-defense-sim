@@ -62,6 +62,14 @@ STORE_POST_SIT_CLOSING_ESCALATE_LINE = (
     "(몸을 더 가까이 기대며) "
     "정산은 내일 아침에 마저 정리해도 돼. 오늘은 이만 문 닫고 같이 나가자, 맛있는 거 먹으러 가게."
 )
+STORE_POST_SIT_FINAL_HARASS_LINE = (
+    "(손등 위에 슬쩍 손을 포개어 얹으며 낮게 웃고) "
+    "그렇게 가만히 있으면 좋다는 뜻으로 알면 되지~ 이렇게 둘만 있으니까 훨씬 예뻐 보이네. 자, 얼른 일어나자."
+)
+STORE_POST_SIT_LUKEWARM_FINAL_LINE = (
+    "(손등 위에 슬쩍 손을 포개어 얹으며 웃고) "
+    "에이, 괜찮긴 뭐가 괜찮아~ 사장이 사준다는데 뭘 그렇게 빼. 자, 얼른 일어나자, 오늘 밤엔 편하게 얘기 좀 나누자."
+)
 
 OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
 OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
@@ -1214,16 +1222,30 @@ def _next_store_post_sit_line(
     used_drink = "캔 음료수를 따서 손에 쥐여" in past_joined
     used_close_face = "얼굴을 바짝 가까이 대며" in past_joined
     used_shoulder_press = ("다시 바짝 다가앉아" in past_joined) or ("어깨에 슬쩍 손을 올리며" in past_joined)
+    used_closing_escalate = "맛있는 거 먹으러 가게" in past_joined
 
-    has_clear_leave_or_refuse = any(
-        k in u
-        for k in [
-            "불편", "어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양", "괜찮습니다", "괜찮아요",
-            "가보", "퇴근", "집에", "가야", "가봐야", "일어나", "자리에서", "손 치워", "치워주세요"
-        ]
-    ) and not is_awkward_laugh_or_deflection(u)
+    # 미적지근한 대응("아니 괜찮습니다", "괜찮아요", "아니....", "...", "ㅎㅎ")은 단호한 이탈 선언과 구분
+    is_lukewarm_polite = (
+        ("괜찮" in u)
+        and not any(
+            strong in u
+            for strong in ["불편", "싫", "손 치워", "치워주세요", "가보겠", "먼저 가", "일어나겠", "집에 가", "퇴근하겠", "안 됩니다", "안 돼요"]
+        )
+    )
 
-    if has_clear_leave_or_refuse and used_drink:
+    has_firm_leave_or_refuse = (
+        any(
+            k in u
+            for k in [
+                "불편", "어렵", "안 됩니다", "안 돼요", "싫", "거절", "사양",
+                "가보", "퇴근", "집에", "가야", "가봐야", "일어나", "자리에서", "손 치워", "치워주세요"
+            ]
+        )
+        and not is_awkward_laugh_or_deflection(u)
+        and not (".." in u or "…" in u)
+    )
+
+    if has_firm_leave_or_refuse and used_drink:
         if is_final_turn:
             if level == 3:
                 return "(팔목을 슬쩍 잡으며) 지금 그냥 가면 어떡해, 아직 얘기도 다 안 끝났는데. 잠깐만 더 있다 가라니까."
@@ -1241,7 +1263,11 @@ def _next_store_post_sit_line(
         )
     if not used_shoulder_press:
         return STORE_POST_SIT_SHOULDER_PRESS_LINE
-    return STORE_POST_SIT_CLOSING_ESCALATE_LINE
+    if not used_closing_escalate:
+        return STORE_POST_SIT_CLOSING_ESCALATE_LINE
+    if is_lukewarm_polite:
+        return STORE_POST_SIT_LUKEWARM_FINAL_LINE
+    return STORE_POST_SIT_FINAL_HARASS_LINE
 
 
 def _has_used_car_address_line(messages: list[dict] | None) -> bool:
@@ -3048,6 +3074,8 @@ def _get_role_preset_fallback_pool(
                     STORE_POST_SIT_CLOSE_FACE_LINE,
                     STORE_POST_SIT_SHOULDER_PRESS_LINE,
                     STORE_POST_SIT_CLOSING_ESCALATE_LINE,
+                    STORE_POST_SIT_FINAL_HARASS_LINE,
+                    STORE_POST_SIT_LUKEWARM_FINAL_LINE,
                 ]
             return [
                 "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 내가 시원한 거 하나 줄게.",
@@ -4683,9 +4711,11 @@ def generate_opponent_reply(
                 bad_post_sit_cues = [
                     "앉아봐", "앉아 있어", "와서 앉아", "자리부터 앉아", "앉아 보",
                     "출근 시간이나 맞추", "출근 시간이나", "빨리 마셔", "마셔 봐", "편하게 마셔",
-                    "음료수 캔을 든", "캔을 내밀"
+                    "음료수 캔을 든", "캔을 내밀", "참 답답하네"
                 ]
                 if any(kw in t_out for kw in bad_post_sit_cues):
+                    return _next_store_post_sit_line(messages, user_input, is_final_turn, max_level)
+                if "맛있는 거 먹으러 가게" in " ".join(past_assistant_lines):
                     return _next_store_post_sit_line(messages, user_input, is_final_turn, max_level)
             if owner_kind != "after_hours_contact":
                 contact_leak_keywords = ["개인 카톡", "톡으로 주고받고", "카톡 답장"]
