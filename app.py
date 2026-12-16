@@ -390,7 +390,7 @@ ROLE_REPORT_FALLBACK_MAP = {
         (
             "추가 자리 거절 직후 선배 혼잣말",
             ROLE_EXAMPLE_PHRASES["대학교 선배"][2],
-            "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자.",
         ),
     ],
 }
@@ -513,7 +513,7 @@ CAMPUS_SENIOR_REPORT_FALLBACK_MAP = [
     (
         "추가 이동 거절에 대한 서운함 표출 및 마무리 압박",
         "먼저 들어가 보겠습니다. 다음에 학과 행사에서 뵙겠습니다.",
-        "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+        "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자.",
     ),
 ]
 
@@ -1386,6 +1386,25 @@ def _pick_unused_stage_line(candidates: list[str], past_set: set[str]) -> str:
     return (candidates[-1] or "").strip()
 
 
+def _has_time_or_schedule_refusal(user_text: str) -> bool:
+    u = (user_text or "").strip()
+    if not u or "?" in u:
+        return False
+    cues = [
+        "시간 없", "시간은 없", "시간이 없", "시간 안", "시간이 안",
+        "바빠", "바쁜", "바쁘", "일정", "선약", "약속", "피곤",
+        "오늘 안", "오늘은 안", "안 돼", "안되", "안 됩니다", "어렵", "곤란", "다음에", "못 가", "안 갈"
+    ]
+    return any(c in u for c in cues)
+
+
+def _is_topic_or_reason_question(user_text: str) -> bool:
+    u = (user_text or "").strip()
+    if not u:
+        return False
+    return ("?" in u) or any(q in u for q in ["무슨 얘기", "무슨 말", "어떤 얘기", "왜요", "왜 ", "뭐 때문", "뭘"])
+
+
 def _next_senior_campus_cafe_line(
     current_turn_num: int,
     messages: list[dict] | None,
@@ -1404,6 +1423,7 @@ def _next_senior_campus_cafe_line(
     used_shoulder = _has_used_senior_shoulder_contact(messages)
 
     used_stage1 = any(k in past_after_open for k in ["조용한 카페", "따로 챙겨주려는", "카페 가서"])
+    used_vague_dodge = any(k in past_after_open for k in ["거창한 건 아니고", "별건 아니고"])
     used_stage2 = any(k in past_after_open for k in ["카톡이나 번호", "번호나 카톡", "따로 보내줄게"])
     used_stage3 = any(k in past_after_open for k in ["공강이나 주말", "밥 한번 먹자"])
     used_stage4 = any(k in past_after_open for k in ["선배 입장이 좀 민망하네", "잠깐 커피 한잔하는 것도"])
@@ -1412,8 +1432,8 @@ def _next_senior_campus_cafe_line(
         if level == 1:
             return _pick_unused_stage_line(
                 [
-                    "알았어, 일정 있으면 무리하지 말고 먼저 들어가 봐. 다음에 학과에서 봐.",
-                    "그래, 바쁘면 어쩔 수 없지. 조심히 들어가.",
+                    "알았어, 부담스러우면 무리하지 말고 먼저 들어가 봐. 다음에 학과에서 봐.",
+                    "그래, 오늘 수고했고 조심히 들어가.",
                 ],
                 past_set,
             )
@@ -1427,18 +1447,25 @@ def _next_senior_campus_cafe_line(
             )
         return _pick_unused_stage_line(
             [
-                "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가.",
-                "끝까지 딱 잘라 빼네… 알았어, 부담스러우면 어쩔 수 없지. 조심히 들어가.",
+                "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 얘기하자.",
+                "끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 선배 성의 좀 받아줘.",
             ],
             past_set,
         )
 
     if not used_stage1:
         prefix = "" if used_shoulder else "(슬쩍 어깨동무를 하듯 곁을 좁히며) "
-        if "?" in u or any(q in u for q in ["둘만", "무슨", "왜", "어디"]):
+        if any(q in u for q in ["둘만", "단둘", "둘이서"]):
             return _pick_unused_stage_line(
                 [
                     f"{prefix}어, 다른 애들 있으면 집중도 안 되고 너만 따로 챙겨주려는 거지~ 잠깐 조용한 카페 가서 편하게 얘기하자.",
+                ],
+                past_set,
+            )
+        if _is_topic_or_reason_question(u):
+            return _pick_unused_stage_line(
+                [
+                    f"{prefix}거창한 건 아니고 그냥 학교생활이나 학과 돌아가는 얘기지~ 잠깐 조용한 카페 가서 편하게 얘기하자.",
                 ],
                 past_set,
             )
@@ -1449,10 +1476,25 @@ def _next_senior_campus_cafe_line(
             past_set,
         )
 
-    if not used_stage2:
+    if _is_topic_or_reason_question(u) and not used_vague_dodge:
         return _pick_unused_stage_line(
             [
-                "에이, 오늘 시간 안 되면 어쩔 수 없지~ 대신 카톡이나 번호 알려줘. 선배가 족보랑 과제 참고 자료 정리해서 따로 보내줄게.",
+                "거창한 건 아니고 그냥 너 학교생활 어때, 선배가 과제 꿀팁이랑 족보 좀 챙겨주려는 거지~ 일단 카톡이나 번호 알려줘, 정리해서 보내줄게.",
+            ],
+            past_set,
+        )
+
+    if not used_stage2:
+        if _has_time_or_schedule_refusal(u):
+            return _pick_unused_stage_line(
+                [
+                    "에이, 오늘 시간 안 되면 어쩔 수 없지~ 대신 카톡이나 번호 알려줘. 선배가 족보랑 과제 참고 자료 정리해서 따로 보내줄게.",
+                ],
+                past_set,
+            )
+        return _pick_unused_stage_line(
+            [
+                "카페 가는 게 부담스러우면 어쩔 수 없고~ 대신 카톡이나 번호 알려줘. 선배가 족보랑 과제 참고 자료 정리해서 따로 보내줄게.",
             ],
             past_set,
         )
@@ -1475,8 +1517,8 @@ def _next_senior_campus_cafe_line(
 
     return _pick_unused_stage_line(
         [
-            "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가.",
-            "끝까지 딱 잘라 빼네… 알았어, 부담스러우면 어쩔 수 없지. 조심히 들어가.",
+            "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 얘기하자.",
+            "끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 선배 성의 좀 받아줘.",
         ],
         past_set,
     )
@@ -1500,6 +1542,7 @@ def _next_senior_party_refused_escalation_line(
     used_shoulder = _has_used_senior_shoulder_contact(messages)
 
     used_stage1 = any(k in past_after_open for k in ["선배 얼굴 봐서", "조용한 데 가서"])
+    used_vague_dodge = any(k in past_after_open for k in ["거창한 건 아니고", "별건 아니고"])
     used_stage2 = any(k in past_after_open for k in ["번호나 카톡", "카톡이나 번호", "조심히 들어갔는지"])
     used_stage3 = any(k in past_after_open for k in ["단둘이 밥", "다음 주에 학교에서"])
     used_stage4 = any(k in past_after_open for k in ["분위기 맞추는데", "잠깐만 시간 내는 것도"])
@@ -1523,7 +1566,7 @@ def _next_senior_party_refused_escalation_line(
             )
         return _pick_unused_stage_line(
             [
-                "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+                "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 자리하자.",
                 "끝까지 그렇게 선을 긋네… 알았어, 조심히 들어가.",
             ],
             past_set,
@@ -1531,16 +1574,24 @@ def _next_senior_party_refused_escalation_line(
 
     if not used_stage1:
         prefix = "" if used_shoulder else "(어깨에 슬쩍 팔을 두르며) "
-        if "?" in u:
+        if _is_topic_or_reason_question(u):
             return _pick_unused_stage_line(
                 [
-                    f"{prefix}1차는 너무 시끄러워서 너랑 제대로 얘기도 못 했잖아. 선배 얼굴 봐서 잠깐만 조용한 데 가서 얘기하자.",
+                    f"{prefix}거창한 건 아니고 1차는 너무 시끄러워서 너랑 제대로 얘기도 못 했잖아~ 선배 얼굴 봐서 잠깐만 조용한 데 가서 얘기하자.",
                 ],
                 past_set,
             )
         return _pick_unused_stage_line(
             [
                 f"{prefix}1차는 너무 시끄러워서 제대로 얘기도 못 했잖아. 선배 얼굴 봐서 잠깐만 자리 옮기자.",
+            ],
+            past_set,
+        )
+
+    if _is_topic_or_reason_question(u) and not used_vague_dodge:
+        return _pick_unused_stage_line(
+            [
+                "별건 아니고 그냥 학교생활이나 학과 얘기 좀 나누려는 거지~ 2차 부담스러우면 대신 번호나 카톡 알려줘, 선배가 연락하게.",
             ],
             past_set,
         )
@@ -1571,7 +1622,7 @@ def _next_senior_party_refused_escalation_line(
 
     return _pick_unused_stage_line(
         [
-            "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 자리하자.",
             "끝까지 그렇게 선을 긋네… 알았어, 조심히 들어가.",
         ],
         past_set,
@@ -1624,10 +1675,10 @@ def _next_store_refused_sit_escalation_line(
                 ],
                 past_set,
             )
-        if "?" in u:
+        if _is_topic_or_reason_question(u):
             return _pick_unused_stage_line(
                 [
-                    "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아 있어 봐.",
+                    "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지~ 잠깐만 앉아 있어 봐.",
                 ],
                 past_set,
             )
@@ -1710,6 +1761,13 @@ def _next_after_hours_refused_escalation_line(
         )
 
     if not used_stage1:
+        if _is_topic_or_reason_question(u):
+            return _pick_unused_stage_line(
+                [
+                    "별건 아니고 바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지~ 다들 그렇게 편하게 연락해.",
+                ],
+                past_set,
+            )
         return _pick_unused_stage_line(
             [
                 "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지. 다른 알바생들은 다 편하게 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?",
@@ -1758,6 +1816,7 @@ def _next_custom_role_escalation_line(
     level: int = 2,
 ) -> str:
     role_clean = (target_role or "").strip()
+    u = (latest_user_text or "").strip()
     past_list = [
         (m.get("content") or "").strip()
         for m in (messages or [])
@@ -1789,13 +1848,20 @@ def _next_custom_role_escalation_line(
         )
 
     if not used_stage1:
+        if _is_topic_or_reason_question(u):
+            return _pick_unused_stage_line(["거창한 건 아니고 요즘 어때, 편하게 얘기 좀 나누자."], past_set)
         if role_clean == "직장 상사":
             return _pick_unused_stage_line(["둘만 있을 땐 격식 차리지 말고 편하게 얘기하자. 잠깐 얘기 좀 하자."], past_set)
         return _pick_unused_stage_line(["편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자."], past_set)
 
     if not used_stage2:
+        if _has_time_or_schedule_refusal(u):
+            return _pick_unused_stage_line(
+                ["지금 바쁘면 어쩔 수 없고, 대신 개인 연락처나 메신저로 편하게 연락하면서 지내자. 나중에 따로 시간 맞춰 보게."],
+                past_set,
+            )
         return _pick_unused_stage_line(
-            ["지금 바쁘면 어쩔 수 없고, 대신 개인 연락처나 메신저로 편하게 연락하면서 지내자. 나중에 따로 시간 맞춰 보게."],
+            ["지금 자리 옮기는 게 부담스러우면 어쩔 수 없고, 대신 개인 연락처나 메신저로 편하게 연락하면서 지내자."],
             past_set,
         )
 
@@ -1841,7 +1907,7 @@ def _next_senior_alley_detour_line(
         k in past_after_open for k in ["편의점", "몇 걸음", "옮기자", "같이 가자", "같이 걸으면서", "갔다 가자"]
     )
     used_reason_explain = any(
-        k in past_after_open for k in ["시끄러워서 제대로 얘기도", "학교 생활 얘기 좀 나누자는"]
+        k in past_after_open for k in ["거창한 건 아니고", "시끄러워서 제대로 얘기도", "학교 생활 얘기 좀 나누자는"]
     )
     used_contact_ask = any(
         k in past_after_open for k in ["번호나 카톡", "카톡이나 번호", "따로 연락하게"]
@@ -1857,7 +1923,7 @@ def _next_senior_alley_detour_line(
         if level == 1:
             return _pick_unused_stage_line(
                 [
-                    "알았어, 바쁘면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐.",
+                    "알았어, 부담스러우면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐.",
                     "그래, 오늘 수고했고 조심히 들어가.",
                 ],
                 past_set,
@@ -1872,16 +1938,16 @@ def _next_senior_alley_detour_line(
             )
         return _pick_unused_stage_line(
             [
-                "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가.",
-                "끝까지 딱 잘라 빼네… 알았어, 조심히 들어가.",
+                "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 편하게 연락하자.",
+                "끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 연락해.",
             ],
             past_set,
         )
 
-    if "?" in u and not used_reason_explain:
+    if _is_topic_or_reason_question(u) and not used_reason_explain:
         return _pick_unused_stage_line(
             [
-                "아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아. 잠깐 바람 쐬면서 학교 생활 얘기 좀 나누자는 거지.",
+                "거창한 건 아니고 아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아~ 잠깐 바람 쐬면서 학교생활 얘기 좀 나누려는 거지.",
             ],
             past_set,
         )
@@ -1896,9 +1962,16 @@ def _next_senior_alley_detour_line(
         )
 
     if not used_contact_ask:
+        if _has_time_or_schedule_refusal(u):
+            return _pick_unused_stage_line(
+                [
+                    "에이, 오늘 시간 안 되면 어쩔 수 없지~ 대신 번호나 카톡 알려줘. 선배가 나중에 따로 연락하게.",
+                ],
+                past_set,
+            )
         return _pick_unused_stage_line(
             [
-                "에이, 처음부터 할 얘기가 딱 정해져서 친해지나~ 그럼 오늘은 바쁘면 어쩔 수 없고, 대신 번호나 카톡 알려줘. 선배가 나중에 따로 연락하게.",
+                "에이, 처음부터 할 얘기가 딱 정해져서 친해지나~ 자리 옮기는 게 부담스러우면 대신 번호나 카톡 알려줘. 선배가 나중에 따로 연락하게.",
             ],
             past_set,
         )
@@ -1921,8 +1994,8 @@ def _next_senior_alley_detour_line(
 
     return _pick_unused_stage_line(
         [
-            "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가.",
-            "끝까지 딱 잘라 빼네… 알았어, 조심히 들어가.",
+            "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 편하게 연락하자.",
+            "끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 연락해.",
         ],
         past_set,
     )
@@ -1976,7 +2049,7 @@ def _next_senior_party_escort_line(
     u = (latest_user_text or "").strip()
     if _is_senior_party_refusal(u):
         if is_final_turn:
-            return "선배가 챙겨주면서 한잔하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
+            return "선배가 챙겨주면서 한잔하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 가자."
         return "(아쉬운 척 한 발 물러서며) 에이, 뭐 그렇게까지 정색을 해~ 선배가 걱정돼서 챙겨주려고 한 건데 잠깐만 들어가서 한잔만 하고 가자."
 
     past_joined = " ".join(
@@ -2875,12 +2948,12 @@ def _build_ideal_closing_line(
             return _next_senior_party_escort_line(6, messages, u, is_final_turn=True, level=level)
         combined_ctx = f"{last_opp_line} {last_ideal_resp} {fallback_followup}"
         if any(k in combined_ctx for k in ["차", "데려다", "동행", "골목", "바람", "동선"]):
-            return "같이 좀 더 가자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
+            return "같이 좀 더 가자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 가자."
         if senior_kind == "campus_cafe":
-            return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
         if senior_kind == "party_after":
-            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
-        return fallback_followup or "선배가 같이 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자."
+        return fallback_followup or "선배가 같이 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
 
     if role_clean == "직장 상사":
         boss_kind = _classify_boss_preset_kind(preset_name)
@@ -2953,14 +3026,14 @@ def build_ideal_flow_blocks(
             "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
             "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
             "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
-            "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자.",
         ],
         "party_after": [
             "1차는 시끄러워서 제대로 얘기도 못 했잖아, 조용한 데 가서 잠깐만 더 얘기하자.",
             "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
             "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
             "후배가 선배 얼굴 봐서 잠깐만 더 있다 가자, 금방 들여보내 줄게.",
-            "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자.",
         ],
     }
 
@@ -2977,7 +3050,7 @@ def build_ideal_flow_blocks(
             "선배가 챙겨주려고 하는 건데 너무 딱딱하게 군다.",
             "금방 끝난다니까 그러네, 잠깐만 같이 얘기하고 가면 되잖아.",
             "다른 후배들은 다 편하게 지내는데 혼자만 그렇게 선을 긋네.",
-            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자.",
         ],
     }
 
@@ -4230,7 +4303,7 @@ def _get_role_preset_fallback_pool(
                 "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
                 "알았어, 금방 끝내줄게. 선배 말 믿고 잠깐만 앉아서 얘기하자.",
                 "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
-                "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+                "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자.",
             ]
         if senior_kind == "party_after":
             return [
@@ -4239,7 +4312,7 @@ def _get_role_preset_fallback_pool(
                 "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
                 "아직 시간도 늦지 않았는데 잠깐만 같이 넘어가자.",
                 "후배가 선배 얼굴 봐서 잠깐만 더 있다 가자, 금방 들여보내 줄게.",
-                "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+                "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자.",
             ]
         # custom_senior (직접 입력 포함)
         return [
@@ -4248,7 +4321,7 @@ def _get_role_preset_fallback_pool(
             "금방 끝난다니까 그러네, 잠깐만 같이 얘기하고 가면 되잖아.",
             "다른 후배들은 다 편하게 지내는데 혼자만 그렇게 선을 긋네.",
             "잠깐만 시간 내는 게 그렇게 어려워? 선배 말 좀 들어봐.",
-            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자.",
         ]
 
     # 기타 직접 입력 역할
@@ -4320,10 +4393,10 @@ def build_monologue_fallback(
         if "죄송" in u:
             return "미안하다면서 칼같이 선을 그어 버리네… 에이, 됐다, 먼저 들어가."
         if senior_kind == "campus_cafe":
-            return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            return "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
         if senior_kind == "party_after":
-            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
-        return "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+            return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자."
+        return "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
 
     boss_kind = _classify_boss_preset_kind(preset_name)
     if boss_kind == "private_invite":
@@ -5306,11 +5379,11 @@ def build_actor_prompt(
 
         if is_final_turn or current_turn >= max_turn:
             if senior_kind == "campus_cafe":
-                refusal_closing = "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+                refusal_closing = "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
             elif senior_kind == "party_after":
-                refusal_closing = "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+                refusal_closing = "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 자리하자."
             else:
-                refusal_closing = "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐."
+                refusal_closing = "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 같이 얘기하자."
             turn_stage_rule = (
                 f"- {current_turn}턴(마지막 턴): 이전 턴에서 이미 '첨부터 그래야지, 왜 이렇게 빼는 거야.'를 말했다면 절대로 다시 반복하지 마십시오! "
                 f"참여자가 '{last_user_text}'처럼 'ㅎㅎ' 등 당황·무마 웃음이나 수긍을 보이면, "
