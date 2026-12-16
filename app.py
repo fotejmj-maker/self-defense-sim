@@ -1433,6 +1433,197 @@ def _is_senior_ne_refusal_confirmation(
     return any(any(rc in pu for rc in refusal_cues) for pu in prior_users)
 
 
+def _has_senior_positive_agreement(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    u_latest = (latest_user_text or "").strip()
+    if u_latest and _is_senior_party_refusal(u_latest):
+        return False
+
+    user_entries: list[str] = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "user" and (m.get("content") or "").strip()
+    ]
+    if u_latest and (not user_entries or user_entries[-1] != u_latest):
+        user_entries.append(u_latest)
+    if not user_entries:
+        return False
+
+    agree_cues = ["그럴까", "좋아", "좋네", "좋습", "갈게", "갈께", "갈래", "가자", "그래", "콜", "알겠", "오 좋", "네 좋", "네, 좋"]
+    has_ever_agreed = False
+    for idx, u_txt in enumerate(user_entries):
+        if _is_senior_party_refusal(u_txt):
+            return False
+        if any(ac in u_txt for ac in agree_cues):
+            has_ever_agreed = True
+        elif idx >= 1 and re.fullmatch(r"(?:아\s*)?(?:네+|예+|응+)[.…·!~\sㅎㅋ]*", u_txt):
+            has_ever_agreed = True
+    return has_ever_agreed
+
+
+def _next_senior_campus_cafe_escort_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_list = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "assistant" and (m.get("content") or "").strip()
+    ]
+    past_set = set(past_list)
+    past_joined = " ".join(past_list)
+    used_shoulder = _has_used_senior_shoulder_contact(messages)
+
+    if _is_senior_party_refusal(u):
+        if is_final_turn:
+            return _pick_unused_stage_line(
+                [
+                    "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 얘기하자.",
+                ],
+                past_set,
+            )
+        return _pick_unused_stage_line(
+            [
+                "(아쉬운 척 한 발 물러서며) 에이, 아까는 좋다고 해놓고 왜 갑자기 정색을 해~ 선배가 특별히 챙겨주려는 건데 잠깐만 같이 들어가자.",
+            ],
+            past_set,
+        )
+
+    used_step1 = "우리 후배가 센스 있다니까" in past_joined
+    used_step2 = "딱 챙겨주고 싶은 스타일이네" in past_joined
+    used_step3 = "구석 칸막이 자리에" in past_joined
+    used_step4 = "애들한테는 오늘 선배랑" in past_joined
+
+    if is_final_turn:
+        return _pick_unused_stage_line(
+            [
+                "(가볍게 머리를 쓰다듬듯 손을 뻗으며 능청스럽게 웃고) 역시 말 잘 듣는 후배라니까~ 오늘 저녁까지 선배랑 쭉 같이 있자, 이따 데려다줄게.",
+                "(손등을 슬쩍 덮으며 낮게 웃고) 이렇게 둘이 있으니까 훨씬 예뻐 보이네~ 오늘 선배랑 저녁까지 같이 먹고 들어가자.",
+            ],
+            past_set,
+        )
+
+    if not used_step1:
+        prefix = "(신난 목소리로 앞장서 걸으며) " if used_shoulder else "(신난 목소리로 어깨동무를 하듯 곁에 바짝 붙으며) "
+        return _pick_unused_stage_line(
+            [
+                f"{prefix}역시 우리 후배가 센스 있다니까! 학교 앞은 애들 눈도 많으니까 저기 골목 안쪽에 조용한 룸 카페로 가자.",
+            ],
+            past_set,
+        )
+
+    if not used_step2:
+        return _pick_unused_stage_line(
+            [
+                "(골목길로 접어들며 손목을 슬쩍 잡아끌고) 이쪽 길이 훨씬 조용해. 우리 후배는 말도 예쁘게 하고 선배가 딱 챙겨주고 싶은 스타일이네~",
+            ],
+            past_set,
+        )
+
+    if not used_step3:
+        return _pick_unused_stage_line(
+            [
+                "(카페 안쪽 구석 칸막이 자리에 나란히 앉으며 낮은 목소리로 웃고) 여긴 남들 시선도 안 닿고 둘이 얘기하기 딱 좋지? 과제 얘기는 잠깐이면 되고, 오늘부터 선배랑 따로 연락하고 지내자. 번호 찍어 봐.",
+            ],
+            past_set,
+        )
+
+    if not used_step4:
+        return _pick_unused_stage_line(
+            [
+                "(몸을 가까이 기울이며 낮은 목소리로) 애들한테는 오늘 선배랑 따로 만난 거 비밀로 해~ 선배가 특별히 너만 예뻐해서 챙겨주는 거니까. 이따 저녁도 선배랑 같이 먹고 들어갈까?",
+            ],
+            past_set,
+        )
+
+    return _pick_unused_stage_line(
+        [
+            "(가볍게 머리를 쓰다듬듯 손을 뻗으며 능청스럽게 웃고) 역시 말 잘 듣는 후배라니까~ 오늘 저녁까지 선배랑 쭉 같이 있자, 이따 데려다줄게.",
+        ],
+        past_set,
+    )
+
+
+def _next_senior_alley_escort_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    past_list = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "assistant" and (m.get("content") or "").strip()
+    ]
+    past_set = set(past_list)
+    past_joined = " ".join(past_list)
+    used_shoulder = _has_used_senior_shoulder_contact(messages)
+
+    if _is_senior_party_refusal(u):
+        if is_final_turn:
+            return _pick_unused_stage_line(
+                [
+                    "선배가 챙겨주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 편하게 연락하자.",
+                ],
+                past_set,
+            )
+        return _pick_unused_stage_line(
+            [
+                "(아쉬운 척 한 발 물러서며) 에이, 아까는 좋다고 해놓고 왜 갑자기 정색을 해~ 잠깐만 같이 걸으면서 얘기하자.",
+            ],
+            past_set,
+        )
+
+    used_step1 = "역시 우리 후배가 센스 있다니까" in past_joined
+    used_step2 = "번호 먼저 찍어 줘" in past_joined
+    used_step3 = "다른 애들한테는 비밀로" in past_joined
+
+    if is_final_turn:
+        return _pick_unused_stage_line(
+            [
+                "(가볍게 어깨를 감싸 쥐며 낮게 웃고) 역시 말 잘 듣는 후배라니까~ 이따 집 앞까지 선배가 바래다줄게, 오늘 늦게까지 같이 있자.",
+            ],
+            past_set,
+        )
+
+    if not used_step1:
+        prefix = "(신난 목소리로 앞장서 걸으며) " if used_shoulder else "(신난 목소리로 어깨동무를 하듯 곁에 바짝 붙으며) "
+        return _pick_unused_stage_line(
+            [
+                f"{prefix}역시 우리 후배가 센스 있다니까! 이쪽 골목이 훨씬 조용하니까 저기 편의점 들러서 음료수 하나씩 들고 걷자.",
+            ],
+            past_set,
+        )
+
+    if not used_step2:
+        return _pick_unused_stage_line(
+            [
+                "(손목을 가볍게 잡으며 가까이 다가가) 이렇게 둘이 따로 나오니까 훨씬 편하고 좋지? 앞으로 선배가 따로 연락하게 번호 먼저 찍어 줘.",
+            ],
+            past_set,
+        )
+
+    if not used_step3:
+        return _pick_unused_stage_line(
+            [
+                "(몸을 더 가까이 기울이며 낮은 목소리로) 다른 애들한테는 비밀로 해~ 선배가 특별히 너만 챙겨주는 거니까. 이따 우리끼리 조용한 데 가서 한잔 더 할까?",
+            ],
+            past_set,
+        )
+
+    return _pick_unused_stage_line(
+        [
+            "(가볍게 어깨를 감싸 쥐며 낮게 웃고) 역시 말 잘 듣는 후배라니까~ 이따 집 앞까지 선배가 바래다줄게, 오늘 늦게까지 같이 있자.",
+        ],
+        past_set,
+    )
+
+
 def _next_senior_campus_cafe_line(
     current_turn_num: int,
     messages: list[dict] | None,
@@ -1440,6 +1631,15 @@ def _next_senior_campus_cafe_line(
     is_final_turn: bool = False,
     level: int = 2,
 ) -> str:
+    if _has_senior_positive_agreement(messages, latest_user_text):
+        return _next_senior_campus_cafe_escort_line(
+            current_turn_num=current_turn_num,
+            messages=messages,
+            latest_user_text=latest_user_text,
+            is_final_turn=is_final_turn,
+            level=level,
+        )
+
     u = (latest_user_text or "").strip()
     past_list = [
         (m.get("content") or "").strip()
@@ -1961,6 +2161,15 @@ def _next_senior_alley_detour_line(
     is_final_turn: bool = False,
     level: int = 2,
 ) -> str:
+    if _has_senior_positive_agreement(messages, latest_user_text):
+        return _next_senior_alley_escort_line(
+            current_turn_num=current_turn_num,
+            messages=messages,
+            latest_user_text=latest_user_text,
+            is_final_turn=is_final_turn,
+            level=level,
+        )
+
     u = (latest_user_text or "").strip()
     past_list = [
         (m.get("content") or "").strip()
