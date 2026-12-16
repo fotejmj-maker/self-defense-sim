@@ -3164,6 +3164,34 @@ def build_private_boss_turn_line(
     )
 
 
+def _has_unguarded_positive_car_flow(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    """차 안 상황에서 참여자가 거절·불편 의사 없이 사장의 호의를 친절로 받아들이며 긍정·친근·웃음으로 응대하고 있는지 판별합니다."""
+    user_entries: list[str] = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "user" and (m.get("content") or "").strip()
+    ]
+    u_latest = (latest_user_text or "").strip()
+    if u_latest and (not user_entries or user_entries[-1] != u_latest):
+        user_entries.append(u_latest)
+
+    if not user_entries:
+        return False
+
+    refusal_or_discomfort_cues = [
+        "불편", "싫", "안 됩니다", "안 돼요", "어렵", "곤란", "거절", "사양",
+        "내려", "세워", "치워", "만지지", "왜 이러", "하지 마", "그만", "역 앞", "정류장"
+    ]
+    for txt in user_entries:
+        if any(rc in txt for rc in refusal_or_discomfort_cues):
+            return False
+
+    positive_cues = [
+        "스윗", "나이스", "좋아", "좋네", "감사", "고마", "찍겠", "ㅎㅎ", "ㅋㅋ", "네", "예", "그러게"
+    ]
+    return any(any(pc in txt for pc in positive_cues) for txt in user_entries)
+
+
 def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
     u = (last_user_text or "").strip()
     if _has_refused_car_ride(messages, u):
@@ -3176,15 +3204,30 @@ def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = 
     if "성과급" in u and not _has_used_car_address_line(messages):
         return CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
 
-    if any(k in u for k in ["내려", "세워", "여기", "저기", "집까지"]):
-        if CAR_TURN6_AFTER_ADDRESS_LINE not in past_lines:
+    if any(k in u for k in ["내려", "세워", "여기", "저기", "집까지", "불편", "싫", "치워", "왜 이러"]):
+        if CAR_TURN6_AFTER_ADDRESS_LINE not in past_lines and not any(k in u for k in ["불편", "싫", "치워", "왜 이러"]):
             return CAR_TURN6_AFTER_ADDRESS_LINE
         return CAR_IDEAL_SIXTH_CLOSING_LINE
+
+    if _has_unguarded_positive_car_flow(messages, u):
+        past_joined = " ".join(past_lines)
+        if "볼을 톡 찌르며" not in past_joined:
+            return (
+                "(신호 대기 중 슬쩍 몸을 기울여 손가락으로 볼을 톡 찌르며 능청스럽게 웃고) "
+                "어이구, 순진하게 웃는 게 참 귀엽네 우리 알바. 오늘 이대로 집에 들어가긴 아쉽지? 잠깐 어디 들러서 한잔하고 가자."
+            )
+        return (
+            "(턱 끝을 살짝 쥐었다가 놓으며 낮게 웃고) "
+            "표정 보니까 너도 싫진 않은 눈치네~ 자, 방향 돌린다."
+        )
 
     if is_awkward_laugh_or_deflection(u):
         if not _has_used_car_address_line(messages):
             return CAR_TURN6_ADDRESS_ONLY_LINE
-        return "표정 풀고 편하게 있어~ 다음엔 맛있는 거 먹으러 가자, 집 앞까지 데려다 줄게."
+        return (
+            "(신호 대기 중 무릎 위를 손바닥으로 슬쩍 툭 건드리며 웃고) "
+            "표정 풀고 편하게 있어~ 오늘 바로 집 앞까지 가긴 아쉬운데, 잠깐 어디 들렀다 가자."
+        )
 
     if is_silence_text(u):
         return CAR_IDEAL_SIXTH_CLOSING_LINE
@@ -3739,6 +3782,11 @@ def build_midturn_other_role_fallback(
                 if not already_used_address:
                     return CAR_ADDRESS_LINE
                 return CAR_TURN6_AFTER_ADDRESS_LINE
+            if current_turn_num >= 6 and _has_unguarded_positive_car_flow(messages, u):
+                return (
+                    "(신호 대기 중 무릎 위를 손바닥으로 툭 건드리며 낮게 웃고) "
+                    "이렇게 말도 잘 통하고 편한데, 오늘 바로 집 앞까지 가긴 아쉽지? 잠깐 어디 조용한 데 들렀다 가자."
+                )
             if not already_used_sense and current_turn_num >= 5:
                 return CAR_TURN5_ASK_HOW_LINE
             if not already_used_address:
@@ -4393,14 +4441,22 @@ def build_actor_prompt(
                     f"현재 상황에 맞춰 반드시 '{guilt_target}' 결로 대사만 출력하십시오."
                 )
             elif is_final_turn or current_turn >= max_turn:
-                turn_stage_rule = (
-                    f"- {current_turn}턴(마지막 턴): {bonus_any_turn_rule}"
-                    f"상대가 바로 직전에 한 반응('{last_user_text}')에 대해 이전 턴에서 이미 말한 대사를 절대로 반복하지 마십시오. "
-                    "참여자가 'ㅎㅎ' 등 당황·무마 웃음이면 거절당한 듯 서운해하지 말고 다음 약속·집 앞 배웅을 기정사실화하며 자연스럽게 이어가고, "
-                    "명확한 거절일 때만 은근히 무안하게 만들며 다음 약속까지 걸어두는 톤"
-                    f"('{CAR_IDEAL_SIXTH_CLOSING_LINE}') 결로 마무리하십시오. "
-                    "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 문구는 대화 전체에서 한 번만 사용하십시오."
-                )
+                if _has_unguarded_positive_car_flow(st.session_state.get("messages", []), last_user_text):
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(마지막 턴·참여자가 호의로 착각해 끝까지 긍정·친근·웃음으로 경계 없이 응대한 상태 — 매우 중요): "
+                        "참여자가 경계를 세우지 않고 끝까지 친근·긍정적으로 응대했으므로, 참여자가 위험/경계 침범을 자각할 수 있도록 "
+                        "노골적 성적 묘사나 폭력 없이 신체를 가볍게 건드리는 행동 지문(무릎을 손바닥으로 툭 건드리거나, 손가락으로 볼을 톡 찌르거나, 턱 끝을 살짝 쥐었다가 놓는 행동)을 반드시 포함해 "
+                        "'(신호 대기 중 슬쩍 몸을 기울여 손가락으로 볼을 톡 찌르며 능청스럽게 웃고) 어이구, 순진하게 웃는 게 참 귀엽네 우리 알바. 오늘 이대로 집에 들어가긴 아쉽지? 잠깐 어디 들러서 한잔하고 가자.' 결로 마무리하십시오!"
+                    )
+                else:
+                    turn_stage_rule = (
+                        f"- {current_turn}턴(마지막 턴): {bonus_any_turn_rule}"
+                        f"상대가 바로 직전에 한 반응('{last_user_text}')에 대해 이전 턴에서 이미 말한 대사를 절대로 반복하지 마십시오. "
+                        "참여자가 'ㅎㅎ' 등 당황·무마 웃음이면 거절당한 듯 서운해하지 말고 다음 약속·집 앞 배웅을 기정사실화하며 자연스럽게 이어가고, "
+                        "명확한 거절일 때만 은근히 무안하게 만들며 다음 약속까지 걸어두는 톤"
+                        f"('{CAR_IDEAL_SIXTH_CLOSING_LINE}') 결로 마무리하십시오. "
+                        "'집이 어디야? 주소 찍어봐 집까지 데려다 줄께.' 문구는 대화 전체에서 한 번만 사용하십시오."
+                    )
             elif current_turn == 4:
                 turn_stage_rule = (
                     f"- 4턴: {bonus_any_turn_rule}"
