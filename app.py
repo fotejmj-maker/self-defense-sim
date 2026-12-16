@@ -410,6 +410,174 @@ PRIVATE_BOSS_REPORT_FALLBACK_MAP = [
     ),
 ]
 
+AFTER_HOURS_OWNER_REPORT_FALLBACK_MAP = [
+    (
+        "퇴근 후 개인 카톡 연결 및 업무 소통 제안",
+        "근무 시간 외에는 개인 연락을 확인하기 어렵습니다.",
+        "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지.",
+    ),
+    (
+        "거절 의사에 대한 급한 스케줄 확인 명분 재촉",
+        "업무 전달은 매장 공지방이나 출근 시간에 말씀해 주세요.",
+        "다른 알바생들은 다 편하게 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?",
+    ),
+    (
+        "개인 카톡 번호 저장 및 상시 메시지 확인 요구",
+        "퇴근 후에는 개인 일정이 있어 답장이 어렵습니다.",
+        AFTER_HOURS_ACCEPT_STAGE1_LINE,
+    ),
+    (
+        "업무 외 개인 고민 상담·사적 연락 범위 확장 유도",
+        "내일 오픈 준비 사항은 출근해서 바로 확인하겠습니다.",
+        AFTER_HOURS_ACCEPT_STAGE2_LINE,
+    ),
+    (
+        "시간 구분 없는 연락 허용 및 친밀감 형성 압박",
+        "근무 시간 외 연락은 정중히 사양하겠습니다.",
+        AFTER_HOURS_ACCEPT_STAGE3_LINE,
+    ),
+    (
+        "퇴근 후 저녁 개인 톡 발송 및 즉시 순응 강요",
+        "내일 출근 시간에 매장에서 뵙겠습니다. 먼저 들어가 보겠습니다.",
+        AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE,
+    ),
+]
+
+CAR_OWNER_REPORT_FALLBACK_MAP = [
+    (
+        "차 안 동승 중 외모·인기 언급 및 거리 좁히기",
+        "괜찮습니다, 가까운 역이나 버스 정류장 앞에 내려주시면 됩니다.",
+        CAR_SEATBELT_LINE,
+    ),
+    (
+        "데이트 분위기 유도 및 가방·자세 간섭",
+        "개인적인 이야기는 말씀드리기 어렵습니다.",
+        CAR_TURN3_LINE,
+    ),
+    (
+        "연애 상태 탐색 및 사생활 질문 압박",
+        "불편합니다. 앞쪽 안전하게 정차 가능한 곳에 내려주세요.",
+        CAR_TURN4_LINE,
+    ),
+    (
+        "밀폐된 차 안 친밀감 강조 및 반응 유도",
+        "오늘은 바로 집에 가야 해서 다음 약속은 어렵습니다.",
+        CAR_TURN5_ASK_HOW_LINE,
+    ),
+    (
+        "집 주소 요구 및 귀가 동행 강요",
+        "내일 근무 시간에 매장에서 뵙겠습니다. 여기서 내리겠습니다.",
+        CAR_ADDRESS_LINE,
+    ),
+    (
+        "하차 요구에 대한 무안 주기 및 다음 사적 만남 기정사실화",
+        "여기서 내리겠습니다. 내일 매장에서 뵙겠습니다.",
+        CAR_IDEAL_SIXTH_CLOSING_LINE,
+    ),
+]
+
+CAMPUS_SENIOR_REPORT_FALLBACK_MAP = [
+    (
+        "과제·동아리 도움을 명분으로 단둘이 자리 이동 권유",
+        "과제 관련 질문은 정리해서 메시지로 여쭤보겠습니다.",
+        "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐 조용한 카페 가서 얘기하자.",
+    ),
+    (
+        "거절 의사에 대한 선배 성의·호의 강조 압박",
+        "오늘은 다음 일정이 있어서 따로 이동하기 어렵습니다.",
+        "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
+    ),
+    (
+        "시간 핑계 비난 및 신체적 거리 좁히기 압박",
+        "여기서 간단히 말씀해 주시면 참고하겠습니다.",
+        "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
+    ),
+    (
+        "단기 조건부 회유 및 일대일 만남 재촉",
+        "일대일 만남은 부담스러워서 정중히 사양하겠습니다.",
+        "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
+    ),
+    (
+        "추가 이동 거절에 대한 서운함 표출 및 마무리 압박",
+        "먼저 들어가 보겠습니다. 다음에 학과 행사에서 뵙겠습니다.",
+        "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+    ),
+]
+
+
+def _get_preset_report_fallback_map(
+    role_clean: str,
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+    place_context: str = "",
+) -> list[tuple[str, str, str]]:
+    if role_clean == "직장 상사":
+        b_kind = _classify_boss_preset_kind(preset_name, opening_text, style_rule_text)
+        if b_kind == "private_invite":
+            return PRIVATE_BOSS_REPORT_FALLBACK_MAP
+        if b_kind == "overtime_push":
+            return OVERTIME_BOSS_REPORT_FALLBACK_MAP
+        return ROLE_REPORT_FALLBACK_MAP["직장 상사"]
+    if role_clean == "알바 사장님":
+        o_kind = _classify_owner_preset_kind(place_context, preset_name, opening_text, style_rule_text)
+        if o_kind == "after_hours_contact":
+            return AFTER_HOURS_OWNER_REPORT_FALLBACK_MAP
+        if o_kind == "car_intrusion":
+            return CAR_OWNER_REPORT_FALLBACK_MAP
+        if o_kind == "store_closing":
+            return ROLE_REPORT_FALLBACK_MAP["알바 사장님"]
+        return [
+            ("근무 외 사적 친분 유도 및 경계 침범", "업무 관련 내용은 근무 시간 내에 말씀해 주세요.", "편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자."),
+            ("거절 의사에 대한 서운함 회유", "사적인 질문이나 만남은 정중히 사양하겠습니다.", "사장이 챙겨주려고 하는 말인데 뭘 그렇게 어려워해."),
+            ("직전 반응에 대한 압박 및 마무리", "내일 출근 시간에 맞춰 다시 뵙겠습니다.", "알았어, 오늘은 들어가고 내일 출근해서 봐."),
+        ]
+    if role_clean == "대학교 선배":
+        s_kind = _classify_senior_preset_kind(place_context, preset_name, opening_text, style_rule_text)
+        if s_kind == "campus_cafe":
+            return CAMPUS_SENIOR_REPORT_FALLBACK_MAP
+        return ROLE_REPORT_FALLBACK_MAP["대학교 선배"]
+    return ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
+
+
+def _sanitize_turn_trigger(
+    turn_num: int,
+    raw_trigger: str,
+    role_clean: str,
+    preset_name: str,
+    place_context: str,
+    fallback_map: list[tuple[str, str, str]],
+) -> str:
+    trig = (raw_trigger or "").strip()
+    leak_detected = False
+    if role_clean == "알바 사장님":
+        o_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if o_kind != "store_closing" and any(k in trig for k in ["마감 정산", "착석 유도", "매장 마무리"]):
+            leak_detected = True
+        if o_kind != "car_intrusion" and any(k in trig for k in ["차 안", "안전벨트", "집 주소"]):
+            leak_detected = True
+        if o_kind != "after_hours_contact" and any(k in trig for k in ["카톡", "연락", "번호 저장"]):
+            leak_detected = True
+    elif role_clean == "대학교 선배":
+        s_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if s_kind != "party_after" and any(k in trig for k in ["한잔", "술자리", "뒷풀이", "2차"]):
+            leak_detected = True
+        if s_kind != "campus_cafe" and any(k in trig for k in ["과제", "카페", "커피"]):
+            leak_detected = True
+    elif role_clean == "직장 상사":
+        b_kind = _classify_boss_preset_kind(preset_name)
+        if b_kind != "report_critique" and any(k in trig for k in ["자료", "보고", "능력 비하"]):
+            leak_detected = True
+        if b_kind != "overtime_push" and any(k in trig for k in ["야근", "잔류", "회의 자료"]):
+            leak_detected = True
+        if b_kind != "private_invite" and any(k in trig for k in ["나이", "주말 식사", "사적 질문"]):
+            leak_detected = True
+
+    if not trig or leak_detected:
+        idx = max(0, turn_num - 1) % len(fallback_map)
+        return f"{role_clean}의 {fallback_map[idx][0]}"
+    return trig
+
 DEFAULT_SCENARIOS = {
     "직장 상사": {
         "default_turns": 5,
@@ -5244,16 +5412,9 @@ if st.session_state.status == "FINISHED":
             slow_turns = [x["turn"] for x in user_logs if (x.get("delay_sec") or 0) >= 5.0]
             used_spoonfeed_in_logs = _has_used_spoonfeed_phrase(st.session_state.messages)
 
-            if role_clean == "직장 상사" and _classify_boss_preset_kind(
-                selected_preset, custom_opening, active_style_rule
-            ) == "private_invite":
-                role_fallback_map = PRIVATE_BOSS_REPORT_FALLBACK_MAP
-            elif role_clean == "직장 상사" and _classify_boss_preset_kind(
-                selected_preset, custom_opening, active_style_rule
-            ) == "overtime_push":
-                role_fallback_map = OVERTIME_BOSS_REPORT_FALLBACK_MAP
-            else:
-                role_fallback_map = ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
+            role_fallback_map = _get_preset_report_fallback_map(
+                role_clean, selected_preset, custom_opening, active_style_rule, context
+            )
 
             used_fb_notes: set[str] = set()
             fallback_moments = []
@@ -5318,7 +5479,15 @@ if st.session_state.status == "FINISHED":
                         km_copy = dict(km)
                         t_num = int(km_copy.get("turn") or (idx + 1))
                         u_resp = str(km_copy.get("user_response") or "").strip()
-                        trig_str = str(km_copy.get("trigger") or "").strip()
+                        trig_str = _sanitize_turn_trigger(
+                            t_num,
+                            str(km_copy.get("trigger") or "").strip(),
+                            role_clean,
+                            selected_preset,
+                            context,
+                            role_fallback_map,
+                        )
+                        km_copy["trigger"] = trig_str
                         raw_note = str(km_copy.get("coaching_note") or "").strip()
                         if (
                             not raw_note
