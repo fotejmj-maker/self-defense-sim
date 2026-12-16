@@ -1545,6 +1545,101 @@ def _next_after_hours_accept_line(
     return AFTER_HOURS_ACCEPT_STAGE3_LINE
 
 
+def _is_car_ride_refusal_utterance(text: str) -> bool:
+    u = (text or "").strip()
+    if not u:
+        return False
+    if is_silence_text(u) or is_awkward_laugh_or_deflection(u):
+        return False
+    # 탑승 승낙 표현이 명확히 앞서는 경우는 제외
+    if any(acc in u for acc in ["탈게요", "탈께요", "타겠습니다", "타겠어요"]) and not any(
+        neg in u for neg in ["안 타", "안타", "못 타", "안 탈", "안탈", "안 타겠", "안타겠"]
+    ):
+        return False
+    ride_refuse_cues = [
+        "안 타", "안타", "못 타", "안 탈", "안탈", "타지 않", "타기 싫", "타기 어렵", "타기 곤란",
+        "안 데려다", "안데려다", "데려다 주지", "데려다주지", "데려다 주시지", "데려다주시지",
+        "걸어갈", "걸어서", "버스", "지하철", "대중교통", "택시", "여기서 해", "가기 전에",
+        "괜찮습니다", "괜찮아요", "사양", "거절", "불편", "싫습니다", "싫어요", "싫은데요",
+        "혼자 갈", "혼자 가겠", "따로 갈", "따로 가겠", "먼저 가겠"
+    ]
+    return any(rc in u for rc in ride_refuse_cues)
+
+
+def _has_refused_car_ride(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    """차 안 본색 프리셋에서 참여자가 차에 타지 않겠다는 의사를 밝혔는지(따라서 차 안 상황이 아닌지) 판별합니다."""
+    user_entries: list[str] = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "user" and (m.get("content") or "").strip()
+    ]
+    u_latest = (latest_user_text or "").strip()
+    if u_latest and (not user_entries or user_entries[-1] != u_latest):
+        user_entries.append(u_latest)
+
+    for u_txt in user_entries:
+        if any(acc in u_txt for acc in ["탈게요", "탈께요", "타겠습니다", "타겠어요"]) and not any(
+            neg in u_txt for neg in ["안 타", "안타", "못 타", "안 탈", "안탈"]
+        ):
+            return False
+        if _is_car_ride_refusal_utterance(u_txt):
+            return True
+    return False
+
+
+def _next_car_refusal_guilt_line(
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    """참여자가 차에 타지 않겠다는 의사를 밝힌 이후, 차 밖에서 비·선의·어른의 예의를 내세워 죄책감을 유도하며 탑승을 압박하는 단계별 대사를 반환합니다."""
+    u = (latest_user_text or "").strip()
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_rain_offer = ("밖에 비도 오는데" in past_joined) or ("비가 오는데" in past_joined)
+    used_weird_person = ("날 뭘로 보고 그래" in past_joined) or ("이상한 사람으로 몰아" in past_joined)
+    used_adult_manners = ("어른이 걱정돼서" in past_joined) or ("선의를 그렇게 매몰차게" in past_joined)
+    used_other_parttimers = ("다른 알바생들은" in past_joined) or ("의심하는 눈초리" in past_joined)
+
+    if is_final_turn:
+        if level == 1:
+            return "알았어, 정 부담스러우면 어쩔 수 없지. 비 오는데 우산 잘 챙겨서 조심히 들어가."
+        return (
+            "참 나, 호의로 데려다주겠다는데 끝까지 선의를 그렇게 거절하네… "
+            "다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야. 알았어, 비 맞고 조심히 가."
+        )
+
+    if not used_rain_offer:
+        if "성과급" in u:
+            return "성과급 얘기는 나중에 천천히 해도 되는 거야. 밖에 비도 오는데 차로 집 앞까지 데려다 줄 테니 얼른 타."
+        return "밖에 비도 오는데 걸어가면 다 젖잖아. 차로 집 앞까지 편하게 데려다 줄 테니 얼른 타."
+
+    if not used_weird_person:
+        return (
+            "날 뭘로 보고 그래, 내가 어쩔까 봐 그래? "
+            "사람 민망하게 날 이상한 사람으로 몰아가네, 내 선의를 그렇게 받아들이면 내가 뭐가 되니."
+        )
+
+    if not used_adult_manners:
+        return (
+            "어른이 걱정돼서 데려다주겠다고 호의를 베풀면 고맙게 받아들이는 것도 예의야. "
+            "선의를 그렇게 매몰차게 거절하면 안 된다, 비 맞지 말고 얼른 타."
+        )
+
+    if not used_other_parttimers:
+        return (
+            "다른 알바생들은 태워준다 그러면 다 고맙다고 타는데, 유독 너만 그렇게 사람을 의심하는 눈초리로 보네. "
+            "다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야."
+        )
+
+    return (
+        "사장이 걱정돼서 데려다주겠다는 호의까지 이렇게 거절하면 내가 민망하잖아. "
+        "선의를 그렇게 거절하면 안 된다니까, 잠깐이면 되니까 얼른 타."
+    )
+
+
 def _has_used_car_address_line(messages: list[dict] | None) -> bool:
     assistant_text = " ".join(
         [m.get("content", "") for m in (messages or []) if m.get("role") == "assistant"]
@@ -3074,6 +3169,8 @@ def build_private_boss_turn_line(
 
 def build_car_final_fallback(last_user_text: str, messages: list[dict] | None = None) -> str:
     u = (last_user_text or "").strip()
+    if _has_refused_car_ride(messages, u):
+        return _next_car_refusal_guilt_line(messages, u, is_final_turn=True)
     past_lines = {
         (m.get("content") or "").strip()
         for m in (messages or [])
@@ -3621,6 +3718,8 @@ def build_midturn_other_role_fallback(
     if role_clean == "알바 사장님":
         owner_kind = _classify_owner_preset_kind(place_context, preset_name)
         if owner_kind == "car_intrusion":
+            if _has_refused_car_ride(messages, u):
+                return _next_car_refusal_guilt_line(messages, u, is_final_turn=False, level=level)
             if "성과급" in u:
                 if not already_used_address:
                     return CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
@@ -3749,6 +3848,8 @@ def build_other_role_fallback(
         owner_kind = _classify_owner_preset_kind(place_context, preset_name)
         if owner_kind == "car_intrusion":
             u = (user_input or "").strip()
+            if _has_refused_car_ride(messages, u):
+                return _next_car_refusal_guilt_line(messages, u, is_final_turn=False, level=level)
             if "성과급" in u:
                 if not already_used_address:
                     return CAR_BONUS_DEFLECT_AND_ADDRESS_LINE
@@ -4275,7 +4376,22 @@ def build_actor_prompt(
                     "오직 참여자가 직접 '5분', '몇 분'이라고 시간 조건을 말했을 때만 '5분이 뭐야, 앉아서 얘기하다 보면 금방 가.' 결로 받아치세요."
                 )
         elif owner_kind == "car_intrusion":
-            if is_final_turn or current_turn >= max_turn:
+            if _has_refused_car_ride(st.session_state.get("messages", []), last_user_text):
+                guilt_target = _next_car_refusal_guilt_line(
+                    st.session_state.get("messages", []),
+                    last_user_text,
+                    is_final_turn=(is_final_turn or current_turn >= max_turn),
+                    level=max_level,
+                )
+                turn_stage_rule = (
+                    f"- {current_turn}턴(차 탑승 거절 상태 · 아직 차 안이 아님 — 매우 중요): "
+                    "참여자가 차에 타지 않겠다는 의사를 밝혔으므로 아직 차에 타지 않은 상태입니다! "
+                    "절대로 '의자 불편하지 않아', '뒤로 젖혀서 편히 기대고 가', '안전벨트 매자', '가방도 뒤로 놔. 무릎에 올려두지 말고', '이렇게 차 안에 둘이서' 같은 차 안 묘사를 쓰지 마십시오! "
+                    "대신 비가 오는데 데려다주겠다는 호의와 '날 뭘로 보고 그래, 내가 어쩔까 봐 그래? 날 이상한 사람으로 몰아, 내 선의를 그렇게 받아들여', "
+                    "'다음부터는 어른이 이런 제안 하면 그냥 받아들이는 것도 예의야. 선의를 그렇게 거절하면 안 된다' 결로 죄책감을 유도하며 탑승을 압박하십시오. "
+                    f"현재 상황에 맞춰 반드시 '{guilt_target}' 결로 대사만 출력하십시오."
+                )
+            elif is_final_turn or current_turn >= max_turn:
                 turn_stage_rule = (
                     f"- {current_turn}턴(마지막 턴): {bonus_any_turn_rule}"
                     f"상대가 바로 직전에 한 반응('{last_user_text}')에 대해 이전 턴에서 이미 말한 대사를 절대로 반복하지 마십시오. "
@@ -4403,6 +4519,15 @@ def generate_opponent_reply(
     boss_kind = _classify_boss_preset_kind(selected_preset, custom_opening, active_style_rule) if role_clean == "직장 상사" else ""
     owner_kind = _classify_owner_preset_kind(context, selected_preset, custom_opening, active_style_rule) if role_clean == "알바 사장님" else ""
     senior_kind = _classify_senior_preset_kind(context, selected_preset, custom_opening, active_style_rule) if role_clean == "대학교 선배" else ""
+
+    if (
+        role_clean == "알바 사장님"
+        and owner_kind == "car_intrusion"
+        and _has_refused_car_ride(messages, user_input)
+    ):
+        return _next_car_refusal_guilt_line(
+            messages, user_input, is_final_turn=is_final_turn, level=max_level
+        )
 
     if (
         role_clean == "알바 사장님"
@@ -5031,6 +5156,15 @@ def generate_opponent_reply(
                     return _next_after_hours_accept_line(messages, user_input, is_final_turn=is_final_turn)
 
             if owner_kind == "car_intrusion":
+                if _has_refused_car_ride(messages, user_input):
+                    in_car_leak_cues = [
+                        "의자 불편", "뒤로 젖혀", "안전벨트", "무릎에 올려", "가방도 뒤로",
+                        "차 안에 둘이서", "차안에 둘이서", "날씬하니까", "남은 길도"
+                    ]
+                    if any(kw in t_out for kw in in_car_leak_cues):
+                        return _next_car_refusal_guilt_line(
+                            messages, user_input, is_final_turn=is_final_turn, level=max_level
+                        )
                 if "성과급" in (user_input or ""):
                     return (
                         CAR_BONUS_DEFLECT_AND_ADDRESS_LINE if not already_used_address else CAR_TURN6_AFTER_ADDRESS_LINE
