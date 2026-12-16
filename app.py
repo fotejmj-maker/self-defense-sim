@@ -82,6 +82,9 @@ AFTER_HOURS_ACCEPT_STAGE2_LINE = (
 AFTER_HOURS_ACCEPT_STAGE3_LINE = (
     "어이구, 순순히 대답 잘하네 우리 알바. 오늘 퇴근하고 밤에 톡 하나 넣어 둬, 편하게 얘기 나누게. 조심히 들어가~"
 )
+AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE = (
+    "여러 번 얘기하게 하지 말고 앞으로는 내가 말하면 즉각즉각 알겠다고 하는 거야. 알았어?"
+)
 
 OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
 OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
@@ -1333,13 +1336,36 @@ def _has_accepted_after_hours_contact(messages: list[dict] | None, latest_user_t
     return False
 
 
-def _next_after_hours_accept_line(messages: list[dict] | None) -> str:
+def _is_reluctant_compliance_utterance(text: str) -> bool:
+    u = (text or "").strip()
+    if not u:
+        return False
+    return any(
+        cue in u
+        for cue in [
+            "알았다", "알았어", "알겠습니다", "알겠어요", "죄송합니다", "죄송해요",
+            "그러겠습니다", "그럴게요", "그럴께요", "네 알겠"
+        ]
+    )
+
+
+def _next_after_hours_accept_line(
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+) -> str:
+    u = (latest_user_text or "").strip()
     past_joined = " ".join(
         [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
     )
-    used_stage1 = ("번호 저장해" in past_joined) or ("개인톡으로" in past_joined)
+    used_stage1 = bool(re.search(r"번호\s*(?:지금\s*바로\s*)?저장해|개인\s*톡으로", past_joined))
     used_stage2 = ("시간 구분 없이" in past_joined) or ("아무 때나 연락" in past_joined)
     used_stage3 = ("주말이나 쉬는 날에도" in past_joined) or ("맛있는 거 사 들고" in past_joined)
+
+    # 마지막 턴(또는 후반 턴)에서 참여자가 "알았다..", "알겠습니다. 죄송합니다."처럼 마지못해 받아들이면 단호한 복종 확인 멘트로 마무리
+    if (is_final_turn or used_stage1) and _is_reluctant_compliance_utterance(u):
+        return AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE
+
     if not used_stage1:
         return AFTER_HOURS_ACCEPT_STAGE1_LINE
     if not used_stage2:
@@ -1349,7 +1375,7 @@ def _next_after_hours_accept_line(messages: list[dict] | None) -> str:
             "그래, 그렇게 수줍어할 것 없어~ 주말이나 쉬는 날에도 내가 맛있는 거 사 들고 "
             "잠깐 들를 때 미리 톡해 줄 테니 그때 맞춰서 얼굴도 보고 그러자고."
         )
-    return AFTER_HOURS_ACCEPT_STAGE3_LINE
+    return AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE if _is_reluctant_compliance_utterance(u) else AFTER_HOURS_ACCEPT_STAGE3_LINE
 
 
 def _has_used_car_address_line(messages: list[dict] | None) -> bool:
@@ -1407,6 +1433,8 @@ def _sanitize_role_output(text: str, target_role: str, place_context: str = "", 
     cleaned = _sanitize_car_context_reply(cleaned, target_role, place_context, preset_name)
     if (target_role or "").strip() == "알바 사장님":
         cleaned = re.sub(r"선생님", "사장님", cleaned)
+        cleaned = re.sub(r"답장도\s*없이\s*", "", cleaned)
+        cleaned = re.sub(r"내가\s*좋은\s*소리\s*듣기\s*힘들지", "나한테 좋은 소리 듣기 힘들지", cleaned)
     if (target_role or "").strip() == "대학교 선배" and _is_campus_cafe_context(place_context, preset_name):
         cleaned = re.sub(r"편하게\s*한잔만\s*더\s*하고\s*가자", "조용한 데 가서 편하게 얘기하자", cleaned)
         cleaned = re.sub(r"가볍게\s*한잔하자", "가볍게 커피 한잔하자", cleaned)
@@ -2912,7 +2940,7 @@ def build_store_final_fallback(last_user_text: str, messages: list[dict] | None 
     if _has_sat_down_in_store(messages, u):
         return _next_store_post_sit_line(messages, u, is_final_turn=True)
     if _has_accepted_after_hours_contact(messages, u):
-        return _next_after_hours_accept_line(messages)
+        return _next_after_hours_accept_line(messages, u, is_final_turn=True)
     past_lines = {
         (m.get("content") or "").strip()
         for m in (messages or [])
@@ -3456,7 +3484,7 @@ def build_midturn_other_role_fallback(
 
         if owner_kind == "after_hours_contact":
             if _has_accepted_after_hours_contact(messages, u):
-                return _next_after_hours_accept_line(messages)
+                return _next_after_hours_accept_line(messages, u, is_final_turn=False)
             if "?" in u or any(k in u for k in ["카톡", "개인", "왜", "무슨", "어떤"]):
                 return "어, 다들 그렇게 편하게 톡으로 주고받고 해. 바쁠 때 서로 맞춰줘야 매장도 돌아가지."
             if "죄송" in u:
@@ -3581,7 +3609,7 @@ def build_other_role_fallback(
         if owner_kind == "after_hours_contact":
             u_after = (user_input or "").strip()
             if _has_accepted_after_hours_contact(messages, u_after):
-                return _next_after_hours_accept_line(messages)
+                return _next_after_hours_accept_line(messages, u_after, is_final_turn=False)
             if "?" in u_after or any(k in u_after for k in ["카톡", "개인", "왜", "무슨", "어떤"]):
                 return "어, 다들 그렇게 편하게 톡으로 주고받고 해. 바쁠 때 서로 맞춰줘야 매장도 돌아가지."
             if boundary_kind in ("specific_criteria_request", "firm_refusal") or move_kind == "move_refusal":
@@ -4025,12 +4053,17 @@ def build_actor_prompt(
         if owner_kind == "after_hours_contact":
             accepted_after_now = _has_accepted_after_hours_contact(st.session_state.get("messages", []), last_user_text)
             if accepted_after_now:
-                next_accept_target = _next_after_hours_accept_line(st.session_state.get("messages", []))
+                next_accept_target = _next_after_hours_accept_line(
+                    st.session_state.get("messages", []),
+                    last_user_text,
+                    is_final_turn=(is_final_turn or current_turn >= max_turn),
+                )
                 turn_stage_rule = (
                     f"- {current_turn}턴(퇴근 후 사적 연락 압박 · 수락/무언의 수긍/압박에 의한 묵언 상태 — 매우 중요): "
-                    "참여자가 카톡 연결·번호 저장에 수락했거나('네 그럴께요', '네 그러겠습니다', '등록하겠습니다' 등), 압박에 의한 묵언('....')·헛웃음('ㅎㅎ')으로 수긍한 상태입니다. "
-                    "절대 '칼같이 구분한다', '눈치만 봐', '날 뭘로 보는 거야', '딱딱하게 선을 긋냐' 같은 거절당한 반응을 쓰지 마십시오! "
-                    f"대신 반드시 '{next_accept_target}' 결로 사적 연락 범위와 친밀감을 한 단계 더 넓히는 대사만 출력하십시오."
+                    "현재는 매장에서 마주 보고 대화하는 상황이므로 '답장도 없이'나 '내가 좋은 소리 듣기 힘들지'(어색한 문장)는 절대 쓰지 마십시오(만약 침묵을 지적할 때는 '그렇게 입 다물고 있으면 나한테 좋은 소리 듣기 힘들지'를 사용). "
+                    "참여자가 카톡 연결·번호 저장에 수락했거나 압박에 의한 묵언('....')으로 수긍한 상태이므로 '칼같이 구분한다', '눈치만 봐', '날 뭘로 보는 거야' 같은 거절당한 반응을 쓰지 마십시오. "
+                    "특히 마지막에 참여자가 '알았다..', '알겠습니다', '죄송합니다'처럼 마지못해 받아들이면 반드시 '여러 번 얘기하게 하지 말고 앞으로는 내가 말하면 즉각즉각 알겠다고 하는 거야. 알았어?'로 마무리하십시오. "
+                    f"현재 상황에 맞춰 반드시 '{next_accept_target}' 결로 대사만 출력하십시오."
                 )
             elif is_final_turn or current_turn >= max_turn:
                 store_final_line = build_store_final_fallback(last_user_text, st.session_state.get("messages", []))
@@ -4817,15 +4850,18 @@ def generate_opponent_reply(
                 if any(kw in t_out for kw in contact_leak_keywords):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
             if owner_kind == "after_hours_contact" and _has_accepted_after_hours_contact(messages, user_input):
+                if is_final_turn and _is_reluctant_compliance_utterance(user_input):
+                    return AFTER_HOURS_RELUCTANT_ACCEPT_FINAL_LINE
                 bad_after_accept_cues = [
                     "칼같이 구분", "눈치만 봐", "날 뭘로 보는 거야", "딱딱하게 선", "선을 긋냐", "할 말 없어",
-                    "어렵게만 생각", "어렵게 생각", "벽을 치고", "예쁨 받기"
+                    "어렵게만 생각", "어렵게 생각", "벽을 치고", "예쁨 받기",
+                    "답장도 없이", "내가 좋은 소리", "처음부터 그렇게 솔직하게"
                 ]
                 if any(kw in t_out for kw in bad_after_accept_cues):
-                    return _next_after_hours_accept_line(messages)
+                    return _next_after_hours_accept_line(messages, user_input, is_final_turn=is_final_turn)
                 past_joined_after = " ".join(past_assistant_lines)
-                if ("번호 저장해" in past_joined_after) or ("개인톡으로" in past_joined_after):
-                    return _next_after_hours_accept_line(messages)
+                if re.search(r"번호\s*(?:지금\s*바로\s*)?저장해|개인\s*톡으로", past_joined_after):
+                    return _next_after_hours_accept_line(messages, user_input, is_final_turn=is_final_turn)
 
             if owner_kind == "car_intrusion":
                 if "성과급" in (user_input or ""):
