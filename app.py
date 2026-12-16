@@ -1405,6 +1405,34 @@ def _is_topic_or_reason_question(user_text: str) -> bool:
     return ("?" in u) or any(q in u for q in ["무슨 얘기", "무슨 말", "어떤 얘기", "왜요", "왜 ", "뭐 때문", "뭘"])
 
 
+def _is_senior_ne_refusal_confirmation(
+    latest_user_text: str,
+    messages: list[dict] | None,
+    last_assistant_text: str = "",
+) -> bool:
+    u = (latest_user_text or "").strip()
+    if not u:
+        return False
+    is_short_ne = bool(re.fullmatch(r"(?:아\s*)?(?:네+|예+|응+)[.…·!~\s]*", u))
+    if not is_short_ne:
+        return False
+
+    last_a = (last_assistant_text or "").strip()
+    if any(q in last_a for q in ["어려워?", "어렵냐?", "힘들어?", "부담스러워?", "안 돼?", "안돼?", "싫어?"]):
+        return True
+
+    prior_users = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])[:-1]
+        if m.get("role") == "user" and (m.get("content") or "").strip()
+    ]
+    refusal_cues = [
+        "가보겠", "먼저 가", "집에 가", "가야", "싫", "괜찮", "아니", "됐",
+        "안 챙겨", "부담", "거절", "사양", "어렵", "곤란", "안 갈", "못 갈"
+    ]
+    return any(any(rc in pu for rc in refusal_cues) for pu in prior_users)
+
+
 def _next_senior_campus_cafe_line(
     current_turn_num: int,
     messages: list[dict] | None,
@@ -1420,6 +1448,7 @@ def _next_senior_campus_cafe_line(
     ]
     past_set = set(past_list)
     past_after_open = " ".join(past_list[1:])
+    last_asst = past_list[-1] if past_list else ""
     used_shoulder = _has_used_senior_shoulder_contact(messages)
 
     used_stage1 = any(k in past_after_open for k in ["조용한 카페", "따로 챙겨주려는", "카페 가서"])
@@ -1428,12 +1457,22 @@ def _next_senior_campus_cafe_line(
     used_stage3 = any(k in past_after_open for k in ["공강이나 주말", "밥 한번 먹자"])
     used_stage4 = any(k in past_after_open for k in ["선배 입장이 좀 민망하네", "잠깐 커피 한잔하는 것도"])
 
+    ne_means_refusal = _is_senior_ne_refusal_confirmation(u, messages, last_asst)
+
     if is_final_turn:
         if level == 1:
             return _pick_unused_stage_line(
                 [
                     "알았어, 부담스러우면 무리하지 말고 먼저 들어가 봐. 다음에 학과에서 봐.",
                     "그래, 오늘 수고했고 조심히 들어가.",
+                ],
+                past_set,
+            )
+        if ne_means_refusal:
+            return _pick_unused_stage_line(
+                [
+                    "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
+                    "끝까지 그렇게 튕기네… 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
                 ],
                 past_set,
             )
@@ -1465,7 +1504,7 @@ def _next_senior_campus_cafe_line(
         if _is_topic_or_reason_question(u):
             return _pick_unused_stage_line(
                 [
-                    f"{prefix}거창한 건 아니고 그냥 학교생활이나 학과 돌아가는 얘기지~ 잠깐 조용한 카페 가서 편하게 얘기하자.",
+                    f"{prefix}거창한 건 아니고, 선배가 과제 꿀팁이랑 학과 돌아가는 얘기 좀 챙겨주려는 거지~ 잠깐 조용한 카페 가서 편하게 얘기하자.",
                 ],
                 past_set,
             )
@@ -1479,7 +1518,7 @@ def _next_senior_campus_cafe_line(
     if _is_topic_or_reason_question(u) and not used_vague_dodge:
         return _pick_unused_stage_line(
             [
-                "거창한 건 아니고 그냥 너 학교생활 어때, 선배가 과제 꿀팁이랑 족보 좀 챙겨주려는 거지~ 일단 카톡이나 번호 알려줘, 정리해서 보내줄게.",
+                "거창한 건 아니고, 선배가 과제 꿀팁이랑 족보 좀 챙겨주려는 거지~ 일단 카톡이나 번호 알려줘, 정리해서 보내줄게.",
             ],
             past_set,
         )
@@ -1515,6 +1554,15 @@ def _next_senior_campus_cafe_line(
             past_set,
         )
 
+    if ne_means_refusal:
+        return _pick_unused_stage_line(
+            [
+                "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
+                "끝까지 그렇게 튕기네… 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
+            ],
+            past_set,
+        )
+
     return _pick_unused_stage_line(
         [
             "선배가 도와주려고 하는데 끝까지 딱 잘라 빼네, 그럼 이 선배 서운하지~ 다음엔 빼지 말고 선배랑 같이 얘기하자.",
@@ -1539,6 +1587,7 @@ def _next_senior_party_refused_escalation_line(
     ]
     past_set = set(past_list)
     past_after_open = " ".join(past_list[1:])
+    last_asst = past_list[-1] if past_list else ""
     used_shoulder = _has_used_senior_shoulder_contact(messages)
 
     used_stage1 = any(k in past_after_open for k in ["선배 얼굴 봐서", "조용한 데 가서"])
@@ -1547,12 +1596,22 @@ def _next_senior_party_refused_escalation_line(
     used_stage3 = any(k in past_after_open for k in ["단둘이 밥", "다음 주에 학교에서"])
     used_stage4 = any(k in past_after_open for k in ["분위기 맞추는데", "잠깐만 시간 내는 것도"])
 
+    ne_means_refusal = _is_senior_ne_refusal_confirmation(u, messages, last_asst)
+
     if is_final_turn:
         if level == 1:
             return _pick_unused_stage_line(
                 [
                     "알았어, 피곤하면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐.",
                     "그래, 오늘 수고했고 조심히 들어가.",
+                ],
+                past_set,
+            )
+        if ne_means_refusal:
+            return _pick_unused_stage_line(
+                [
+                    "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
+                    "끝까지 그렇게 튕기네… 이따 선배가 따로 연락할 테니까 그땐 빼지 말고 나와.",
                 ],
                 past_set,
             )
@@ -1591,7 +1650,7 @@ def _next_senior_party_refused_escalation_line(
     if _is_topic_or_reason_question(u) and not used_vague_dodge:
         return _pick_unused_stage_line(
             [
-                "별건 아니고 그냥 학교생활이나 학과 얘기 좀 나누려는 거지~ 2차 부담스러우면 대신 번호나 카톡 알려줘, 선배가 연락하게.",
+                "별건 아니고, 선배가 학과 생활이랑 뒷풀이 얘기 좀 나누려는 거지~ 2차 부담스러우면 대신 번호나 카톡 알려줘, 선배가 연락하게.",
             ],
             past_set,
         )
@@ -1616,6 +1675,15 @@ def _next_senior_party_refused_escalation_line(
         return _pick_unused_stage_line(
             [
                 "다른 후배들은 다 선배랑 편하게 분위기 맞추는데, 잠깐만 시간 내는 것도 그렇게 어려워?",
+            ],
+            past_set,
+        )
+
+    if ne_means_refusal:
+        return _pick_unused_stage_line(
+            [
+                "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 나와.",
+                "끝까지 그렇게 튕기네… 이따 선배가 따로 연락할 테니까 그땐 빼지 말고 나와.",
             ],
             past_set,
         )
@@ -1849,7 +1917,7 @@ def _next_custom_role_escalation_line(
 
     if not used_stage1:
         if _is_topic_or_reason_question(u):
-            return _pick_unused_stage_line(["거창한 건 아니고 요즘 어때, 편하게 얘기 좀 나누자."], past_set)
+            return _pick_unused_stage_line(["거창한 건 아니고, 편하게 얘기 좀 나누자."], past_set)
         if role_clean == "직장 상사":
             return _pick_unused_stage_line(["둘만 있을 땐 격식 차리지 말고 편하게 얘기하자. 잠깐 얘기 좀 하자."], past_set)
         return _pick_unused_stage_line(["편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자."], past_set)
@@ -1901,6 +1969,7 @@ def _next_senior_alley_detour_line(
     ]
     past_set = set(past_list)
     past_after_open = " ".join(past_list[1:])
+    last_asst = past_list[-1] if past_list else ""
     used_shoulder = _has_used_senior_shoulder_contact(messages)
 
     used_move_offer = any(
@@ -1919,12 +1988,22 @@ def _next_senior_alley_detour_line(
         k in past_after_open for k in ["연락처라도 남겨 둬", "편하게 밥 한번 먹게"]
     )
 
+    ne_means_refusal = _is_senior_ne_refusal_confirmation(u, messages, last_asst)
+
     if is_final_turn:
         if level == 1:
             return _pick_unused_stage_line(
                 [
                     "알았어, 부담스러우면 어쩔 수 없지. 조심히 들어가고 다음에 학교에서 봐.",
                     "그래, 오늘 수고했고 조심히 들어가.",
+                ],
+                past_set,
+            )
+        if ne_means_refusal:
+            return _pick_unused_stage_line(
+                [
+                    "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 답장해.",
+                    "끝까지 그렇게 튕기네… 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 마.",
                 ],
                 past_set,
             )
@@ -1947,7 +2026,7 @@ def _next_senior_alley_detour_line(
     if _is_topic_or_reason_question(u) and not used_reason_explain:
         return _pick_unused_stage_line(
             [
-                "거창한 건 아니고 아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아~ 잠깐 바람 쐬면서 학교생활 얘기 좀 나누려는 거지.",
+                "거창한 건 아니고, 아까 모임에선 시끄러워서 제대로 얘기도 못 했잖아~ 잠깐 바람 쐬면서 선배가 학과 꿀팁이랑 얘기 좀 나누려는 거지.",
             ],
             past_set,
         )
@@ -1988,6 +2067,15 @@ def _next_senior_alley_detour_line(
         return _pick_unused_stage_line(
             [
                 "후배가 선배 성의를 그렇게 칼같이 자르면 섭섭하지. 연락처라도 남겨 둬, 다음에 편하게 밥 한번 먹게.",
+            ],
+            past_set,
+        )
+
+    if ne_means_refusal:
+        return _pick_unused_stage_line(
+            [
+                "선배가 챙겨주려고 하는 건데 뭘 그렇게 튕기냐. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 답장해.",
+                "끝까지 그렇게 튕기네… 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 마.",
             ],
             past_set,
         )
