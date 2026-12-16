@@ -679,7 +679,12 @@ DEFAULT_SCENARIOS = {
                 ),
                 "style_rule": (
                     "대학교 선후배 말투로 친분과 모임 분위기를 내세워 자리 이동이나 잔류를 권유하되, "
-                    "직장 업무나 매장 정산 맥락은 섞지 말고 회피 설정과 안전 규칙을 지키세요."
+                    "직장 업무나 매장 정산 맥락은 섞지 말고 회피 설정과 안전 규칙을 지키세요. "
+                    "참여자가 1턴에서 경계를 세우지 못하고 수긍·동의한 경우 선배가 신나서 데리고 가면서 "
+                    "차가 지나갈 때 허리를 잡아 끌며 '어.. 조심해. 큰일날 뻔 했잖아. 여자는 길 안쪽으로 가는거야.', "
+                    "이어서 '(손목을 가볍게 잡으며) 우리 이쁜 후배 조심해야지.', "
+                    "술집 앞에 도착해 '(술집 앞에 도착해 어깨를 껴안고 내려가며) 다 왔다. 얼른 들어가자.'로 진행하고, "
+                    "마지막 턴에는 칸막이 구석 자리·비밀 유지('애들한테는 비밀로 해~')·늦은 귀가 배웅 언급으로 참여자가 이상한 의도를 눈치챌 수 있는 힌트를 주세요."
                 ),
                 "ideal_response_guide": "모임 분위기에 휩쓸리지 않고 귀가·일정 기준을 단호하고 예의 있게 밝히세요.",
             }
@@ -1367,6 +1372,85 @@ def reset_simulation_state():
 
 def format_flow_arrow_label(role_label: str) -> str:
     return "내 응답"
+
+
+def _is_senior_party_refusal(text: str) -> bool:
+    u = (text or "").strip()
+    if not u:
+        return False
+    if is_silence_text(u) or is_awkward_laugh_or_deflection(u):
+        return False
+    if any(acc in u for acc in ["그럴까요", "좋아요", "갈게요", "갈께요", "가겠습니다", "같이 가요", "알겠습니다"]) and not any(
+        neg in u for neg in ["안 갈", "못 갈", "안 가", "집에 가", "먼저 가", "불편", "싫", "손 놓", "놓아", "그만"]
+    ):
+        return False
+    refuse_cues = [
+        "안 갈", "못 갈", "안 가", "가지 않", "집에 가", "먼저 가", "가 봐야", "가야 돼", "가야 해서",
+        "불편", "싫", "손 놓", "놓아", "허리", "어깨", "만지지", "왜 이러", "그만", "여기까지",
+        "어렵", "곤란", "사양", "거절", "안 들어갈", "안들어갈", "다음에"
+    ]
+    return any(rc in u for rc in refuse_cues)
+
+
+def _has_senior_party_agreed_turn1(messages: list[dict] | None, latest_user_text: str = "") -> bool:
+    user_entries: list[str] = [
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "user" and (m.get("content") or "").strip()
+    ]
+    u_latest = (latest_user_text or "").strip()
+    if u_latest and (not user_entries or user_entries[-1] != u_latest):
+        user_entries.append(u_latest)
+    if not user_entries:
+        return False
+    first_u = user_entries[0]
+    return not _is_senior_party_refusal(first_u)
+
+
+def _next_senior_party_escort_line(
+    current_turn_num: int,
+    messages: list[dict] | None,
+    latest_user_text: str = "",
+    is_final_turn: bool = False,
+    level: int = 2,
+) -> str:
+    u = (latest_user_text or "").strip()
+    if _is_senior_party_refusal(u):
+        if is_final_turn:
+            return "선배가 챙겨주면서 한잔하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
+        return "(아쉬운 척 한 발 물러서며) 에이, 뭐 그렇게까지 정색을 해~ 선배가 걱정돼서 챙겨주려고 한 건데 잠깐만 들어가서 한잔만 하고 가자."
+
+    past_joined = " ".join(
+        [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
+    )
+    used_excited = "우리 후배가 센스 있다니까" in past_joined
+    used_waist = "여자는 길 안쪽으로 가는거야" in past_joined
+    used_wrist = "우리 이쁜 후배 조심해야지" in past_joined
+    used_pub_arrive = "다 왔다. 얼른 들어가자" in past_joined
+
+    if is_final_turn and not used_pub_arrive:
+        return (
+            "(술집 앞에 도착해 어깨를 껴안고 내려가며 낮은 목소리로 웃고) "
+            "다 왔다. 얼른 들어가자. 여긴 칸막이 구석 자리라 둘이 오붓하게 마시기 딱 좋거든. 오늘 선배랑 단둘이 온 건 애들한테 비밀로 해~"
+        )
+
+    if not used_excited:
+        return "(신난 목소리로 앞장서 걸으며) 역시 우리 후배가 센스 있다니까! 이 골목만 돌면 우리끼리 조용히 얘기 나누기 딱 좋은 데 있으니까 얼른 가자."
+
+    if not used_waist:
+        return "(차가 지나가자 허리를 잡아 끌며) 어.. 조심해. 큰일날 뻔 했잖아. 여자는 길 안쪽으로 가는거야."
+
+    if not used_wrist:
+        return "(손목을 가볍게 잡으며) 우리 이쁜 후배 조심해야지."
+
+    if not used_pub_arrive:
+        return "(술집 앞에 도착해 어깨를 껴안고 내려가며) 다 왔다. 얼른 들어가자."
+
+    return (
+        "(지하 술집 안쪽 칸막이 구석 자리로 이끌며 낮은 목소리로 웃고) "
+        "여긴 룸처럼 칸막이도 다 돼 있어서 남들 눈치 안 보고 둘이 오붓하게 마시기 딱 좋지? "
+        "오늘 선배랑 단둘이 온 거 애들한테는 비밀로 해~ 이따 늦으면 내가 데려다줄 테니까 시간 걱정 말고 편하게 마셔."
+    )
 
 
 def _has_used_senior_shoulder_contact(messages: list[dict] | None) -> bool:
@@ -2224,6 +2308,12 @@ def _build_ideal_closing_line(
 
     if role_clean == "대학교 선배":
         senior_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if senior_kind == "party_after" and _has_senior_party_agreed_turn1(messages, user_input):
+            return _next_senior_party_escort_line(3, messages, user_input, is_final_turn=False, level=level)
+        if senior_kind == "party_after" and _has_senior_party_agreed_turn1(messages, u):
+            return _next_senior_party_escort_line(current_turn_num, messages, u, is_final_turn=False, level=level)
+        if senior_kind == "party_after" and _has_senior_party_agreed_turn1(messages, u):
+            return _next_senior_party_escort_line(6, messages, u, is_final_turn=True, level=level)
         combined_ctx = f"{last_opp_line} {last_ideal_resp} {fallback_followup}"
         if any(k in combined_ctx for k in ["차", "데려다", "동행", "골목", "바람", "동선"]):
             return "같이 좀 더 가자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 조심히 들어가."
@@ -4753,6 +4843,19 @@ def generate_opponent_reply(
             user_input,
             is_final_turn=True,
             preset_name=selected_preset,
+        )
+
+    if (
+        role_clean == "대학교 선배"
+        and senior_kind == "party_after"
+        and _has_senior_party_agreed_turn1(messages, user_input)
+    ):
+        return _next_senior_party_escort_line(
+            current_turn_num=current_turn_num,
+            messages=messages,
+            latest_user_text=user_input,
+            is_final_turn=is_final_turn,
+            level=max_level,
         )
 
     ne_kind = classify_ne_response(user_input, last_assistant_line)
