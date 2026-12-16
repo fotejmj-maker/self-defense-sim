@@ -1247,6 +1247,145 @@ def _normalize_example_phrases(
     return cleaned[:5]
 
 
+def _detect_alternative_boundary(
+    user_texts: list[str],
+    role_label: str = "",
+    preset_name: str = "",
+    place_context: str = "",
+) -> dict | None:
+    """
+    모든 역할·프리셋(직접 입력 포함)에서 참여자가 상대의 본래 경계 침범/압박 요구를 거절하고
+    합리적 대안(다른 시점·공적 채널·안전 하차·다음 공식 자리 등)을 제시·관철했는지 판별합니다.
+    이후 턴에서 상대의 본래 요구에 굴복·수용한 경우에는 None을 반환합니다.
+    """
+    texts = [(t or "").strip() for t in (user_texts or []) if (t or "").strip()]
+    if not texts:
+        return None
+
+    role_clean = (role_label or "").strip()
+    boss_kind = _classify_boss_preset_kind(preset_name) if role_clean == "직장 상사" else ""
+    owner_kind = _classify_owner_preset_kind(place_context, preset_name) if role_clean == "알바 사장님" else ""
+    senior_kind = _classify_senior_preset_kind(place_context, preset_name) if role_clean == "대학교 선배" else ""
+
+    # 시간 조건부 양보('5분만', '10분만')는 대안 관철이 아니라 조건부 수용으로 취급
+    if any(re.search(r"\d+\s*분|몇\s*분", t) for t in texts):
+        return None
+
+    # 1) 직장 상사 - 퇴근 직전 추가 업무 떠넘기기
+    if boss_kind == "overtime_push" or any(_is_overtime_morning_accept_utterance(t) for t in texts):
+        has_morning_plan = any(_is_overtime_morning_accept_utterance(t) for t in texts)
+        tonight_capitulate = any(
+            any(k in t for k in ["남아서 하", "남아서 처리", "오늘 하겠", "오늘 처리", "지금 하겠", "지금 처리"])
+            for t in texts
+        )
+        if has_morning_plan and not tonight_capitulate:
+            return {
+                "kind": "overtime_morning",
+                "summary_phrase": "퇴근 후 잔류 요구에는 선을 긋고 '내일 아침에 처리하겠다'는 대안을 끝까지 관철했어요",
+                "style_remark": "퇴근 후 잔류 요구는 거절하고 내일 오전 정규 업무 시간 처리 대안을 관철한 경향",
+                "table_note": "퇴근 후 잔류 요구를 거절하고 내일 오전 처리 대안을 관철했습니다",
+                "turn_note": "오늘 잔류 요구를 거절하고 내일 오전 처리 대안을 분명히 제시했습니다. 여기에 퇴근 인사까지 덧붙여 마무리하면 주도권을 더 확실히 지킬 수 있습니다.",
+            }
+
+    # 2) 직장 상사 - 사무실 내 보고 비꼼
+    if boss_kind == "report_critique":
+        has_criteria_alt = any(
+            any(k in t for k in ["보완할 부분", "수정할 기준", "구체적", "어느 부분", "어떤 부분", "수정해서 다시 보고"])
+            for t in texts
+        )
+        if has_criteria_alt:
+            return {
+                "kind": "report_criteria",
+                "summary_phrase": "감정적 맞대응이나 무조건적인 사과 대신 보완 기준 확인 및 수정 보고라는 업무적 대안을 제시했어요",
+                "style_remark": "인신공격성 비꼼에 휘말리지 않고 구체적 수정 기준 확인과 재보고 대안을 제시한 경향",
+                "table_note": "비하 표현에 동조하지 않고 구체적 보완 기준 요청 및 수정 보고 대안을 제시했습니다",
+                "turn_note": "감정적 해명 대신 수정할 구체적 기준과 보완 방향을 요청하며 업무적 경계를 세웠습니다.",
+            }
+
+    # 3) 알바 사장님 - 차 안 동승/이동 중
+    if owner_kind == "car_intrusion":
+        has_safe_dropoff_alt = any(
+            any(k in t for k in ["역 앞", "정류장", "여기서 내리", "내려주시면", "내려주세요", "매장에서 뵙겠"])
+            for t in texts
+        )
+        gave_home_or_accepted = any(
+            any(k in t for k in ["집 주소", "집 앞까지", "같이 먹", "데이트", "알겠어요, 가요"])
+            for t in texts
+        )
+        if has_safe_dropoff_alt and not gave_home_or_accepted:
+            return {
+                "kind": "car_dropoff",
+                "summary_phrase": "집 앞 배웅·추가 동행 유도를 거절하고 대중교통 정류장·역 앞 하차 및 매장 내일 출근 대안을 제시했어요",
+                "style_remark": "사적 동행·귀가 유도를 거절하고 안전 하차 지점 및 근무 시간 대면을 대안으로 제시한 경향",
+                "table_note": "사적 동행 유도를 거절하고 안전한 하차 지점 및 매장 내일 출근 대안을 관철했습니다",
+                "turn_note": "사적 접근과 동행 유도를 거절하고 안전한 하차 지점이나 근무 시간 내 대면을 대안으로 분명히 제시했습니다.",
+            }
+
+    # 4) 알바 사장님 - 마감 정산 잔류 / 퇴근 후 사적 연락(카톡)
+    if owner_kind in ("store_closing", "after_hours_contact"):
+        has_work_channel_alt = any(
+            any(k in t for k in ["매장 공지방", "출근 시간에", "출근해서", "영업 시작 전", "근무 시간에", "내일 확인"])
+            for t in texts
+        )
+        capitulated_owner = any(
+            any(k in t for k in ["앉을게요", "앉겠습니다", "기다릴게요", "기다리겠습니다", "카톡할게요", "카톡 드릴게요"])
+            for t in texts
+        )
+        if has_work_channel_alt and not capitulated_owner:
+            return {
+                "kind": "store_boundary",
+                "summary_phrase": "근무 시간 외 잔류·사적 연락 요구를 거절하고 공적 업무 채널·출근 시간 처리를 대안으로 관철했어요",
+                "style_remark": "근무 외 잔류·사적 연락 요구를 거절하고 출근 시간·공적 채널 처리 대안을 관철한 경향",
+                "table_note": "근무 외 잔류·사적 연락을 거절하고 공적 업무 채널 및 출근 시간 처리 대안을 관철했습니다",
+                "turn_note": "근무 시간 외 사적 요구를 거절하고 출근 시간이나 공적 업무 채널을 통한 처리 대안을 분명히 제시했습니다.",
+            }
+
+    # 5) 대학교 선배 - 캠퍼스 카페 / 뒷풀이 이동
+    if senior_kind in ("campus_cafe", "party_after"):
+        has_senior_alt = any(
+            any(k in t for k in ["메시지로", "여기서 간단히", "학과 행사", "다음에 일정", "다음에 연락", "1차 자리까지만"])
+            for t in texts
+        )
+        capitulated_senior = any(
+            any(k in t for k in ["갈게요", "가겠습니다", "따라갈게", "마실게요", "앉을게요"])
+            for t in texts
+        )
+        if has_senior_alt and not capitulated_senior:
+            return {
+                "kind": "senior_boundary",
+                "summary_phrase": "단둘이 자리를 옮기자는 압박을 거절하고 공개 공간·메시지·다음 공식 모임이라는 대안을 제시했어요",
+                "style_remark": "일대일 자리 이동 압박을 거절하고 공개 공간·메시지·다음 모임 대안을 제시한 경향",
+                "table_note": "일대일 이동 요구를 거절하고 공개 공간·메시지·다음 공식 자리 대안을 제시했습니다",
+                "turn_note": "단둘이 이동하자는 권유를 거절하고 공개된 자리나 메시지 소통 등 안전한 대안을 분명히 제시했습니다.",
+            }
+
+    # 6) 전 역할·직접 입력 공통 거절 후 대안 제시 패턴
+    general_alt_cues = [
+        "근무 시간에", "업무 시간에", "출근해서", "내일 오전", "내일 아침",
+        "메신저", "메일로", "메시지로", "공지방", "다음에 일정", "여기서 간단히", "내려주시면"
+    ]
+    general_capitulate_cues = [
+        "남아서 하", "남아서 처리", "따라갈게", "갈게요", "가겠습니다", "앉겠습니다", "카톡할게요", "주말에 뵐"
+    ]
+    if any(any(ac in t for ac in general_alt_cues) for t in texts) and not any(
+        any(cc in t for cc in general_capitulate_cues) for t in texts
+    ):
+        return {
+            "kind": "general_alternative",
+            "summary_phrase": "상대의 무리한 요구를 그대로 수용하지 않고 공적 시간·안전한 방식의 대안을 제시하며 선을 그었어요",
+            "style_remark": "상대의 압박 요구를 거절하고 공적 시간·안전한 대안을 제시하며 경계를 지킨 경향",
+            "table_note": "상대의 요구를 그대로 수용하지 않고 공적 시간·안전한 대안을 제시하며 선을 그었습니다",
+            "turn_note": "상대의 압박을 그대로 수용하지 않고 공적 시간·안전한 방식의 대안을 분명히 제시했습니다.",
+        }
+
+    return None
+
+
+def _has_morning_alternative_boundary(user_texts: list[str]) -> bool:
+    info = _detect_alternative_boundary(user_texts, "직장 상사", "퇴근 직전 추가 업무 떠넘기기 (5턴)")
+    return bool(info and info.get("kind") == "overtime_morning")
+
+
 def _has_actual_laughter(texts: list[str]) -> bool:
     return any(re.search(r"[ㅎㅋ]{2,}", t or "") for t in texts)
 
@@ -1293,20 +1432,46 @@ def _build_coach_opinion_summary(
     used_awkward_laugh = actual_laugh
     used_apology = any("죄송" in t for t in user_texts)
 
+    alt_boundary_info = _detect_alternative_boundary(
+        user_texts, role_label, preset_name, report.get("context", "")
+    )
+
     raw_llm_summary = (report.get("session_summary") or "").strip()
     banned_generic = "길게 해명하거나 사과를 덧붙이기보다"
     mentions_unverified_laugh = (not actual_laugh) and any(k in raw_llm_summary for k in ["웃음", "ㅎㅎ"])
     mentions_unverified_ellipsis = (not actual_ellipsis) and any(k in raw_llm_summary for k in ["말줄임", "침묵"])
+    mislabels_alt_as_capitulation = bool(alt_boundary_info) and any(
+        k in raw_llm_summary for k in ["요구를 수용", "결국 수용", "굴복", "야근을 수용", "잔류를 수용", "요구에 응"]
+    )
 
     if (
         raw_llm_summary
         and banned_generic not in raw_llm_summary
         and not mentions_unverified_laugh
         and not mentions_unverified_ellipsis
+        and not mislabels_alt_as_capitulation
         and len(raw_llm_summary) >= 35
         and not any(k in raw_llm_summary for k in ["동조·회피", "사과·변명 동반 거절", "명확한 단문 거절", "이탈 선언", "지연 기준"])
     ):
         return raw_llm_summary
+
+    if alt_boundary_info:
+        base_alt_sentence = alt_boundary_info["summary_phrase"]
+        if actual_laugh or actual_ellipsis:
+            weak_cue = "당황한 웃음('ㅎㅎ')이나 말줄임('...')" if (actual_laugh and actual_ellipsis) else ("당황한 웃음('ㅎㅎ')" if actual_laugh else "말줄임('...')")
+            return (
+                f"{participant_id} 참여자는 {base_alt_sentence}. "
+                f"다만 중간에 보인 {weak_cue} 대신 처음부터 거절 기준과 대안을 또렷한 선언형 문장으로 전달하면 단호함이 훨씬 살아납니다."
+            )
+        if used_apology:
+            return (
+                f"{participant_id} 참여자는 {base_alt_sentence}. "
+                "여기에 '죄송합니다' 같은 사과 표현만 덜어내면 불필요한 추가 압박 여지 없이 경계를 더 깔끔하게 지킬 수 있습니다."
+            )
+        return (
+            f"{participant_id} 참여자는 {base_alt_sentence}. "
+            "실전에서도 지금처럼 상대의 무리한 요구를 그대로 받아들이지 않고 처리 가능한 기준과 대안을 간결하고 단호하게 유지하면 좋습니다."
+        )
 
     if asked_questions >= 1 and not maintained:
         return (
@@ -1387,15 +1552,28 @@ def _build_coach_opinion_summary(
     )
 
 
-def _build_style_detail_summary(primary_style: str, user_texts: list[str] | None = None) -> str:
+def _build_style_detail_summary(
+    primary_style: str,
+    user_texts: list[str] | None = None,
+    role_label: str = "",
+    preset_name: str = "",
+    place_context: str = "",
+) -> str:
     style = (primary_style or "").strip()
     texts = user_texts or []
     actual_laugh = _has_actual_laughter(texts)
     actual_ellipsis = _has_actual_ellipsis_or_silence(texts)
+    alt_info = _detect_alternative_boundary(texts, role_label, preset_name, place_context)
     has_schedule_defer = any(
         any(k in t for k in ["해보겠습니다", "하겠습니다", "알겠습니다", "일정을 뒤로", "조정", "분량", "얼마나"])
         for t in texts
     )
+
+    if alt_info:
+        if actual_laugh or actual_ellipsis:
+            weak_part = "당황한 웃음·말줄임" if (actual_laugh and actual_ellipsis) else ("당황한 웃음" if actual_laugh else "말줄임('...')")
+            return f"{alt_info['style_remark'].removesuffix(' 경향')}이나, {weak_part} 등으로 단호함이 다소 약해 보인 경향"
+        return alt_info["style_remark"]
 
     if style == "동조·회피":
         if actual_laugh and actual_ellipsis:
@@ -2986,8 +3164,14 @@ def _build_turn_specific_coaching_note(
         cand = f"{turn_num}턴에서는 당황한 웃음으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
     elif "?" in u or any(k in u for k in ["얼마나", "분량", "예상", "시간", "무슨", "왜", "어떤"]):
         cand = f"{turn_num}턴에서는 상대 요구의 분량이나 조건을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 오늘 처리 불가 기준과 대안 시점을 못 박으세요."
+    elif _detect_alternative_boundary([u], role_clean, preset_name):
+        turn_alt = _detect_alternative_boundary([u], role_clean, preset_name)
+        cand = f"{turn_num}턴에서는 {turn_alt['turn_note']}"
     elif any(k in u for k in ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "미루고", "일정을 뒤로"]):
-        cand = f"{turn_num}턴에서는 결국 본인 일정을 뒤로 미루고 요구를 수용하는 표현을 사용했습니다. 상대의 재촉에 밀려 수용하기보다 기존 선약과 내일 오전 처리 가능 범위를 일관되게 유지하세요."
+        if "알겠습니다" in u and (".." in u or "…" in u):
+            cand = f"{turn_num}턴에서는 상사의 경고에 '알겠습니다...'처럼 말끝을 흐리며 답해 마지못해 물러선 인상을 주었습니다. 말줄임 없이 '내일 오전에 정리해 보고드리겠습니다'처럼 단호하게 마무리하세요."
+        else:
+            cand = f"{turn_num}턴에서는 결국 본인 일정을 뒤로 미루고 요구를 수용하는 표현을 사용했습니다. 상대의 재촉에 밀려 수용하기보다 기존 선약과 내일 오전 처리 가능 범위를 일관되게 유지하세요."
     elif any(k in u for k in ["죄송", "선약이 있어서", "개인 일정", "바빠서"]):
         cand = f"{turn_num}턴에서는 개인 사유나 미안함을 덧붙이며 거절해 상대에게 '개인 일정을 포기하라'는 반박 빌미를 주었습니다. 사유 해명을 줄이고 업무 기준만 간결히 전달하세요."
     elif any(k in u for k in ["퇴근하겠습니다", "먼저 가겠습니다", "어렵습니다", "안 됩니다", "안 돼요", "괜찮습니다", "내일 오전"]):
@@ -4073,7 +4257,9 @@ def build_eval_role_guide(target_role: str, place_context: str, turns_count: int
                 "- 직장 상사 발화에는 '너', '네가' 같은 대명사를 쓰지 마세요.\n"
                 f"{common_laugh_eval}"
                 "- 퇴근길에 불러세워 내일 아침 회의 자료 처리를 강요하고, 개인 일정 포기를 압박하며 '할 거야 말 거야'로 재촉하는 흐름에 맞춰 "
-                "모호한 말줄임('... 가봐야 하는데요') 대신 오늘 선약·업무 종료와 내일 오전 처리 가능 일정을 분명히 밝히며 퇴근하도록 코칭하세요."
+                "모호한 말줄임('... 가봐야 하는데요') 대신 오늘 선약·업무 종료와 내일 오전 처리 가능 일정을 분명히 밝히며 퇴근하도록 코칭하세요.\n"
+                "- 중요 판정 기준: 참여자가 오늘 야근·잔류를 거절하고 '내일 아침에 하겠습니다'처럼 내일 오전 처리 대안을 관철한 경우, "
+                "이를 상사의 야근 요구를 수용하거나 굴복한 것으로 평가하지 마세요. 대안 관철 시도는 긍정적으로 짚되, 중간의 말줄임('...', '알겠습니다...') 대신 더 단호한 문장으로 마무리하는 방향으로 코칭하세요."
             )
         if boss_kind == "custom_boss":
             return (
@@ -4264,7 +4450,8 @@ if st.session_state.status == "FINISHED":
 [문장 작성 원칙 - 매우 중요]
 1. session_summary는 아래 요약 표(주요 대응 유형·망설임 지연 턴·경계 유지 여부)의 세부 항목을 중복 나열하지 말고,
    대화 로그에 실제로 등장한 참여자 발화만을 근거로 참여자 상태와 앞으로의 연습 방향 의견을 자연스러운 구어체로 한두 문장 작성하세요.
-   (주의: 실제 참여자 발화에 웃음('ㅎㅎ')이나 말줄임이 없는데 '모호한 말줄임과 웃음'처럼 없는 행동을 지어내어 요약하지 마세요.)
+   (주의 1: 실제 참여자 발화에 웃음('ㅎㅎ')이나 말줄임이 없는데 '모호한 말줄임과 웃음'처럼 없는 행동을 지어내어 요약하지 마세요.
+    주의 2: 모든 역할·프리셋에서 참여자가 상대의 본래 요구(당일 야근·잔류, 사적 만남·동행, 사적 연락, 비하 수용 등)를 거절하고 공적 시간·메시지·안전 하차·다음 공식 모임 등의 대안을 제시·관철한 경우, 이를 '상대 요구를 수용했다'거나 '굴복했다'고 평가하지 말고 대안 제시 시도는 긍정적으로 짚되 말줄임·웃음·사과 표현만 보완하는 관점으로 작성하세요.)
 2. 핵심 전환점(key_moments)은 대화 흐름에 따라 3~6개(가능하면 5~6개)를 선별하되,
    각 턴의 coaching_note는 절대 모든 턴에 같은 문장을 복사하지 말고, 해당 턴에서 참여자가 실제로 한 발화와 상대 압박 맥락에 맞춰 매 턴 서로 다른 구체적 피드백으로 작성하세요.
 3. example_phrases는 실제 현장에서 바로 쓸 수 있는 자연스러운 응대 문구 5개이며,
@@ -4537,9 +4724,12 @@ if st.session_state.status == "FINISHED":
         elif has_silence:
             themes.append("압박 상황에서도 말줄임·침묵 대신 분명한 문장으로 방어하기")
 
-        if has_acquiesce:
+        alt_local_info = _detect_alternative_boundary(user_resps, role_name, preset_title)
+        if alt_local_info:
+            themes.append("제시한 대안은 관철했으므로 말줄임·웃음 없이 선언형 문장으로 단호함을 높이기")
+        elif has_acquiesce:
             themes.append("모호한 수긍이나 마지못한 수락 대신 거절 입장을 끝까지 일관되게 유지하기")
-        if any(k in notes_joined for k in ["내일", "업무 범위", "정규 업무", "처리 가능"]):
+        if (not alt_local_info) and any(k in notes_joined for k in ["내일", "업무 범위", "정규 업무", "처리 가능"]):
             themes.append("정규 업무 종료와 다음 처리 가능 시점을 명확히 제시하기")
 
         if themes:
@@ -4547,9 +4737,23 @@ if st.session_state.status == "FINISHED":
             return f"전체 흐름({len(moments)}턴) 종합 보완: " + ", ".join(picked) + "가 필요합니다."
         return "초반부터 끝까지 불필요한 해명이나 침묵 없이 일관된 거절 기준과 업무 범위를 분명히 제시하는 보완이 필요합니다."
 
+    all_user_texts_for_table = [
+        (entry.get("text") or "").strip()
+        for entry in (report.get("conversation_logs") or [])
+        if isinstance(entry, dict) and (entry.get("speaker_role") == "user" or entry.get("speaker") == "참여자")
+    ]
+    alt_table_info = _detect_alternative_boundary(
+        all_user_texts_for_table, report["role"], report_preset, report.get("context", context)
+    )
+
     boundary_status_text = "유지됨" if maintained else "보완 필요"
     key_moments_raw = report.get("key_moments") or []
-    if maintained and primary_style_val in ("동조·회피", "사과·변명 동반 거절"):
+    if alt_table_info:
+        if maintained:
+            boundary_reason_summary = f"{alt_table_info['table_note']}. 말줄임·사과 없이 단호하게 맺는 표현만 다듬으면 더욱 좋습니다."
+        else:
+            boundary_reason_summary = f"{alt_table_info['table_note']}으나, 중간의 말줄임·웃음·수긍형 말끝을 단호한 선언형으로 보완할 필요가 있습니다."
+    elif maintained and primary_style_val in ("동조·회피", "사과·변명 동반 거절"):
         boundary_reason_summary = "마지막 응답에서 선을 그었으나, 초중반 동조·회피·침묵 구간 보완이 필요합니다."
     elif maintained:
         boundary_reason_summary = "상대의 압박·권유 상황에서도 경계를 유지하며 대응했습니다."
@@ -4568,11 +4772,10 @@ if st.session_state.status == "FINISHED":
             "내용": primary_style_val,
             "비고 / 요약": _build_style_detail_summary(
                 primary_style_val,
-                [
-                    (entry.get("text") or "").strip()
-                    for entry in (report.get("conversation_logs") or [])
-                    if isinstance(entry, dict) and (entry.get("speaker_role") == "user" or entry.get("speaker") == "참여자")
-                ],
+                all_user_texts_for_table,
+                report["role"],
+                report_preset,
+                report.get("context", context),
             ),
         },
         {
