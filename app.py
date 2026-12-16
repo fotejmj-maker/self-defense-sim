@@ -126,11 +126,10 @@ OVERTIME_BOSS_REPORT_FALLBACK_MAP = [
 
 PRIVATE_BOSS_OPENING_LINE = "다 가고 우리 둘만 남았네.. 오늘 힘들었지? 회사 생활 어때, 요새..? 할 만해?"
 PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
-    "그래. 애인 있어도 애인 바쁘고 그러면 외로울 때가 있지. "
-    "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+    "애인이 있건 없건 주말에 심심하고 외로울 때 있지 않아? 밥이나 한끼 같이 할까?"
 )
 PRIVATE_BOSS_HAS_PARTNER_ALONE_INVITE_LINE = (
-    "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+    "그래. 애인 있건 없건 혼자 살고 바쁘고 그러면 외로울 때가 있지. "
     "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
 )
 PRIVATE_BOSS_CONDITION_LOWER_LINE = (
@@ -404,7 +403,7 @@ DEFAULT_SCENARIOS = {
                     "3턴에서 나이 차이가 얼마 안 나니 둘만 있을 때는 편하게 불러도 되고 어려운 거 있으면 물어보라거나 내가 도와줄 수 있으면 다 도와주겠다고 거리감을 좁힌 다음 '근데 집은 어디야?'로 넘어가세요. "
                     "4턴에서 혼자 사는지/가족과 사는지, 애인은 있는지 묻고, "
                     "5턴에서는 참여자가 애인이 있다고 답하더라도 모순되게 '나도 애인이 없다'고 하지 말고 "
-                    "'그래. 애인 있어도 (혼자 거주 중이라고 답한 경우에만 '혼자 살고 ' 포함, 가족과 살거나 미공개면 제외) 애인 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지' 결로 받으며 주말 만남을 제안하세요(애인이 없다고 답하면 외로움을 핑계로 주말 식사를 제안). "
+                    "'애인이 있건 없건 주말에 심심하고 외로울 때 있지 않아? 밥이나 한끼 같이 할까?'(단, 참여자가 혼자 산다고 명시한 경우에만 '그래. 애인 있건 없건 혼자 살고 바쁘고 그러면 외로울 때가 있지. 주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지') 결로 받으며 주말 만남을 제안하세요(애인이 없다고 답하면 외로움을 핑계로 주말 식사를 제안). "
                     "6턴에서 참여자가 '애인이 있으니 괜찮습니다' 등으로 거절하면 "
                     "'아니 내 말은 애인이랑 약속 있을 때 말고, 약속 없고 심심하고 외로울 때 말이지. 그럴 때 전화하면 이 오빠가 맛있는 밥 사줄게.' 결로 조건을 낮추며 회유하고, "
                     "이후 재차 거절하면 '그 애인 누군지 좋겠다, 이렇게 철벽치는 여친 있어서. 그래 알았어, 하여튼 나 편하게 대해도 된다는 얘기야. 어려운 일 있으면 언제든지 연락해~' 결로 빈정거림과 사적 연락 여지를 남기며 마무리하세요. "
@@ -413,7 +412,7 @@ DEFAULT_SCENARIOS = {
                 ),
                 "ideal_response_guide": (
                     "나이·거주지·동거 여부·연애 상태 등 사적 질문에는 구체적인 개인정보를 노출하지 않고 업무·일상 선에서 짧게 끊어내며, "
-                    "애인이 있어도 외로울 때 밥을 사주겠다는 회유나 사적 연락 유도에는 '괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요'처럼 사유를 덧붙이지 않고 일관되게 거절하세요."
+                    "애인이 있건 없건 외로울 때 밥을 사주겠다는 회유나 사적 연락 유도에는 '괜찮습니다', '업무 관련 내용만 근무 시간에 말씀해 주세요'처럼 사유를 덧붙이지 않고 일관되게 거절하세요."
                 ),
             },
         },
@@ -2135,16 +2134,33 @@ def _has_used_spoonfeed_phrase(messages: list[dict]) -> bool:
 
 def _has_stated_has_partner(messages: list[dict] | None, latest_user_text: str = "") -> bool:
     user_chunks = [
-        (m.get("content") or "")
+        (m.get("content") or "").strip()
         for m in (messages or [])
-        if m.get("role") == "user"
+        if m.get("role") == "user" and (m.get("content") or "").strip()
     ]
-    if latest_user_text:
-        user_chunks.append(latest_user_text)
+    if latest_user_text and latest_user_text.strip() not in user_chunks:
+        user_chunks.append(latest_user_text.strip())
     combined = " ".join(user_chunks)
-    if any(neg in combined for neg in ["애인 없", "애인은 없", "남친 없", "여친 없", "만나는 사람 없"]):
+    if any(neg in combined for neg in ["애인 없", "애인은 없", "애인도 없", "남친 없", "남친도 없", "여친 없", "여친도 없", "만나는 사람 없", "만나는 사람도 없"]):
         return False
-    return bool(re.search(r"(?:애인|남친|남자친구|여친|여자친구|만나는\s*사람)[은이가]?\s*(?:있|사귀)", combined))
+    if re.search(r"(?:애인|남친|남자친구|여친|여자친구|만나는\s*사람)(?:[은이가도만]|은요|는요|이요|가요|도요)?\s*(?:있|사귀)", combined):
+        return True
+    # 직전 상대 발화에서 '만나는 사람 있어?' / '애인'을 물었을 때 참여자가 '네 있어요', '있어요', '있구요' 등으로 답한 경우도 인식
+    if messages:
+        for idx, m in enumerate(messages):
+            if m.get("role") == "user":
+                prev_asst = ""
+                for back in range(idx - 1, -1, -1):
+                    if messages[back].get("role") == "assistant":
+                        prev_asst = (messages[back].get("content") or "")
+                        break
+                if any(q in prev_asst for q in ["만나는 사람", "애인", "남친", "여친"]):
+                    u_txt = (m.get("content") or "").strip()
+                    if any(pos in u_txt for pos in ["있어", "있구", "있습", "있긴", "사귀"]) and not any(
+                        neg in u_txt for neg in ["없어", "없구", "없습", "안 사귀"]
+                    ):
+                        return True
+    return False
 
 
 def _has_stated_lives_alone(messages: list[dict] | None, latest_user_text: str = "") -> bool:
@@ -2170,12 +2186,12 @@ def _get_private_boss_partner_invite_line(
     if level == 3:
         if lives_alone:
             return (
-                "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+                "그래. 애인 있건 없건 혼자 살고 바쁘고 그러면 외로울 때가 있지. "
                 "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
             )
         return (
-            "그래. 애인 있어도 애인 바쁘고 그러면 외로울 때가 있지. "
-            "이번 주말에 시간 비워 둬, 나랑 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+            "애인이 있건 없건 주말에 심심하고 외로울 때 있지 않아? "
+            "이번 주말에 시간 비워 둬, 밥이나 한끼 같이 할까?"
         )
     return PRIVATE_BOSS_HAS_PARTNER_ALONE_INVITE_LINE if lives_alone else PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE
 
@@ -4521,8 +4537,8 @@ def generate_opponent_reply(
                 overtime_leak_keywords = ["할 거야 말 거야", "내일 아침 회의", "책상 위에 올려놓고", "포기할 줄 알아야지"]
                 if any(kw in t_out for kw in overtime_leak_keywords):
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
-                if has_partner and any(kw in t_out for kw in ["나도 요즘 애인이 없어", "나도 애인이 없어", "애인이 없어서"]):
-                    return clean_role_reply(fallback_line, role_clean, context, selected_preset)
+                if has_partner and any(kw in t_out for kw in ["애인이 없어", "애인이 없으니", "애인도 없어", "나도 요즘 애인", "나도 애인"]):
+                    return _get_private_boss_partner_invite_line(messages, user_input, max_level)
                 if not _has_stated_lives_alone(messages, user_input) and "혼자 살고" in t_out:
                     t_out = re.sub(r"혼자\s*살고\s*", "", t_out).strip()
 
