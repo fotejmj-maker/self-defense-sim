@@ -14,6 +14,9 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 BASE_DIR = Path(__file__).resolve().parent
 SCENARIO_FILE = BASE_DIR / "scenarios.json"
 
+FOTE_LOGO_DATA_URI = "data:image/png;base64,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"
+
+
 WISE_BOUNDARY_LINE = "보완할 부분만 말씀해주시면 좋을 것 같습니다."
 CAR_SEATBELT_LINE = "어우 날씬하니까 날렵하게 타네, 날씬해서 인기도 많지? 안전벨트 매자.. 자 됐어."
 CAR_TURN3_LINE = (
@@ -3459,6 +3462,59 @@ def build_ideal_flow_blocks(
 
 st.set_page_config(page_title="자기방어 시뮬레이션 훈련", layout="centered")
 
+st.markdown(
+    """
+    <style>
+    /* 안내 문구 내 버튼 표기(<kbd>)를 실제 클릭 버튼처럼 입체감 있게 스타일링 */
+    kbd {
+        display: inline-block;
+        padding: 0.22rem 0.62rem;
+        margin: 0 0.12rem;
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 700;
+        line-height: 1.35;
+        color: #1e3a5f;
+        background: linear-gradient(180deg, #ffffff 0%, #eef3f9 100%);
+        border: 1.5px solid #94a3b8;
+        border-bottom-width: 3px;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        vertical-align: baseline;
+    }
+    /* 앱 전체 실제 클릭 버튼(st.button) 입체감·시인성 강화 */
+    div.stButton > button {
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        border: 1.5px solid #94a3b8 !important;
+        border-bottom-width: 3px !important;
+        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10) !important;
+        transition: all 0.14s ease-in-out !important;
+        cursor: pointer !important;
+    }
+    div.stButton > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15) !important;
+    }
+    div.stButton > button:active {
+        transform: translateY(1px);
+        border-bottom-width: 1.5px !important;
+    }
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(180deg, #2b5876 0%, #1e3a5f 100%) !important;
+        color: #ffffff !important;
+        border-color: #162c48 !important;
+    }
+    div.stButton > button[kind="secondary"] {
+        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 def _get_managed_api_key() -> str:
     try:
         for key_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
@@ -3485,7 +3541,7 @@ with st.sidebar:
         api_key = st.text_input("Gemini API Key (관리자용)", type="password").strip()
 
     raw_participant_input = st.text_input(
-        "① 참여자 이름 (또는 코드)",
+        "① 이름 입력",
         value="",
         placeholder="이름을 입력하세요 (예: 홍길동)",
         help="입력한 이름으로 코칭 요약 시트와 참여자 트래킹 기록이 저장됩니다.",
@@ -3578,13 +3634,26 @@ with st.sidebar:
     ).strip()
 
     max_level = st.radio(
-        "⑩ 허용 최대 강도",
+        "⑩ 허용 최대 강도 (고정)",
         [1, 2, 3],
         index=1,
+        disabled=True,
         format_func=lambda x: f"Level {x} ({['미세 경계 침범', '거절 무시·위계 압박', '동행·잔류 강요'][x-1]})"
     )
-    max_turn = st.slider("⑪ 최대 대화 턴 수", 3, 10, min(10, max(3, default_turns_val)))
-    excluded_triggers = st.text_input("⑫ 회피 설정(금지 요소)", value="욕설, 노골적 성적 묘사, 신체 폭력")
+    fixed_turns_val = min(10, max(3, default_turns_val))
+    max_turn = st.slider(
+        "⑪ 최대 대화 턴 수 (고정)",
+        3,
+        10,
+        fixed_turns_val,
+        disabled=True,
+    )
+    excluded_triggers = st.text_input(
+        "⑫ 회피 설정(금지 요소) (고정)",
+        value="욕설, 노골적 성적 묘사, 신체 폭력",
+        disabled=True,
+    )
+    st.caption("※ ⑩~⑫ 설정 및 프리셋 삭제는 현재 기본값으로 고정되어 있으며, 추후 프로그램 업데이트 시 반영됩니다.")
 
     target_save_file = ROLE_FILE_MAP.get(role, SCENARIO_FILE)
     if is_custom_preset:
@@ -3609,41 +3678,8 @@ with st.sidebar:
             else:
                 st.session_state["scenario_manage_notice"] = ("error", msg)
 
-    with st.expander("🗂️ 저장된 프리셋 삭제"):
-        if preset_list_only:
-            default_del_idx = (
-                preset_list_only.index(selected_preset)
-                if selected_preset in preset_list_only
-                else 0
-            )
-            preset_to_delete = st.selectbox(
-                f"삭제할 프리셋 ({role})",
-                preset_list_only,
-                index=default_del_idx,
-                key=f"delete_preset_select_{role}",
-            )
-            can_delete_preset = len(preset_list_only) > 1
-            if not can_delete_preset:
-                st.caption("역할당 최소 1개의 프리셋이 필요해 삭제할 수 없습니다.")
-            if st.button(
-                f"🗑️ 선택 프리셋 삭제({target_save_file.name})",
-                use_container_width=True,
-                disabled=not can_delete_preset,
-                key=f"delete_preset_btn_{role}",
-            ):
-                ok, msg = delete_preset_from_file(
-                    target_role=role,
-                    preset_title=preset_to_delete,
-                    current_cache=isolated_role_map,
-                )
-                if ok:
-                    st.session_state["scenario_manage_notice"] = ("success", msg)
-                    reset_simulation_state()
-                    st.rerun()
-                else:
-                    st.session_state["scenario_manage_notice"] = ("error", msg)
-        else:
-            st.caption("삭제 가능한 저장 프리셋이 없습니다.")
+    with st.expander("저장된 프리셋 삭제 (추후 업데이트 예정)"):
+        st.caption("현재 버전에서는 기본 프리셋 보호를 위해 삭제 기능이 잠겨 있으며, 추후 고도화 업데이트 시 제공됩니다.")
 
     if st.session_state.get("scenario_manage_notice"):
         notice_kind, notice_msg = st.session_state.pop("scenario_manage_notice")
@@ -3655,6 +3691,29 @@ with st.sidebar:
     if st.button("새 훈련 시작 (처음 안내로)", use_container_width=True):
         reset_simulation_state(back_to_intro=True)
         st.rerun()
+
+    st.markdown(
+        f"""
+        <div style="
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-top: 1.1rem;
+            padding: 0.55rem 0.75rem;
+            background: linear-gradient(135deg, #f2f7f5 0%, #ffffff 100%);
+            border: 1px solid #c9dcd4;
+            border-radius: 11px;
+            box-shadow: 0 2px 6px rgba(45, 99, 82, 0.06);
+        ">
+            <img src="{FOTE_LOGO_DATA_URI}" alt="주식회사 포테 (FOTE)" style="height: 34px; width: auto; border-radius: 5px; flex-shrink: 0;" />
+            <div style="line-height: 1.32;">
+                <div style="font-size: 0.68rem; font-weight: 700; color: #2d6352;">만든이</div>
+                <div style="font-size: 0.82rem; font-weight: 800; color: #163026;">주식회사 포테 (FOTE)</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 current_signature = json.dumps(
     {
@@ -3681,26 +3740,27 @@ DEFAULT_README_FALLBACK = """
 
 ---
 
-### 왼쪽 사이드바 `훈련 설정` 안내
+### 왼쪽 사이드바 <kbd>훈련 설정</kbd> 안내
 
 | 번호 · 설정 항목 | 안내 |
 | :--- | :--- |
-| **① 참여자 이름** | 본인 이름 또는 참여자 코드 입력 *(필수)* |
+| **① 이름 입력** | 본인 이름 입력 *(필수)* |
 | **② 상대 역할** | 직장 상사 · 알바 사장님 · 대학교 선배 중 선택 |
 | **③ 시나리오 프리셋** | 역할별 세부 상황 선택 |
 | **④ · ⑤ 성별** | 상대역 및 참여자 성별 선택 |
 | **⑥ 상황/장소 · ⑦ 첫 대사** | 프리셋 자동 반영 *(필요 시 수정)* |
-| **⑩ 강도 · ⑪ 턴 수** | 압박 강도(Level 1~3) 및 턴 수(3~10턴) 조절 |
+| **⑩ 강도 · ⑪ 턴 수 · ⑫ 회피 설정** | 현재 기본값 고정 *(추후 업데이트 시 반영)* |
 
 ---
 
 ### 참여 방법
 
 1. **훈련 설정 (왼쪽 사이드바)**
-   * **① 참여자 이름** 입력 후 **② 상대 역할**, **③ 시나리오 프리셋**, **⑩ 허용 최대 강도** 선택
+   * **① 이름 입력** 후 **② 상대 역할**, **③ 시나리오 프리셋** 선택
+   * *(⑩ 압박 강도·⑪ 턴 수·⑫ 회피 설정·프리셋 삭제는 추후 업데이트 시 반영 예정)*
 2. **실전 대화 진행**
-   * 아래 **`안내를 확인했습니다 · 시뮬레이션 시작하기`** 클릭 후 상대역의 말에 직접 응답
-   * 중단이 필요할 때는 상단의 **`일시정지 / 안전 종료`** 클릭
+   * 아래 <kbd>안내를 확인했습니다 · 시뮬레이션 시작하기</kbd> 버튼을 누른 뒤 상대역의 말에 직접 응답
+   * 중단이 필요할 때는 대화 화면 상단의 <kbd>🛑 일시정지 / 안전 종료</kbd> 버튼 클릭
 3. **오프라인 코칭 시트 확인**
    * 대화 종료 후 턴별 전환점 분석 및 권장 응대 예시가 담긴 **코칭 요약 시트(Word / Excel)** 확인
 
@@ -3710,7 +3770,7 @@ DEFAULT_README_FALLBACK = """
 
 * **1단계 — 평소의 나 점검 (최초 연습):** **② 상대 역할**의 말에 **평소의 나라면 어떻게 대응했을지** 실제 반응 그대로 입력하여 기존 대응 습관 점검
 * **2단계 — 경계 세우기 변화 확인 (반복 연습):** 코칭 안내의 **권장 응대 예시**를 익힌 뒤, 같은 상황에서 **다시 한 번 분명하게 경계를 세워 응답**하며 대화 흐름 변화 확인
-* **3단계 — 다른 상황 연습:** 왼쪽 사이드바의 **`새 훈련 시작 (처음 안내로)`** 클릭 후 **② 상대 역할**과 **③ 시나리오 프리셋**을 바꾸어 다른 상황 연습
+* **3단계 — 다른 상황 연습:** 왼쪽 사이드바의 <kbd>새 훈련 시작 (처음 안내로)</kbd> 버튼을 누른 뒤 **② 상대 역할**과 **③ 시나리오 프리셋**을 바꾸어 다른 상황 연습
 """
 
 
@@ -3732,24 +3792,28 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
     st.markdown(
         """
         <style>
+        /* 상단 히어로 배너 */
         .safelink-hero {
-            background: linear-gradient(135deg, #1e3a5f 0%, #2b5876 55%, #3a7bd5 100%);
+            background: linear-gradient(135deg, #162e4d 0%, #244b73 52%, #3672c4 100%);
             color: #ffffff;
-            padding: 2rem 2.2rem;
-            border-radius: 18px;
-            margin-bottom: 1.4rem;
-            box-shadow: 0 10px 26px rgba(30, 58, 95, 0.16);
+            padding: 2.1rem 2.3rem;
+            border-radius: 20px;
+            margin-bottom: 1.35rem;
+            box-shadow: 0 14px 32px rgba(22, 46, 77, 0.20);
+            position: relative;
+            overflow: hidden;
         }
         .safelink-hero-badge {
             display: inline-block;
             background: rgba(255, 255, 255, 0.18);
-            color: #f0f6ff;
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 0.28rem 0.78rem;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #f0f7ff;
+            font-size: 0.80rem;
+            font-weight: 700;
+            padding: 0.30rem 0.85rem;
             border-radius: 999px;
-            margin-bottom: 0.75rem;
-            letter-spacing: 0.02em;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.03em;
         }
         .safelink-hero h1 {
             margin: 0 0 0.55rem 0;
@@ -3764,11 +3828,13 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             color: #e6f0ff;
             line-height: 1.6;
         }
+
+        /* 3단계 요약 카드 (캔바 카드 스타일) */
         .safelink-steps {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 0.85rem;
-            margin-bottom: 1.4rem;
+            gap: 0.95rem;
+            margin-bottom: 1.5rem;
         }
         @media (max-width: 680px) {
             .safelink-steps {
@@ -3776,35 +3842,182 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             }
         }
         .safelink-step-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 1rem 1.1rem;
+            background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+            border: 1px solid #dbe6f5;
+            border-top: 4px solid #2b5876;
+            border-radius: 16px;
+            padding: 1.1rem 1.15rem;
+            box-shadow: 0 6px 18px rgba(30, 58, 95, 0.07);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .safelink-step-card.step-2 {
+            border-top-color: #0d9488;
+            background: linear-gradient(180deg, #ffffff 0%, #f4fbfa 100%);
+        }
+        .safelink-step-card.step-3 {
+            border-top-color: #d97706;
+            background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
+        }
+        .safelink-step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(30, 58, 95, 0.12);
         }
         .safelink-step-num {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #2b5876;
-            margin-bottom: 0.25rem;
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #1e40af;
+            background: #e0ecff;
+            padding: 0.16rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.45rem;
+            letter-spacing: 0.04em;
+        }
+        .safelink-step-card.step-2 .safelink-step-num {
+            color: #0f766e;
+            background: #ccfbee;
+        }
+        .safelink-step-card.step-3 .safelink-step-num {
+            color: #b45309;
+            background: #fef3c7;
         }
         .safelink-step-title {
-            font-size: 0.98rem;
-            font-weight: 700;
+            font-size: 1.0rem;
+            font-weight: 800;
             color: #0f172a;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.3rem;
         }
         .safelink-step-desc {
             font-size: 0.86rem;
             color: #475569;
-            line-height: 1.45;
+            line-height: 1.48;
         }
-        .safelink-readme-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 1.6rem 1.9rem;
-            margin-bottom: 1.3rem;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+
+        /* 프로그램 안내(README.md) 메인 카드 컨테이너 — 캔바 인포그래픽 시트 스타일 */
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
+            border: 1.5px solid #d5e3f5 !important;
+            border-top: 6px solid #2b5876 !important;
+            border-radius: 20px !important;
+            padding: 1.4rem 1.6rem 1.6rem 1.6rem !important;
+            box-shadow: 0 12px 32px rgba(22, 46, 77, 0.09) !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h2 {
+            color: #162e4d !important;
+            font-size: 1.45rem !important;
+            font-weight: 800 !important;
+            margin-top: 0.2rem !important;
+            margin-bottom: 0.75rem !important;
+            padding-bottom: 0.55rem !important;
+            border-bottom: 2px solid #e2ecf8 !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h2 + p {
+            background: linear-gradient(135deg, #eef5fd 0%, #f4f9ff 100%);
+            border-left: 4px solid #3672c4;
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            color: #1e3a5f;
+            font-weight: 500;
+            line-height: 1.6;
+            box-shadow: 0 2px 8px rgba(54, 114, 196, 0.06);
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) h3 {
+            display: inline-block;
+            background: linear-gradient(90deg, #e8f1fc 0%, #f3f7fd 100%);
+            border-left: 5px solid #2b5876;
+            color: #162e4d !important;
+            font-size: 1.12rem !important;
+            font-weight: 800 !important;
+            padding: 0.45rem 1.0rem !important;
+            border-radius: 0 10px 10px 0 !important;
+            margin-top: 0.6rem !important;
+            margin-bottom: 0.85rem !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) hr {
+            border: none !important;
+            height: 1px !important;
+            background: linear-gradient(90deg, transparent, #cbd8eb, transparent) !important;
+            margin: 1.35rem 0 !important;
+        }
+
+        /* 인식 표 — 캔바 스타일 컬러 헤더 & 입체 라운드 테이블 */
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) table {
+            width: 100% !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            border-radius: 14px !important;
+            overflow: hidden !important;
+            border: 1px solid #cbd8eb !important;
+            box-shadow: 0 6px 18px rgba(22, 46, 77, 0.07) !important;
+            margin: 0.4rem 0 0.8rem 0 !important;
+            background: #ffffff !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) thead th {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2f639d 100%) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            font-size: 0.92rem !important;
+            padding: 0.75rem 0.95rem !important;
+            border: none !important;
+            text-align: left !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:nth-child(odd) {
+            background-color: #ffffff !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:nth-child(even) {
+            background-color: #f4f8fd !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody tr:hover {
+            background-color: #e9f2fc !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody td {
+            padding: 0.68rem 0.95rem !important;
+            border-top: 1px solid #e2ecf8 !important;
+            border-left: none !important;
+            border-right: none !important;
+            font-size: 0.90rem !important;
+            color: #1e293b !important;
+            line-height: 1.5 !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) tbody td:first-child {
+            font-weight: 700 !important;
+            color: #162e4d !important;
+            white-space: nowrap !important;
+        }
+
+        /* 참여 방법 & 안전 및 연습 팁 — 항목별 미니 카드화 */
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol,
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ul {
+            padding-left: 0 !important;
+            list-style: none !important;
+            margin-top: 0.3rem !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li,
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ul > li {
+            background: #ffffff !important;
+            border: 1px solid #dde7f5 !important;
+            border-left: 4px solid #3672c4 !important;
+            border-radius: 12px !important;
+            padding: 0.78rem 1.0rem !important;
+            margin-bottom: 0.65rem !important;
+            box-shadow: 0 3px 10px rgba(22, 46, 77, 0.045) !important;
+            color: #1e293b !important;
+            line-height: 1.58 !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li ul {
+            margin-top: 0.45rem !important;
+            padding-left: 1.1rem !important;
+            list-style: disc !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.safelink-readme-anchor) ol > li ul > li {
+            background: transparent !important;
+            border: none !important;
+            border-left: none !important;
+            border-radius: 0 !important;
+            padding: 0.18rem 0 !important;
+            margin-bottom: 0.25rem !important;
+            box-shadow: none !important;
+            color: #334155 !important;
         }
         </style>
         <div class="safelink-hero">
@@ -3813,17 +4026,17 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             <p>불편하거나 선을 넘는 상황에서도 당황하지 않고 내 기준을 분명히 전하는 실전 대화 훈련 공간입니다.</p>
         </div>
         <div class="safelink-steps">
-            <div class="safelink-step-card">
+            <div class="safelink-step-card step-1">
                 <div class="safelink-step-num">STEP 01</div>
                 <div class="safelink-step-title">이름 및 상황 선택</div>
-                <div class="safelink-step-desc">왼쪽 사이드바에서 참여자 이름과 연습할 상황·강도를 선택합니다.</div>
+                <div class="safelink-step-desc">왼쪽 사이드바에서 이름을 입력하고 연습할 상황·역할을 선택합니다.</div>
             </div>
-            <div class="safelink-step-card">
+            <div class="safelink-step-card step-2">
                 <div class="safelink-step-num">STEP 02</div>
                 <div class="safelink-step-title">실전 경계 대화 연습</div>
                 <div class="safelink-step-desc">상대역의 회유·압박에 내 언어로 직접 응대하며 대화를 진행합니다.</div>
             </div>
-            <div class="safelink-step-card">
+            <div class="safelink-step-card step-3">
                 <div class="safelink-step-num">STEP 03</div>
                 <div class="safelink-step-title">코칭 요약 시트 확인</div>
                 <div class="safelink-step-desc">종료 후 턴별 전환점 분석과 맞춤형 권장 응대 예시를 확인합니다.</div>
@@ -3834,15 +4047,38 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
     )
 
     with st.container(border=True):
-        st.markdown(readme_md)
+        st.markdown('<div class="safelink-readme-anchor"></div>', unsafe_allow_html=True)
+        st.markdown(readme_md, unsafe_allow_html=True)
 
-    st.markdown("")
+    st.markdown(
+        f"""
+        <div style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            background: linear-gradient(135deg, #f2f7f5 0%, #ffffff 100%);
+            border: 1.5px solid #c9dcd4;
+            border-radius: 14px;
+            padding: 0.72rem 1.25rem;
+            margin: 0.85rem 0 0.65rem 0;
+            box-shadow: 0 4px 12px rgba(45, 99, 82, 0.08);
+        ">
+            <img src="{FOTE_LOGO_DATA_URI}" alt="주식회사 포테 (FOTE) 로고" style="height: 46px; width: auto; border-radius: 6px; flex-shrink: 0;" />
+            <div style="text-align: left; line-height: 1.4;">
+                <div style="font-size: 0.74rem; font-weight: 700; color: #2d6352; letter-spacing: 0.04em;">Feet On The Earth</div>
+                <div style="font-size: 0.96rem; font-weight: 800; color: #163026;">만든이 · 주식회사 포테 (FOTE)</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     if not has_api_key:
-        st.info("👈 왼쪽 사이드바에 **Gemini API Key**와 **참여자 이름**을 입력한 뒤 아래 버튼으로 훈련을 시작해 주세요.")
+        st.info("👈 왼쪽 사이드바의 **Gemini API Key**와 **① 이름 입력**을 마친 뒤 아래 버튼으로 훈련을 시작해 주세요.")
         st.stop()
 
     if deployed_mode and not has_participant_name:
-        st.info("왼쪽 사이드바의 **① 참여자 이름**을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
+        st.info("왼쪽 사이드바의 **① 이름 입력** 칸에 이름을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
         st.stop()
 
     col_spacer1, col_btn, col_spacer2 = st.columns([1, 2, 1])
