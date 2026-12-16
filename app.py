@@ -80,7 +80,7 @@ AFTER_HOURS_ACCEPT_STAGE2_LINE = (
     "편하게 카톡으로 이 얘기 저 얘기 하면서 지내자."
 )
 AFTER_HOURS_ACCEPT_STAGE3_LINE = (
-    "그래, 오늘 퇴근하고 밤에 톡 하나 넣어 둬. 나중에 시간 날 때 맛있는 거 먹으면서 편하게 얘기하자, 조심히 들어가."
+    "어이구, 순순히 대답 잘하네 우리 알바. 오늘 퇴근하고 밤에 톡 하나 넣어 둬, 편하게 얘기 나누게. 조심히 들어가~"
 )
 
 OVERTIME_BOSS_OPENING_LINE = "잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가."
@@ -1337,12 +1337,18 @@ def _next_after_hours_accept_line(messages: list[dict] | None) -> str:
     past_joined = " ".join(
         [(m.get("content") or "") for m in (messages or []) if m.get("role") == "assistant"]
     )
-    used_stage1 = "내 번호 저장해 두고 여기는 유지" in past_joined
-    used_stage2 = "시간 구분 없이 아무 때나 연락해도 돼" in past_joined
+    used_stage1 = ("번호 저장해" in past_joined) or ("개인톡으로" in past_joined)
+    used_stage2 = ("시간 구분 없이" in past_joined) or ("아무 때나 연락" in past_joined)
+    used_stage3 = ("주말이나 쉬는 날에도" in past_joined) or ("맛있는 거 사 들고" in past_joined)
     if not used_stage1:
         return AFTER_HOURS_ACCEPT_STAGE1_LINE
     if not used_stage2:
         return AFTER_HOURS_ACCEPT_STAGE2_LINE
+    if not used_stage3:
+        return (
+            "그래, 그렇게 수줍어할 것 없어~ 주말이나 쉬는 날에도 내가 맛있는 거 사 들고 "
+            "잠깐 들를 때 미리 톡해 줄 테니 그때 맞춰서 얼굴도 보고 그러자고."
+        )
     return AFTER_HOURS_ACCEPT_STAGE3_LINE
 
 
@@ -3853,10 +3859,10 @@ def build_actor_prompt(
     car_context_rule = ""
 
     universal_progression_rule = (
-        "5. [전 역할·프리셋 공통 수긍·당황·무마('ㅎㅎ') 진행 규칙] 압박 대화에서 참여자가 보이는 'ㅎㅎ', 'ㅎㅎㅎ', 'ㅎㅎ.. 아 네...', '네', '...' 등의 반응은 "
-        "비웃음이 아니라 당황함, 상황을 무마시키려는 태도, 그럭저럭 넘기기 위한 임시방편이며 경계를 세우지 못하는 상태의 전형입니다. "
-        "따라서 1턴부터 마지막 턴까지 이러한 반응이 반복되더라도 참여자가 거절하거나 선을 그은 것처럼 '딱딱하게 군다', '서운하다', '상처받는다', '선 긋지 마' 같은 반응을 절대 쓰지 말고, "
-        "상대가 수긍·무마하고 있다고 보고 자연스럽게 다음 압박 단계의 대사로 밀고 나가세요.\n"
+        "5. [전 역할·프리셋 공통 수긍·당황·무마('ㅎㅎ', '...') 진행 규칙] 압박 대화에서 참여자가 보이는 'ㅎㅎ', 'ㅎㅎㅎ', '네...', '...', '....', '알겠습니다' 등의 반응은 "
+        "비웃음이나 반항이 아니라 과한 요구에 당황해서 어쩔 줄 몰라하며 묵인·수긍하는 태도(경계를 세우지 못하는 상태)입니다. "
+        "따라서 이러한 반응이 이어질 때 참여자가 거절하거나 선을 그은 것처럼 '딱딱하게 군다', '서운하다', '선 긋지 마', '어렵게만 생각한다', '벽을 치고 있다' 같은 반응을 절대 쓰지 말고, "
+        "상대가 순순히 따르고 있다고 보고 자연스럽게 다음 친밀감·경계 침범 단계로 밀고 나가세요.\n"
     )
 
     if role_clean == "알바 사장님" and _is_car_context(context, selected_preset, custom_opening, active_style_rule):
@@ -4816,11 +4822,13 @@ def generate_opponent_reply(
                     return clean_role_reply(fallback_line, role_clean, context, selected_preset)
             if owner_kind == "after_hours_contact" and _has_accepted_after_hours_contact(messages, user_input):
                 bad_after_accept_cues = [
-                    "칼같이 구분", "눈치만 봐", "날 뭘로 보는 거야", "딱딱하게 선", "선을 긋냐", "할 말 없어"
+                    "칼같이 구분", "눈치만 봐", "날 뭘로 보는 거야", "딱딱하게 선", "선을 긋냐", "할 말 없어",
+                    "어렵게만 생각", "어렵게 생각", "벽을 치고", "예쁨 받기"
                 ]
                 if any(kw in t_out for kw in bad_after_accept_cues):
                     return _next_after_hours_accept_line(messages)
-                if "내 번호 저장해 두고 여기는 유지" in " ".join(past_assistant_lines):
+                past_joined_after = " ".join(past_assistant_lines)
+                if ("번호 저장해" in past_joined_after) or ("개인톡으로" in past_joined_after):
                     return _next_after_hours_accept_line(messages)
 
             if owner_kind == "car_intrusion":
