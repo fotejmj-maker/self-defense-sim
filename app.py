@@ -54,7 +54,7 @@ OVERTIME_BOSS_ACCEPT_CLOSING_LINE = (
     "첨부터 그렇게 나왔어야지… 난 급한 일이 있어서 먼저 가야 하니, "
     "시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다."
 )
-OVERTIME_BOSS_REFUSE_CLOSING_LINE = "저렇게 회사 생활을 융통성 없게 하나… 내일 아침 회의 어떻게 하려고 저러지, 참."
+OVERTIME_BOSS_REFUSE_CLOSING_LINE = "저렇게 융통성이 없어서.. 쯔쯔"
 
 OVERTIME_BOSS_EXAMPLE_PHRASES = [
     "오늘 개인 선약이 있어서 남아서 처리하기는 어렵습니다.",
@@ -1619,19 +1619,7 @@ def build_ideal_flow_blocks(
             f"- **{arrow_label}:** \"{ideal_turn_response}\"",
         ]
 
-        if is_last_block:
-            if role_clean == "알바 사장님" and owner_kind == "car_intrusion" and used_address_in_ideal:
-                final_opponent_line = CAR_IDEAL_SIXTH_CLOSING_LINE
-            else:
-                final_opponent_line = _build_ideal_closing_line(
-                    role_clean=role_clean,
-                    last_opp_line=opponent_line,
-                    last_ideal_resp=ideal_turn_response,
-                    fallback_followup=km.get("followup_reply") or "",
-                    place_context=place_context,
-                    preset_name=preset_name,
-                )
-            step_lines.append(f"- **{closing_speaker}:** \"{final_opponent_line}\"")
+        # 마지막 턴(5턴/6턴 등)에서도 상사·내 응답 2줄로 깔끔하게 마무리 (혼잣말 추가 줄 생략)
 
         blocks.append("\n".join(step_lines))
 
@@ -4116,6 +4104,34 @@ if st.session_state.status == "FINISHED":
     )
     st.write(f"**요약:** {coach_opinion_summary}")
 
+    def _summarize_all_key_moments_note(moments: list[dict], role_name: str, preset_title: str) -> str:
+        notes_joined = " ".join(str(km.get("coaching_note") or "") for km in moments)
+        user_resps = [str(km.get("user_response") or "").strip() for km in moments]
+        has_silence_or_sigh = any(
+            is_silence_text(r) or ".." in r or "…" in r or "하아" in r for r in user_resps
+        )
+        has_acquiesce = any(
+            any(k in r for k in ["하겠습니다", "알겠습니다", "할게요", "네.", "네"]) for r in user_resps
+        )
+        has_excuse_or_apology = any(
+            any(k in r for k in ["죄송", "어려운데요", "선약이 있어서", "바빠서"]) for r in user_resps
+        )
+
+        themes: list[str] = []
+        if has_excuse_or_apology or any(k in notes_joined for k in ["이유를 길게", "해명", "사유", "사과"]):
+            themes.append("개인 사유 해명·사과를 줄이고 거절 기준을 간결히 밝히기")
+        if has_silence_or_sigh or any(k in notes_joined for k in ["침묵", "말끝", "한숨", "탄식", "언어적 방어"]):
+            themes.append("압박 상황에서도 침묵·한숨 대신 분명한 문장으로 방어하기")
+        if has_acquiesce or any(k in notes_joined for k in ["수락", "굴복", "긍정 답변", "오인", "재확인"]):
+            themes.append("모호한 수긍이나 마지못한 수락 대신 거절 입장을 끝까지 일관되게 유지하기")
+        if any(k in notes_joined for k in ["내일", "업무 범위", "정규 업무", "처리 가능"]):
+            themes.append("정규 업무 종료와 다음 처리 가능 시점을 명확히 제시하기")
+
+        if themes:
+            picked = themes[:3]
+            return f"전체 흐름({len(moments)}턴) 종합 보완: " + ", ".join(picked) + "가 필요합니다."
+        return "초반부터 끝까지 불필요한 해명이나 침묵 없이 일관된 거절 기준과 업무 범위를 분명히 제시하는 보완이 필요합니다."
+
     boundary_status_text = "유지됨" if maintained else "보완 필요"
     key_moments_raw = report.get("key_moments") or []
     if maintained and primary_style_val in ("동조·회피", "사과·변명 동반 거절"):
@@ -4125,11 +4141,9 @@ if st.session_state.status == "FINISHED":
     elif _is_car_context(report.get("context", context), report_preset):
         boundary_reason_summary = "초반 당황한 웃음·친근함 반응에서 차 안 접근·스킨십 시도가 이어질 때 얼버무리지 않고 선을 긋는 전환이 필요합니다."
     elif key_moments_raw:
-        weak_points = [
-            f"{km.get('turn', '-')}턴('{km.get('user_response', '')}')에서 {km.get('coaching_note', '경계 설정 보완 필요')}"
-            for km in key_moments_raw[:2]
-        ]
-        boundary_reason_summary = " / ".join(weak_points)
+        boundary_reason_summary = _summarize_all_key_moments_note(
+            key_moments_raw[:max_turn], report["role"], report_preset
+        )
     else:
         boundary_reason_summary = "초반 수용·당황 웃음·말끝 흐림 및 경계 표현 문장 보완이 필요합니다."
 
