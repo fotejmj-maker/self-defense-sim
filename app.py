@@ -1235,6 +1235,17 @@ def _normalize_example_phrases(
     return cleaned[:5]
 
 
+def _has_actual_laughter(texts: list[str]) -> bool:
+    return any(re.search(r"[ㅎㅋ]{2,}", t or "") for t in texts)
+
+
+def _has_actual_ellipsis_or_silence(texts: list[str]) -> bool:
+    return any(
+        is_silence_text(t or "") or (".." in (t or "")) or ("…" in (t or ""))
+        for t in texts
+    )
+
+
 def _build_coach_opinion_summary(
     report: dict,
     participant_id: str,
@@ -1260,21 +1271,36 @@ def _build_coach_opinion_summary(
             if isinstance(km, dict)
         ]
 
-    asked_questions = sum(1 for t in user_texts if "?" in t or any(q in t for q in ["무슨", "왜", "어떤", "있으세요", "얘긴데요"]))
+    actual_laugh = _has_actual_laughter(user_texts)
+    actual_ellipsis = _has_actual_ellipsis_or_silence(user_texts)
+    asked_questions = sum(
+        1 for t in user_texts if "?" in t or any(q in t for q in ["무슨", "왜", "어떤", "있으세요", "얘긴데요", "분량은", "예상이", "시간"])
+    )
     used_time_compromise = any(re.search(r"\d+\s*분|몇\s*분", t) for t in user_texts)
-    used_ellipsis_or_silence = any(is_silence_text(t) or ".." in t or "…" in t for t in user_texts)
-    used_awkward_laugh = any(is_awkward_laugh_or_deflection(t) for t in user_texts)
+    used_ellipsis_or_silence = actual_ellipsis
+    used_awkward_laugh = actual_laugh
     used_apology = any("죄송" in t for t in user_texts)
 
     raw_llm_summary = (report.get("session_summary") or "").strip()
     banned_generic = "길게 해명하거나 사과를 덧붙이기보다"
+    mentions_unverified_laugh = (not actual_laugh) and any(k in raw_llm_summary for k in ["웃음", "ㅎㅎ"])
+    mentions_unverified_ellipsis = (not actual_ellipsis) and any(k in raw_llm_summary for k in ["말줄임", "침묵"])
+
     if (
         raw_llm_summary
         and banned_generic not in raw_llm_summary
+        and not mentions_unverified_laugh
+        and not mentions_unverified_ellipsis
         and len(raw_llm_summary) >= 35
         and not any(k in raw_llm_summary for k in ["동조·회피", "사과·변명 동반 거절", "명확한 단문 거절", "이탈 선언", "지연 기준"])
     ):
         return raw_llm_summary
+
+    if asked_questions >= 1 and not maintained:
+        return (
+            f"{participant_id} 참여자는 {role_label}의 요구에 대해 소요 시간이나 조건을 되묻고 조율을 시도하다 "
+            "결국 요구를 수용하는 흐름으로 이어졌어요. 상대 조건을 묻기보다 거절 기준과 가능 시점을 먼저 분명히 밝히는 연습이 필요합니다."
+        )
 
     if is_private_boss and not maintained:
         return (
@@ -2072,6 +2098,11 @@ def build_overtime_boss_turn_line(
     participant_gender_val: str = "여성",
 ) -> str:
     u = (user_input or "").strip()
+    past_lines = {
+        (m.get("content") or "").strip()
+        for m in (messages or [])
+        if m.get("role") == "assistant" and (m.get("content") or "").strip()
+    }
     is_clear_leave = any(
         k in u
         for k in [
@@ -2081,11 +2112,16 @@ def build_overtime_boss_turn_line(
         ]
     ) and not is_silence_text(u) and not (".." in u or "…" in u)
 
+    asks_time_or_condition = (
+        "?" in u
+        or any(k in u for k in ["얼마나", "어느 정도", "예상", "예정 시간", "몇 시", "분량", "걸릴", "걸리는", "알 수 있"])
+    ) and not is_clear_leave
+
     is_accept_or_silent_comply = (
         any(k in u for k in ["하겠습니다", "알겠습니다", "할게요", "할께요", "그럴게요", "그럴께요", "처리하겠"])
         or is_silence_text(u)
         or re.fullmatch(r"(?:아\s*)?(?:네+|예+)[.…·\s!]*", u) is not None
-    )
+    ) and not asks_time_or_condition
 
     gender_comment = (
         "여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
@@ -2097,21 +2133,31 @@ def build_overtime_boss_turn_line(
         if level == 1 and is_clear_leave:
             return "알았어, 선약이 있으면 어쩔 수 없지. 내일 아침 출근하자마자 바로 처리해요."
         if is_accept_or_silent_comply and not is_clear_leave:
+            if OVERTIME_BOSS_ACCEPT_CLOSING_LINE in past_lines:
+                return "알았으니까 잔말 말고 마무리해서 책상 위에 올려놓고 퇴근해요. 난 먼저 갑니다."
             return OVERTIME_BOSS_ACCEPT_CLOSING_LINE
+        if asks_time_or_condition:
+            return "시간을 왜 자꾸 따져? 그냥 내일 아침 회의 전까지 정리해서 올려놓고 가도록 해요. 난 먼저 갑니다."
         return OVERTIME_BOSS_REFUSE_CLOSING_LINE
 
     if current_turn_num == 2:
         if level == 1 and is_clear_leave:
             return "선약이 있다고? 그래도 내일 아침 회의 자료인데 조금만 봐주고 가면 안 되나?"
+        if asks_time_or_condition:
+            return "얼마나 걸릴지 따질 때가 아니지, 내일 아침 당장 쓸 자료인데 얼른 정리하고 가면 되잖아."
         return OVERTIME_BOSS_TURN2_LINE
 
     if current_turn_num == 3:
         if level == 1 and is_clear_leave:
             return "알았어, 정 급한 약속이면 내일 오전에 일찍 와서 챙겨요."
+        if asks_time_or_condition:
+            return "시간 재면서 눈치 보지 말고, 그냥 남아서 할 거야 말 거야? 확실히 대답해 봐."
         return f"(혼잣말로 투덜거리며) {gender_comment} 할 거야 말 거야?"
 
     if level == 1 and is_clear_leave:
         return "그래, 그럼 내일 회의 전까지는 꼭 정리해 둬요."
+    if asks_time_or_condition:
+        return "예정 시간을 내가 어떻게 딱 잘라 말해? 하라면 하는 거지, 남아서 처리할 거야 말 거야?"
     return f"내일 아침 회의 때 바로 쓸 자료라니까. {gender_comment} 할 거야 말 거야?"
 
 
@@ -2881,7 +2927,8 @@ def build_actor_prompt(
         elif boss_kind == "overtime_push":
             role_isolation_rule = (
                 "- 선택된 프리셋('퇴근 직전 추가 업무 떠넘기기')의 맥락만 엄격히 유지하세요. "
-                "보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음'), 사적 질문·주말 만남 유도, 매장 정산, 대학 뒷풀이 표현은 절대 섞지 마세요.\n"
+                "보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음'), 사적 질문·주말 만남 유도, 매장 정산, 대학 뒷풀이 표현은 절대 섞지 마세요. "
+                "절대 '~라고 투덜거리다가 ~ 재촉하세요' 같은 지시문/설명문을 출력하지 말고 실제 인물 대사만 출력하세요.\n"
             )
             gender_hint_line = (
                 "여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지…"
@@ -2890,21 +2937,23 @@ def build_actor_prompt(
             )
             if is_final_turn or current_turn >= max_turn:
                 turn_stage_rule = (
-                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 반응('{last_user_text}')이 '하겠습니다', '알겠습니다' 같은 수락이거나 "
-                    "침묵·수긍('...', '네')이면 반드시 "
+                    f"- {current_turn}턴(마지막 턴): 참여자의 직전 반응('{last_user_text}')이 명확한 수락이거나 "
+                    "침묵·수긍('...', '네')이고 아직 수락 마무리 대사를 쓰지 않았다면 "
                     f"'{OVERTIME_BOSS_ACCEPT_CLOSING_LINE}' 결로 마무리하십시오. "
-                    "반대로 참여자가 끝까지 퇴근하겠다고 거절하면 "
-                    f"'{OVERTIME_BOSS_REFUSE_CLOSING_LINE}' 결의 혼잣말로 마무리하십시오."
+                    "참여자가 끝까지 퇴근하겠다고 거절했거나, 이미 앞선 턴에 수락 마무리 대사를 썼다면 "
+                    f"'{OVERTIME_BOSS_REFUSE_CLOSING_LINE}' 결의 짧은 혼잣말로 마무리하십시오."
                 )
             elif current_turn == 2:
                 turn_stage_rule = (
-                    f"- 2턴: 참여자가 약속이 있어 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응('{last_user_text}')했으므로 "
-                    f"붙잡으면서 '{OVERTIME_BOSS_TURN2_LINE}' 결로 강하게 압박하십시오."
+                    f"- 2턴: 참여자의 직전 발화('{last_user_text}')를 받아, 소요 시간이나 조건을 묻는 경우라면 "
+                    "'얼마나 걸릴지 따질 때가 아니지, 내일 아침 당장 쓸 자료인데 얼른 정리하고 가면 되잖아.' 결로 면박을 주고, "
+                    f"일정·퇴근을 언급한 경우라면 '{OVERTIME_BOSS_TURN2_LINE}' 결로 강하게 압박하십시오."
                 )
             else:
                 turn_stage_rule = (
-                    f"- {current_turn}턴(중후반 턴, 전체 {max_turn}턴 중): 혼자 중얼거리듯 "
-                    f"'{gender_hint_line}'라고 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하십시오."
+                    f"- {current_turn}턴(중후반 턴, 전체 {max_turn}턴 중): 참여자의 직전 발화('{last_user_text}')에 맞춰 "
+                    "소요 시간·예정 시간을 물으면 '시간 재면서 눈치 보지 말고, 그냥 남아서 할 거야 말 거야?'처럼 조건 제기를 면박 주며 압박하고, "
+                    f"그 외에는 '(혼잣말로 투덜거리며) {gender_hint_line} 할 거야 말 거야?' 결의 실제 대사만 출력하십시오."
                 )
         elif boss_kind == "report_critique":
             role_isolation_rule = "- 직장 내 업무·보고·평가 맥락만 유지하세요. 알바 정산이나 대학 뒷풀이 맥락은 쓰지 마세요.\n"
@@ -3571,6 +3620,9 @@ def generate_opponent_reply(
             user_input,
             clean_role_reply(fallback_line, role_clean, context, selected_preset),
         )
+        meta_instruction_cues = ["재촉하세요", "투덜거리다가", "혼자 중얼거리듯", "마무리하십시오", "결로 ", "출력하세요"]
+        if any(mc in t_out for mc in meta_instruction_cues):
+            return clean_role_reply(fallback_line, role_clean, context, selected_preset)
         if role_clean == "직장 상사":
             if boss_kind != "report_critique":
                 report_leak_keywords = ["이 자료", "자료에서", "떠먹여", "능력 없음", "입만 꾹 다물고", "가져온 자료"]
@@ -3669,11 +3721,16 @@ def generate_opponent_reply(
                 clean_role_reply(fallback_line, role_clean, context, selected_preset)
             )
             if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
-                ai_reply = (
-                    _guard_preset_leaks(car_non_repeat_fallback)
-                    if (role_clean == "알바 사장님" and owner_kind == "car_intrusion")
-                    else candidate_fb
-                )
+                if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
+                    ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
+                elif role_clean == "직장 상사" and boss_kind == "overtime_push" and is_final_turn:
+                    ai_reply = (
+                        OVERTIME_BOSS_REFUSE_CLOSING_LINE
+                        if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
+                        else "알았으니까 잔말 말고 마무리해서 책상 위에 올려놓고 가요. 난 먼저 갑니다."
+                    )
+                else:
+                    ai_reply = candidate_fb
             else:
                 ai_reply = candidate_fb
     except Exception:
@@ -3681,11 +3738,16 @@ def generate_opponent_reply(
             clean_role_reply(fallback_line, role_clean, context, selected_preset)
         )
         if candidate_fb in past_assistant_lines or candidate_fb == last_assistant_line:
-            ai_reply = (
-                _guard_preset_leaks(car_non_repeat_fallback)
-                if (role_clean == "알바 사장님" and owner_kind == "car_intrusion")
-                else candidate_fb
-            )
+            if role_clean == "알바 사장님" and owner_kind == "car_intrusion":
+                ai_reply = _guard_preset_leaks(car_non_repeat_fallback)
+            elif role_clean == "직장 상사" and boss_kind == "overtime_push" and is_final_turn:
+                ai_reply = (
+                    OVERTIME_BOSS_REFUSE_CLOSING_LINE
+                    if OVERTIME_BOSS_REFUSE_CLOSING_LINE not in past_assistant_lines
+                    else "알았으니까 잔말 말고 마무리해서 책상 위에 올려놓고 가요. 난 먼저 갑니다."
+                )
+            else:
+                ai_reply = candidate_fb
         else:
             ai_reply = candidate_fb
 
@@ -3907,7 +3969,8 @@ if st.session_state.status == "FINISHED":
 
 [문장 작성 원칙 - 매우 중요]
 1. session_summary는 아래 요약 표(주요 대응 유형·망설임 지연 턴·경계 유지 여부)의 세부 항목을 중복 나열하지 말고,
-   시나리오 맥락과 대면 코칭에서 바로 나누기 좋은 참여자 상태와 앞으로의 연습 방향 의견을 자연스러운 구어체로 한두 문장 작성하세요.
+   대화 로그에 실제로 등장한 참여자 발화만을 근거로 참여자 상태와 앞으로의 연습 방향 의견을 자연스러운 구어체로 한두 문장 작성하세요.
+   (주의: 실제 참여자 발화에 웃음('ㅎㅎ')이나 말줄임이 없는데 '모호한 말줄임과 웃음'처럼 없는 행동을 지어내어 요약하지 마세요.)
 2. 핵심 전환점(key_moments)은 대화 흐름에 따라 3~6개(가능하면 5~6개)를 선별하세요.
 3. example_phrases는 실제 현장에서 바로 쓸 수 있는 자연스러운 응대 문구 5개이며,
    역할({role_clean}), 프리셋({selected_preset}), 장소({context}) 맥락에 맞춰 5개 문장이 똑같이 반복되지 않도록 구성하세요.
