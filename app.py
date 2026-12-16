@@ -4341,53 +4341,98 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             (function() {{
                 const doc = window.parent.document;
                 const targetLabel = {json.dumps(target_aria_label)};
-                function focusInput() {{
-                    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
-                    if (sidebar) {{
-                        const userContent = sidebar.querySelector('[data-testid="stSidebarUserContent"]') || sidebar;
-                        userContent.scrollTo({{ top: 0, behavior: 'smooth' }});
+
+                function findExpandButton() {{
+                    const candidates = [
+                        doc.querySelector('button[data-testid="stExpandSidebarButton"]'),
+                        doc.querySelector('[data-testid="stExpandSidebarButton"] button'),
+                        doc.querySelector('[data-testid="stExpandSidebarButton"]'),
+                        doc.querySelector('button[data-testid="collapsedControl"]'),
+                        doc.querySelector('[data-testid="collapsedControl"] button'),
+                        doc.querySelector('[data-testid="collapsedControl"]'),
+                        doc.querySelector('button[aria-label*="Expand sidebar" i]'),
+                        doc.querySelector('button[aria-label*="Open sidebar" i]'),
+                        doc.querySelector('button[aria-label*="sidebar" i]'),
+                        doc.querySelector('button[title*="sidebar" i]'),
+                        doc.querySelector('header[data-testid="stHeader"] button')
+                    ];
+                    for (const el of candidates) {{
+                        if (el) {{
+                            const btn = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
+                            if (btn && btn.offsetParent !== null) return btn;
+                        }}
                     }}
-                    let inp = doc.querySelector('input[aria-label="' + targetLabel + '"]');
-                    if (!inp && sidebar) {{
-                        inp = sidebar.querySelector('input[type="text"], input[type="password"]');
-                    }}
-                    if (inp) {{
-                        inp.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
-                        inp.focus();
-                        const prevShadow = inp.style.boxShadow;
-                        const prevBorder = inp.style.borderColor;
-                        inp.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
-                        inp.style.borderColor = '#2563eb';
-                        inp.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.28)';
-                        setTimeout(() => {{
-                            inp.style.boxShadow = prevShadow;
-                            inp.style.borderColor = prevBorder;
-                        }}, 1800);
-                        return true;
-                    }}
-                    return false;
+                    return null;
                 }}
 
-                const sidebarEl = doc.querySelector('section[data-testid="stSidebar"]');
-                const isCollapsed = sidebarEl && sidebarEl.getAttribute('aria-expanded') === 'false';
-                if (isCollapsed || !doc.querySelector('input[aria-label="' + targetLabel + '"]')) {{
-                    const expandBtn =
-                        doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
-                        doc.querySelector('[data-testid="collapsedControl"] button') ||
-                        doc.querySelector('button[aria-label*="sidebar" i]') ||
-                        doc.querySelector('button[title*="sidebar" i]');
-                    if (expandBtn) {{
-                        expandBtn.click();
+                function isSidebarOpen() {{
+                    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+                    if (!sidebar) return false;
+                    const expandedAttr = sidebar.getAttribute('aria-expanded');
+                    const rect = sidebar.getBoundingClientRect();
+                    if (expandedAttr === 'false') return false;
+                    return rect.width > 120 && rect.right > 50;
+                }}
+
+                function openSidebarIfClosed() {{
+                    if (!isSidebarOpen()) {{
+                        const btn = findExpandButton();
+                        if (btn) {{
+                            btn.click();
+                        }}
                     }}
                 }}
+
+                function focusAndBlinkCursor() {{
+                    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+                    if (!sidebar || !isSidebarOpen()) return false;
+
+                    const userContent = sidebar.querySelector('[data-testid="stSidebarUserContent"]') || sidebar;
+                    userContent.scrollTop = 0;
+
+                    let inp =
+                        sidebar.querySelector('input[aria-label="' + targetLabel + '"]') ||
+                        doc.querySelector('input[aria-label="' + targetLabel + '"]') ||
+                        sidebar.querySelector('input[placeholder*="이름을 입력하세요"]') ||
+                        sidebar.querySelector('input[type="text"], input[type="password"]');
+
+                    if (!inp) return false;
+
+                    const rect = inp.getBoundingClientRect();
+                    if (rect.width < 20 || rect.height < 10) return false;
+
+                    inp.scrollIntoView({{ behavior: 'auto', block: 'center' }});
+                    inp.click();
+                    inp.focus({{ preventScroll: false }});
+                    try {{
+                        const valLen = (inp.value || '').length;
+                        inp.setSelectionRange(valLen, valLen);
+                    }} catch (e) {{}}
+
+                    inp.style.transition = 'box-shadow 0.2s ease, border-color 0.2s ease';
+                    inp.style.borderColor = '#2563eb';
+                    inp.style.boxShadow = '0 0 0 4px rgba(37, 99, 235, 0.32)';
+                    setTimeout(() => {{
+                        inp.style.boxShadow = '';
+                        inp.style.borderColor = '';
+                    }}, 2200);
+
+                    return doc.activeElement === inp;
+                }}
+
+                openSidebarIfClosed();
 
                 let attempts = 0;
                 const timer = setInterval(() => {{
                     attempts += 1;
-                    if (focusInput() || attempts >= 12) {{
+                    if (!isSidebarOpen() && attempts <= 6) {{
+                        openSidebarIfClosed();
+                    }}
+                    const focused = focusAndBlinkCursor();
+                    if ((focused && attempts >= 4) || attempts >= 22) {{
                         clearInterval(timer);
                     }}
-                }}, 120);
+                }}, 100);
             }})();
             </script>
             <!-- seq: {seq_num} -->
@@ -4412,7 +4457,78 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
             )
         st.stop()
 
+    def _bind_instant_gesture_hook(target_aria_label: str):
+        components.html(
+            f"""
+            <script>
+            (function() {{
+                const doc = window.parent.document;
+                const targetLabel = {json.dumps(target_aria_label)};
+                if (doc.__safelinkJumpHookBound === targetLabel) return;
+                doc.__safelinkJumpHookBound = targetLabel;
+
+                doc.addEventListener('click', function(ev) {{
+                    const btn = ev.target && ev.target.closest('button');
+                    if (!btn) return;
+                    const txt = (btn.innerText || '');
+                    if (!txt.includes('클릭하여 이동') && !txt.includes('칸으로 이동하기')) return;
+
+                    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+                    const isOpen = sidebar && sidebar.getAttribute('aria-expanded') !== 'false' && sidebar.getBoundingClientRect().width > 120;
+                    if (!isOpen) {{
+                        const expandCandidates = [
+                            doc.querySelector('button[data-testid="stExpandSidebarButton"]'),
+                            doc.querySelector('[data-testid="stExpandSidebarButton"] button'),
+                            doc.querySelector('[data-testid="stExpandSidebarButton"]'),
+                            doc.querySelector('button[data-testid="collapsedControl"]'),
+                            doc.querySelector('[data-testid="collapsedControl"] button'),
+                            doc.querySelector('[data-testid="collapsedControl"]'),
+                            doc.querySelector('button[aria-label*="sidebar" i]'),
+                            doc.querySelector('header[data-testid="stHeader"] button')
+                        ];
+                        for (const el of expandCandidates) {{
+                            if (el) {{
+                                const b = el.tagName === 'BUTTON' ? el : (el.querySelector('button') || el);
+                                if (b && b.offsetParent !== null) {{
+                                    b.click();
+                                    break;
+                                }}
+                            }}
+                        }}
+                    }}
+
+                    let tries = 0;
+                    const iv = setInterval(() => {{
+                        tries += 1;
+                        const sb = doc.querySelector('section[data-testid="stSidebar"]');
+                        if (sb) {{
+                            const uc = sb.querySelector('[data-testid="stSidebarUserContent"]') || sb;
+                            uc.scrollTop = 0;
+                        }}
+                        const inp =
+                            doc.querySelector('input[aria-label="' + targetLabel + '"]') ||
+                            (sb && sb.querySelector('input[placeholder*="이름을 입력하세요"]')) ||
+                            (sb && sb.querySelector('input[type="text"], input[type="password"]'));
+                        if (inp && inp.getBoundingClientRect().width > 20) {{
+                            inp.focus();
+                            inp.click();
+                            if (doc.activeElement === inp || tries >= 15) {{
+                                clearInterval(iv);
+                            }}
+                        }} else if (tries >= 15) {{
+                            clearInterval(iv);
+                        }}
+                    }}, 80);
+                }}, true);
+            }})();
+            </script>
+            """,
+            height=0,
+            width=0,
+        )
+
     if deployed_mode and not has_participant_name:
+        _bind_instant_gesture_hook("① 이름 입력")
         if st.button(
             "👈 왼쪽 사이드바의 ① 이름 입력 칸에 이름을 입력하면 훈련을 시작할 수 있습니다 (클릭하여 이동)",
             type="primary",
