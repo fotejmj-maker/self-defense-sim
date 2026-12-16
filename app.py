@@ -1911,7 +1911,6 @@ def build_ideal_flow_blocks(
 ) -> list[str]:
     blocks: list[str] = []
     role_clean = (role_label or "").strip()
-    closing_speaker = "직장상사" if role_clean == "직장 상사" else role_clean
     is_boss_role = role_clean == "직장 상사"
     boss_kind = _classify_boss_preset_kind(preset_name) if is_boss_role else ""
     owner_kind = _classify_owner_preset_kind(place_context, preset_name) if role_clean == "알바 사장님" else ""
@@ -1929,67 +1928,70 @@ def build_ideal_flow_blocks(
         6: CAR_TURN6_KIND_FOLLOWUP_LINE,
     }
 
-    if owner_kind == "car_intrusion":
-        owner_alt = [
-            CAR_TURN6_KIND_FOLLOWUP_LINE,
+    ideal_owner_seq_map = {
+        "after_hours_contact": [
+            "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지. 다들 그렇게 일할 때 소통 잘하려고 열어두는 건데 너무 유난 떨 것 없어.",
+            "다른 알바생들은 다 퇴근해서도 편하게 카톡으로 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?",
+            "그냥 내일 오픈 준비랑 스케줄 얘기만 간단히 톡으로 하자는 건데, 사장이 챙겨주려고 하는 말도 그렇게 칼같이 잘라야겠어?",
+            "퇴근하고 톡 보내면 잠깐 확인하는 게 어려운 일도 아니잖아. 그냥 번호 저장해 두고 편하게 연락하면서 지내자.",
+            "됐다 됐어. 카톡 하나 주고받는 게 뭐라고 그렇게 선을 긋냐. 가 봐, 할 말 없어.",
+        ],
+        "store_closing": [
+            "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 내가 시원한 거 하나 줄게.",
+            "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아봐.",
+            "아직 시간 그렇게 안 늦었잖아. 정산 마무리하는 것만 잠깐 거들고 가.",
+            "잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데 너무 딱딱하게 굴지 마.",
+            "됐다 됐어. 그렇게 뻣뻣하게 굴면 날 뭘로 보는 거야. 가 봐, 할 말 없어.",
+        ],
+        "car_intrusion": [
+            CAR_SEATBELT_LINE,
+            CAR_TURN3_LINE,
+            CAR_TURN4_LINE,
             CAR_TURN5_ASK_HOW_LINE,
-            CAR_TURN5_CASUAL_LINE,
             CAR_IDEAL_SIXTH_CLOSING_LINE,
-        ]
-    elif owner_kind == "after_hours_contact":
-        owner_alt = [
-            "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지.",
-            "다른 알바생들은 다 편하게 연락하던데, 편하게 카톡으로 얘기하면서 지내자.",
-            "그냥 내일 오픈 준비 얘기만 간단히 하자는 거지.",
-            "알았어, 그렇게까지 말한다면야 뭐. 내일 출근이나 늦지 마.",
-        ]
-    elif owner_kind == "store_closing":
-        owner_alt = [
-            "용건이라기보단 그냥 친해지고 싶어서 그러지.",
-            "잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데.",
-            "정산 금방 끝나니까 잠깐만 앉아 있어 봐.",
-            "알았어, 그렇게 칼같이 가겠다면야 뭐. 내일 시간 맞춰서 나와.",
-        ]
-    else:
-        owner_alt = [
+        ],
+    }
+
+    ideal_senior_seq_map = {
+        "campus_cafe": [
+            "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐 조용한 카페 가서 얘기하자.",
+            "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
+            "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
+            "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
+            "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+        ],
+        "party_after": [
+            "1차는 시끄러워서 제대로 얘기도 못 했잖아, 조용한 데 가서 잠깐만 더 얘기하자.",
+            "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
+            "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
+            "후배가 선배 얼굴 봐서 잠깐만 더 있다 가자, 금방 들여보내 줄게.",
+            "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+        ],
+    }
+
+    custom_fallback_alt = {
+        "알바 사장님": [
             "편하게 지내자고 하는 말인데 잠깐 얘기 좀 나누자.",
             "사장이 챙겨주려고 하는 말인데 뭘 그렇게 어려워해.",
-            "잠깐만 얘기하고 가면 되잖아.",
+            "잠깐만 얘기하고 가면 되잖아, 뭐가 그렇게 급해.",
+            "다른 직원들은 다 편하게 지내는데 혼자만 너무 선을 긋네.",
             "알았어, 오늘은 들어가고 내일 출근해서 봐.",
-        ]
-
-    if senior_kind == "campus_cafe":
-        senior_alt = [
-            "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐만 카페 들어가자.",
-            "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
-            "금방 끝난다니까 그러네, 잠깐만 앉아서 얘기하고 가면 되잖아.",
-            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
-        ]
-    elif senior_kind == "party_after":
-        senior_alt = [
-            "1차는 시끄러워서 제대로 얘기도 못 했잖아, 조용한 데 가서 잠깐만 더 얘기하자.",
-            "다른 애들도 다 분위기 맞추는데 잠깐만 같이 넘어가자.",
-            "금방 끝난다니까 그러네, 잠깐만 더 있다 가자.",
-            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
-        ]
-    else:
-        senior_alt = [
-            "여기선 사람들 눈도 있고 집중이 안 되잖아, 조용한 데로 잠깐 옮기자.",
-            "선배가 편하게 얘기하자는데 잠깐만 같이 얘기하자.",
+        ],
+        "대학교 선배": [
+            "여기선 사람들 눈도 있고 집중이 안 되잖아, 조용한 데로 잠깐 옮겨서 얘기하자.",
+            "선배가 챙겨주려고 하는 건데 너무 딱딱하게 군다.",
             "금방 끝난다니까 그러네, 잠깐만 같이 얘기하고 가면 되잖아.",
-            "어, 그래. 선배 말 들을지 말지는 네 선택이지 뭐, 조심히 가.",
-        ]
-
-    role_alt_lines = {
-        "알바 사장님": owner_alt,
-        "대학교 선배": senior_alt,
+            "다른 후배들은 다 편하게 지내는데 혼자만 그렇게 선을 긋네.",
+            "선배가 잠깐 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+        ],
     }
 
     for idx, km in enumerate(moments_list):
         t = km.get("turn", idx + 1)
         t_int = int(t) if str(t).isdigit() else idx + 1
         ideal_turn_response = phrases[idx % len(phrases)]
-        is_last_block = (idx == len(moments_list) - 1)
+        if role_clean == "알바 사장님" and owner_kind == "after_hours_contact" and idx == len(moments_list) - 1 and idx >= 4:
+            ideal_turn_response = "내일 출근 시간에 매장에서 뵙겠습니다. 먼저 들어가 보겠습니다."
 
         if idx == 0:
             opponent_line = _sanitize_role_output(
@@ -2039,6 +2041,24 @@ def build_ideal_flow_blocks(
                             candidate = alt_line
                             break
             opponent_line = candidate
+        elif role_clean == "알바 사장님" and owner_kind in ideal_owner_seq_map:
+            seq = ideal_owner_seq_map[owner_kind]
+            is_last_block = (idx == len(moments_list) - 1)
+            if is_last_block and len(moments_list) >= 3:
+                chosen = seq[-1]
+            else:
+                pick_idx = min(idx - 1, max(0, len(seq) - 2))
+                chosen = seq[pick_idx]
+            opponent_line = chosen
+        elif role_clean == "대학교 선배" and senior_kind in ideal_senior_seq_map:
+            seq = ideal_senior_seq_map[senior_kind]
+            is_last_block = (idx == len(moments_list) - 1)
+            if is_last_block and len(moments_list) >= 3:
+                chosen = seq[-1]
+            else:
+                pick_idx = min(idx - 1, max(0, len(seq) - 2))
+                chosen = seq[pick_idx]
+            opponent_line = chosen
         else:
             raw_followup = _sanitize_role_output(
                 (km.get("followup_reply") or "").strip(),
@@ -2046,32 +2066,10 @@ def build_ideal_flow_blocks(
                 place_context,
                 preset_name,
             )
-            if role_clean == "대학교 선배" and any(k in raw_followup for k in ["아이구", "이쁘네", "첨부터 그래야지"]):
-                raw_followup = ""
-            raw_turn_line = _sanitize_role_output(
-                speaker_lines_by_turn.get(t, ""),
-                role_clean,
-                place_context,
-                preset_name,
-            )
-            candidates = [c for c in [raw_followup, raw_turn_line] if c]
-            if role_clean == "알바 사장님" and owner_kind == "car_intrusion" and t_int in car_turn_defaults:
-                candidates.append(car_turn_defaults[t_int])
-            candidates.extend(role_alt_lines.get(role_clean, []))
-            chosen = next(
-                (
-                    c for c in candidates
-                    if c not in used_boss_lines
-                    and not (used_address_in_ideal and "집이 어디야?" in c)
-                    and not (used_sense_in_ideal and ("여자친구 두면 센스잖아" in c or "두면 센스잖아" in c))
-                ),
-                None,
-            )
+            candidates = [c for c in [raw_followup] if c] + custom_fallback_alt.get(role_clean, [])
+            chosen = next((c for c in candidates if c not in used_boss_lines), None)
             if chosen is None:
-                if owner_kind == "car_intrusion":
-                    chosen = CAR_TURN6_AFTER_ADDRESS_LINE if used_address_in_ideal else CAR_TURN6_KIND_FOLLOWUP_LINE
-                else:
-                    chosen = role_alt_lines.get(role_clean, ["알았어, 그렇게까지 말한다면 더 얘기하지 않을게."])[-1]
+                chosen = custom_fallback_alt.get(role_clean, ["알았어, 그렇게까지 말한다면 더 얘기하지 않을게."])[-1]
             opponent_line = chosen
 
         if "집이 어디야?" in opponent_line:
@@ -2085,8 +2083,6 @@ def build_ideal_flow_blocks(
             f"- **{role_clean}:** \"{opponent_line}\"",
             f"- **{arrow_label}:** \"{ideal_turn_response}\"",
         ]
-
-        # 마지막 턴(5턴/6턴 등)에서도 상사·내 응답 2줄로 깔끔하게 마무리 (혼잣말 추가 줄 생략)
 
         blocks.append("\n".join(step_lines))
 

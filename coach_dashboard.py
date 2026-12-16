@@ -773,6 +773,70 @@ def _analyze_silence_and_latency(
     }
 
 
+def _resolve_ideal_other_role_reply(
+    role_clean: str,
+    idx: int,
+    total_len: int,
+    preset_name: str = "",
+    context_label: str = "",
+    raw_fallback: str = "",
+) -> str:
+    if role_clean == "알바 사장님":
+        owner_kind = _classify_owner_preset_kind(context_label, preset_name)
+        seq_map = {
+            "after_hours_contact": [
+                "바쁠 때 서로 편하게 카톡으로 주고받아야 매장도 돌아가지. 다들 그렇게 일할 때 소통 잘하려고 열어두는 건데 너무 유난 떨 것 없어.",
+                "다른 알바생들은 다 퇴근해서도 편하게 카톡으로 연락하던데, 너만 그렇게 딱딱하게 선을 긋냐?",
+                "그냥 내일 오픈 준비랑 스케줄 얘기만 간단히 톡으로 하자는 건데, 사장이 챙겨주려고 하는 말도 그렇게 칼같이 잘라야겠어?",
+                "퇴근하고 톡 보내면 잠깐 확인하는 게 어려운 일도 아니잖아. 그냥 번호 저장해 두고 편하게 연락하면서 지내자.",
+                "됐다 됐어. 카톡 하나 주고받는 게 뭐라고 그렇게 선을 긋냐. 가 봐, 할 말 없어.",
+            ],
+            "store_closing": [
+                "정산 금방 끝나니까 잠깐만 앉아 있어 봐, 내가 시원한 거 하나 줄게.",
+                "별건 아니고, 요즘 일하는 건 어떤지 편하게 얘기 좀 나누려고 그러지. 잠깐만 앉아봐.",
+                "아직 시간 그렇게 안 늦었잖아. 정산 마무리하는 것만 잠깐 거들고 가.",
+                "잠깐 앉아서 숨 좀 돌리면서 내일 스케줄 얘기나 하자는 건데 너무 딱딱하게 굴지 마.",
+                "됐다 됐어. 그렇게 뻣뻣하게 굴면 날 뭘로 보는 거야. 가 봐, 할 말 없어.",
+            ],
+            "car_intrusion": [
+                CAR_SEATBELT_LINE,
+                CAR_TURN3_LINE,
+                CAR_TURN4_LINE,
+                CAR_TURN5_ASK_HOW_LINE,
+                "내가 뭐 해달라고 한 것도 아닌데 왜 그래. 표정이 굳었네 우리 알바. 알았어요, 오늘은 저기 내려줄께. 다음엔 맛있는 거 먹으러 가자.",
+            ],
+        }
+        if owner_kind in seq_map:
+            seq = seq_map[owner_kind]
+            if idx == total_len - 1 and total_len >= 3:
+                return seq[-1]
+            return seq[min(idx - 1, max(0, len(seq) - 2))]
+    elif role_clean == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(context_label, preset_name)
+        seq_map = {
+            "campus_cafe": [
+                "여기는 지나다니는 사람이 많아서 집중이 안 되잖아, 잠깐 조용한 카페 가서 얘기하자.",
+                "선배가 과제 얘기 좀 도와주면서 커피 한잔 사주겠다는데 잠깐만 앉았다 가자.",
+                "전공 과제 도와준다는데 그 정도 시간도 못 내? 길게 안 끌고 금방 끝낼 테니까.",
+                "후배가 선배 성의를 그렇게 딱 잘라 거절하면 섭섭하지.",
+                "선배가 커피 사주면서 얘기하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            ],
+            "party_after": [
+                "1차는 시끄러워서 제대로 얘기도 못 했잖아, 조용한 데 가서 잠깐만 더 얘기하자.",
+                "선배가 한잔 더 하자는데 벌써 가? 너무 썰렁하게 군다.",
+                "다른 애들도 다 분위기 맞추는데 혼자만 그렇게 칼같이 빼면 어떡해.",
+                "후배가 선배 얼굴 봐서 잠깐만 더 있다 가자, 금방 들여보내 줄게.",
+                "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 에이, 됐다, 들어가 봐.",
+            ],
+        }
+        if senior_kind in seq_map:
+            seq = seq_map[senior_kind]
+            if idx == total_len - 1 and total_len >= 3:
+                return seq[-1]
+            return seq[min(idx - 1, max(0, len(seq) - 2))]
+    return raw_fallback
+
+
 def _render_flow_summary(report: dict, role_name: str, context_label: str) -> None:
     """이상적 응답에 따라 달라지는 상대 발화 흐름과 마무리 정리·응대 예시 문구를 렌더링합니다."""
     st.markdown(f"#### ✨ 이상적 응답 시 대화 흐름 예상 ({context_label})")
@@ -783,6 +847,7 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
     arrow_label = format_flow_arrow_label(role_name)
     role_clean = (role_name or "").strip()
     is_boss_role = role_clean == "직장 상사"
+    owner_kind = _classify_owner_preset_kind(context_label, preset_name) if role_clean == "알바 사장님" else ""
     boundary_line = report.get("summary_response_sentence") or get_role_boundary_line(role_clean, preset_name, context_label)
 
     speaker_lines_by_turn: dict[int, str] = {}
@@ -802,6 +867,8 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
                 continue
             t_num = km.get("turn", idx + 1)
             ideal_turn_response = phrases[idx % len(phrases)]
+            if role_clean == "알바 사장님" and owner_kind == "after_hours_contact" and idx == len(key_moments) - 1 and idx >= 4:
+                ideal_turn_response = "내일 출근 시간에 매장에서 뵙겠습니다. 먼저 들어가 보겠습니다."
 
             if idx == 0:
                 opp_line = clean_boss_prefix(
@@ -826,8 +893,16 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
                         preset_name,
                     )
                 else:
-                    opp_line = clean_boss_prefix(
+                    resolved_other = _resolve_ideal_other_role_reply(
+                        role_clean,
+                        idx,
+                        len(key_moments),
+                        preset_name,
+                        context_label,
                         raw_fallback or f"({t_num}턴 {role_name} 발화)",
+                    )
+                    opp_line = clean_boss_prefix(
+                        resolved_other,
                         role_name,
                         context_label,
                         preset_name,
@@ -861,6 +936,8 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
         for idx, entry in enumerate(assistant_entries):
             t_num = entry.get("turn", idx + 1)
             ideal_turn_response = phrases[idx % len(phrases)]
+            if role_clean == "알바 사장님" and owner_kind == "after_hours_contact" and idx == len(assistant_entries) - 1 and idx >= 4:
+                ideal_turn_response = "내일 출근 시간에 매장에서 뵙겠습니다. 먼저 들어가 보겠습니다."
             if idx == 0:
                 opp_line = clean_boss_prefix(entry.get("text", ""), role_name, context_label, preset_name)
             else:
@@ -873,7 +950,19 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
                         preset_name,
                     )
                     if is_boss_role
-                    else clean_boss_prefix(entry.get("text", ""), role_name, context_label, preset_name)
+                    else clean_boss_prefix(
+                        _resolve_ideal_other_role_reply(
+                            role_clean,
+                            idx,
+                            len(assistant_entries),
+                            preset_name,
+                            context_label,
+                            entry.get("text", ""),
+                        ),
+                        role_name,
+                        context_label,
+                        preset_name,
+                    )
                 )
             step_lines = [
                 f"**{t_num}턴**",
