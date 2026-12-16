@@ -1370,9 +1370,11 @@ SCENARIOS = load_scenarios()
 SESSION_KEYS = ["messages", "logs", "turn", "status", "last_prompt_time", "report", "session_signature"]
 
 
-def reset_simulation_state():
+def reset_simulation_state(back_to_intro: bool = False):
     for k in SESSION_KEYS:
         st.session_state.pop(k, None)
+    if back_to_intro:
+        st.session_state["intro_acknowledged"] = False
 
 
 def format_flow_arrow_label(role_label: str) -> str:
@@ -3650,8 +3652,8 @@ with st.sidebar:
         else:
             st.error(notice_msg)
 
-    if st.button("🔄 새 훈련 시작", use_container_width=True):
-        reset_simulation_state()
+    if st.button("🔄 새 훈련 시작 (처음 안내로)", use_container_width=True):
+        reset_simulation_state(back_to_intro=True)
         st.rerun()
 
 current_signature = json.dumps(
@@ -3672,13 +3674,180 @@ current_signature = json.dumps(
 if st.session_state.get("session_signature") not in (None, current_signature):
     reset_simulation_state()
 
-if not api_key:
-    st.info("👈 왼쪽 사이드바에 Gemini API Key를 입력하면 시뮬레이션이 시작됩니다.")
+DEFAULT_README_FALLBACK = """
+## 🛡️ 프로그램 소개
+
+**자기방어 대화 시뮬레이션 훈련**은 일상·직장·학교에서 마주칠 수 있는 미묘한 경계 침범과 위계 압박 상황을 안전한 가상 대화로 미리 연습하고, 나만의 단호하고 정중한 경계 표현을 익히는 훈련 프로그램입니다.
+
+---
+
+### ✨ 훈련 진행 순서
+
+1. **훈련 설정 입력 (왼쪽 사이드바)**
+   * **참여자 이름**을 입력하고, 연습할 **상대 역할**(직장 상사 · 알바 사장님 · 대학교 선배)과 **시나리오 프리셋**, **허용 최대 강도(Level 1~3)**를 선택합니다.
+2. **실전 대화 시뮬레이션 (3~10턴)**
+   * 상대역의 회유·질문·압박에 대해 평소 내가 반응하던 방식이나 연습하고 싶은 경계 문장으로 답해 보세요.
+   * 훈련 중 불편하거나 멈추고 싶을 때는 언제든 상단의 **`🛑 일시정지 / 안전 종료`** 버튼을 눌러 즉시 중단할 수 있습니다.
+3. **오프라인 코칭 요약 시트 확인**
+   * 대화가 끝나면 턴별 전환점 분석, 응답 지연 시간, 이상적 응대 흐름 예시가 담긴 **코칭 요약 시트(Word / Excel)**가 자동 생성됩니다.
+
+---
+
+### 💡 훈련 팁
+
+* 길게 해명하거나 불필요한 사과를 덧붙이기보다, **짧고 분명한 기준 한 문장**으로 선을 긋는 연습을 해보세요.
+* 훈련을 마친 뒤 왼쪽 사이드바의 **`🔄 새 훈련 시작`** 버튼을 누르면 언제든 처음 안내 화면으로 돌아와 다른 상황을 연습할 수 있습니다.
+"""
+
+
+def _load_readme_markdown() -> tuple[str, bool]:
+    for candidate_name in ("README.md", "readme.md", "README.MD", "Readme.md"):
+        readme_path = BASE_DIR / candidate_name
+        if readme_path.exists() and readme_path.is_file():
+            try:
+                content = readme_path.read_text(encoding="utf-8").strip()
+                if content:
+                    return content, True
+            except Exception:
+                pass
+    return DEFAULT_README_FALLBACK.strip(), False
+
+
+def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, deployed_mode: bool):
+    readme_md, found_file = _load_readme_markdown()
+    st.markdown(
+        """
+        <style>
+        .safelink-hero {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2b5876 55%, #3a7bd5 100%);
+            color: #ffffff;
+            padding: 2rem 2.2rem;
+            border-radius: 18px;
+            margin-bottom: 1.4rem;
+            box-shadow: 0 10px 26px rgba(30, 58, 95, 0.16);
+        }
+        .safelink-hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            color: #f0f6ff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.28rem 0.78rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+        }
+        .safelink-hero h1 {
+            margin: 0 0 0.55rem 0;
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+        .safelink-hero p {
+            margin: 0;
+            font-size: 1.02rem;
+            color: #e6f0ff;
+            line-height: 1.6;
+        }
+        .safelink-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+            margin-bottom: 1.4rem;
+        }
+        @media (max-width: 680px) {
+            .safelink-steps {
+                grid-template-columns: 1fr;
+            }
+        }
+        .safelink-step-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+        }
+        .safelink-step-num {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #2b5876;
+            margin-bottom: 0.25rem;
+        }
+        .safelink-step-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+        .safelink-step-desc {
+            font-size: 0.86rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .safelink-readme-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.6rem 1.9rem;
+            margin-bottom: 1.3rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        </style>
+        <div class="safelink-hero">
+            <div class="safelink-hero-badge">SAFELINK · 경계 설정 & 자기방어 시뮬레이션</div>
+            <h1>🛡️ 자기방어 대화 시뮬레이션 훈련</h1>
+            <p>불편하거나 선을 넘는 상황에서도 당황하지 않고 내 기준을 분명히 전하는 실전 대화 훈련 공간입니다.</p>
+        </div>
+        <div class="safelink-steps">
+            <div class="safelink-step-card">
+                <div class="safelink-step-num">STEP 01</div>
+                <div class="safelink-step-title">이름 및 상황 선택</div>
+                <div class="safelink-step-desc">왼쪽 사이드바에서 참여자 이름과 연습할 상황·강도를 선택합니다.</div>
+            </div>
+            <div class="safelink-step-card">
+                <div class="safelink-step-num">STEP 02</div>
+                <div class="safelink-step-title">실전 경계 대화 연습</div>
+                <div class="safelink-step-desc">상대역의 회유·압박에 내 언어로 직접 응대하며 대화를 진행합니다.</div>
+            </div>
+            <div class="safelink-step-card">
+                <div class="safelink-step-num">STEP 03</div>
+                <div class="safelink-step-title">코칭 요약 시트 확인</div>
+                <div class="safelink-step-desc">종료 후 턴별 전환점 분석과 맞춤형 권장 응대 예시를 확인합니다.</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    with st.container(border=True):
+        st.markdown(readme_md)
+
+    st.markdown("")
+    if not has_api_key:
+        st.info("👈 왼쪽 사이드바에 **Gemini API Key**와 **참여자 이름**을 입력한 뒤 아래 버튼으로 훈련을 시작해 주세요.")
+        st.stop()
+
+    if deployed_mode and not has_participant_name:
+        st.info("👈 왼쪽 사이드바에서 **참여자 이름**을 입력하면 아래 버튼으로 훈련을 시작할 수 있습니다.")
+        st.stop()
+
+    col_spacer1, col_btn, col_spacer2 = st.columns([1, 2, 1])
+    with col_btn:
+        if st.button("🚀 안내를 확인했습니다 · 시뮬레이션 시작하기", type="primary", use_container_width=True):
+            st.session_state["intro_acknowledged"] = True
+            st.rerun()
     st.stop()
 
-if is_deployed_key_mode and not raw_participant_input:
-    st.info("👈 왼쪽 사이드바에서 **참여자 이름**을 먼저 입력해 주세요.")
-    st.stop()
+
+if "intro_acknowledged" not in st.session_state:
+    st.session_state["intro_acknowledged"] = False
+
+if not st.session_state["intro_acknowledged"]:
+    _render_readme_intro_page(
+        has_api_key=bool(api_key),
+        has_participant_name=bool(raw_participant_input),
+        deployed_mode=is_deployed_key_mode,
+    )
 
 client = genai.Client(api_key=api_key.strip())
 
