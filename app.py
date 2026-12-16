@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import re
 import time
 from datetime import datetime
@@ -1163,7 +1164,7 @@ def generate_coaching_docx_bytes(report: dict, coach_opinion_summary: str, summa
     meta_para = doc.add_paragraph()
     meta_para.add_run(
         f"기록 ID: {report.get('record_id', '-')} | "
-        f"참여자 코드: {report.get('participant_code', '-')} ({report.get('participant_gender', '선택 안 함')}) | "
+        f"참여자: {report.get('participant_code', '-')} ({report.get('participant_gender', '선택 안 함')}) | "
         f"상대 역할: {report.get('role', '-')} ({report.get('role_gender', '선택 안 함')})\n"
         f"시나리오 프리셋: {report.get('scenario_preset', '-')} | "
         f"상황/장소: {report.get('context', '-')} | "
@@ -3456,14 +3457,38 @@ def build_ideal_flow_blocks(
 
 st.set_page_config(page_title="자기방어 시뮬레이션 훈련", layout="centered")
 
+def _get_managed_api_key() -> str:
+    try:
+        for key_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+            val = st.secrets.get(key_name)
+            if val and str(val).strip():
+                return str(val).strip()
+    except Exception:
+        pass
+    for key_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        env_val = os.environ.get(key_name)
+        if env_val and env_val.strip():
+            return env_val.strip()
+    return ""
+
+
+managed_api_key = _get_managed_api_key()
+is_deployed_key_mode = bool(managed_api_key)
+
 with st.sidebar:
     st.header("⚙️ 훈련 설정")
-    api_key = st.text_input("Gemini API Key", type="password")
-    participant_code = st.text_input(
-        "참여자 코드 (예: P01)",
-        value="P01",
-        help="코치 대시보드에서 참여자별 기록을 묶는 식별 코드입니다."
-    ).strip() or "P01"
+    if is_deployed_key_mode:
+        api_key = managed_api_key
+    else:
+        api_key = st.text_input("Gemini API Key (관리자용)", type="password").strip()
+
+    raw_participant_input = st.text_input(
+        "참여자 이름 (또는 코드)",
+        value="",
+        placeholder="이름을 입력하세요 (예: 홍길동)",
+        help="입력한 이름으로 코칭 요약 시트와 참여자 트래킹 기록이 저장됩니다.",
+    ).strip()
+    participant_code = raw_participant_input or "참여자"
 
     role_options = list(SCENARIOS.keys())
     role = st.selectbox(
@@ -3649,6 +3674,10 @@ if st.session_state.get("session_signature") not in (None, current_signature):
 
 if not api_key:
     st.info("👈 왼쪽 사이드바에 Gemini API Key를 입력하면 시뮬레이션이 시작됩니다.")
+    st.stop()
+
+if is_deployed_key_mode and not raw_participant_input:
+    st.info("👈 왼쪽 사이드바에서 **참여자 이름**을 먼저 입력해 주세요.")
     st.stop()
 
 client = genai.Client(api_key=api_key.strip())
@@ -7097,7 +7126,7 @@ if st.session_state.status == "FINISHED":
     report = st.session_state.report
     st.subheader("📋 오프라인 코칭 요약 시트")
     st.caption(
-        f"기록 ID: `{report['record_id']}` | 참여자 코드: **{report['participant_code']}** "
+        f"기록 ID: `{report['record_id']}` | 참여자: **{report['participant_code']}** "
         f"({report.get('participant_gender', '선택 안 함')}) | 역할: **{report['role']}** "
         f"({report.get('role_gender', '선택 안 함')}) | 프리셋: **{report.get('scenario_preset', selected_preset)}** | "
         f"허용 강도: **Level {report['max_level']}** | 적용 턴 수: **{report['max_turn']}턴** | "
