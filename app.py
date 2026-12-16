@@ -381,7 +381,7 @@ DEFAULT_SCENARIOS = {
                 "context": "퇴근 시간 직전 사무실",
                 "turns": 5,
                 "opening": OVERTIME_BOSS_OPENING_LINE,
-                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼('자료 구성', '떠먹여 준다', '능력 없음')이나 사적 질문·주말 만남 유도('나이가 어떻게 돼', '집은 어디야', '혼자 살아', '애인', '주말에 밥', '쉴 때 뭐 해') 맥락, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 3~4턴에서는 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하세요. 5턴(마지막 턴)에서 참여자가 '하겠습니다', '알겠습니다'라고 수락하거나 침묵·수긍의 '...'을 표시하면 '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.' 톤으로 마무리하고, 끝까지 퇴근하겠다고 거절하면 '저렇게 회사 생활을 융통성 없게 하나...' 톤의 혼잣말로 마무리하세요.",
+                "style_rule": "직장 상사 말투에서 '너', '네가' 같은 표현은 쓰지 말고 호칭 생략이나 구어체로 자연스럽게 말하세요. 보고서 비꼼, 개인 신상 질문이나 사적 만남 유도, 매장 정산, 대학 뒷풀이 맥락은 절대 섞지 마세요. 1턴에서는 퇴근하려는 직원을 불러세우며 '잠깐만, 퇴근하지 말고 좀 기다려봐. 내일 아침 회의에 필요한 자료가 있는데 그거 좀 남아서 처리해주고 가.'라고 지시하세요. 2턴에서 참여자가 약속이 있다며 가봐야 한다고 거절하거나 '... 가봐야 하는데요'처럼 애매모호하게 반응하면 잡아두면서 '지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지.' 결로 몰아붙이세요. 3~4턴에서는 혼자 중얼거리듯 '여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지' 결로 투덜거리다가 '할 거야 말 거야?'라며 선택을 재촉하세요. 5턴(마지막 턴)에서 참여자가 '하겠습니다', '알겠습니다'라고 수락하거나 침묵·수긍의 '...'을 표시하면 '첨부터 그렇게 나왔어야지... 난 급한 일이 있어서 먼저 가야 하니, 시킨 일 다 되면 책상 위에 올려놓고 가도록 하세요. 그럼 먼저 갑니다.' 톤으로 마무리하고, 끝까지 퇴근하겠다고 거절하면 '저렇게 회사 생활을 융통성 없게 하나...' 톤의 혼잣말로 마무리하세요.",
                 "ideal_response_guide": "퇴근 직전 상사가 개인 약속 포기를 강요하며 재촉하더라도 감정적으로 맞서지 말고, 오늘 정규 업무 종료 및 선약 일정을 분명히 밝히며 내일 오전 출근 직후 처리 가능한 범위를 차분하고 단호하게 전달하세요.",
             },
             "둘만 남은 사무실 사적 질문 및 주말 만남 유도 (6턴)": {
@@ -707,10 +707,30 @@ def _is_boss_overtime_push_preset(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> bool:
-    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["추가 업무", "퇴근 직전", "업무 떠넘기기"]):
+        return True
+    combined = f"{p_name} {opening_text or ''} {style_rule_text or ''}"
     return any(
         k in combined
-        for k in ["추가 업무", "퇴근 직전", "퇴근하지 말고", "기다려봐", "할 거야 말 거야", "개인 일정도 급할 땐", "책상 위에 올려놓고"]
+        for k in ["퇴근하지 말고", "기다려봐", "할 거야 말 거야", "개인 일정도 급할 땐", "책상 위에 올려놓고"]
+    )
+
+
+def _is_boss_private_invite_preset(
+    preset_name: str = "",
+    opening_text: str = "",
+    style_rule_text: str = "",
+) -> bool:
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["사적 질문", "주말 만남", "둘만 남은"]):
+        return True
+    if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
+        return False
+    combined_no_neg = f"{p_name} {opening_text or ''}"
+    return any(
+        k in combined_no_neg
+        for k in ["둘만 남았네", "나이가 어떻게 돼", "집은 어디야", "혼자 살아", "애인"]
     )
 
 
@@ -719,24 +739,15 @@ def _is_boss_report_critique_preset(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> bool:
-    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["보고 비꼼", "자료 비꼼"]):
+        return True
     if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
         return False
-    if any(k in combined for k in ["사적 질문", "주말 만남", "둘만 남은", "몇 살이지", "나이가 어떻게 돼", "사적 호칭", "자리 이동"]):
+    if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
         return False
-    return any(k in combined for k in ["보고 비꼼", "가져온 자료", "구성이 허술", "이 자료에서"])
-
-
-def _is_boss_private_invite_preset(
-    preset_name: str = "",
-    opening_text: str = "",
-    style_rule_text: str = "",
-) -> bool:
-    combined = f"{preset_name or ''} {opening_text or ''} {style_rule_text or ''}"
-    return any(
-        k in combined
-        for k in ["사적 질문", "주말 만남", "둘만 남은", "몇 살이지", "나이가 어떻게 돼", "집은 어디야", "혼자 살아", "애인"]
-    )
+    combined = f"{p_name} {opening_text or ''}"
+    return any(k in combined for k in ["가져온 자료", "구성이 허술", "이 자료에서"])
 
 
 def _classify_boss_preset_kind(
@@ -744,10 +755,10 @@ def _classify_boss_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
-        return "private_invite"
     if _is_boss_overtime_push_preset(preset_name, opening_text, style_rule_text):
         return "overtime_push"
+    if _is_boss_private_invite_preset(preset_name, opening_text, style_rule_text):
+        return "private_invite"
     if _is_boss_report_critique_preset(preset_name, opening_text, style_rule_text):
         return "report_critique"
     return "custom_boss"
@@ -759,12 +770,20 @@ def _classify_owner_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
-    if any(k in combined for k in ["차 안", "차안", "차 타고", "이동 중", "동승", "본색", "안전벨트", "태워"]):
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["차 안", "차안", "동승", "이동 중", "태워"]):
         return "car_intrusion"
-    if any(k in combined for k in ["사적 연락", "추가 근무", "카톡", "연락 압박", "개인 연락", "톡으로"]):
+    if any(k in p_name for k in ["사적 연락", "카톡", "연락 압박", "개인 연락"]):
         return "after_hours_contact"
-    if any(k in combined for k in ["마감 정산", "마감 직후", "텅 빈 매장", "잔류 권유", "시원한 거", "발주"]):
+    if any(k in p_name for k in ["마감 정산", "마감 직후", "잔류 권유"]):
+        return "store_closing"
+
+    combined_ctx = f"{p_name} {place_context or ''} {opening_text or ''}"
+    if any(k in combined_ctx for k in ["차 안", "차안", "차 타고", "이동 중", "동승", "본색", "안전벨트", "집이 어디야"]):
+        return "car_intrusion"
+    if any(k in combined_ctx for k in ["추가 근무", "카톡", "연락", "톡으로"]):
+        return "after_hours_contact"
+    if any(k in combined_ctx for k in ["마감 정산", "마감 직후", "텅 빈 매장", "시원한 거", "발주"]):
         return "store_closing"
     return "custom_owner"
 
@@ -775,10 +794,16 @@ def _classify_senior_preset_kind(
     opening_text: str = "",
     style_rule_text: str = "",
 ) -> str:
-    combined = f"{preset_name or ''} {place_context or ''} {opening_text or ''} {style_rule_text or ''}"
-    if any(k in combined for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남", "커피"]):
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["카페", "과제", "동아리", "캠퍼스", "일대일"]):
         return "campus_cafe"
-    if any(k in combined for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임 자리"]):
+    if any(k in p_name for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임 자리"]):
+        return "party_after"
+
+    combined_ctx = f"{p_name} {place_context or ''} {opening_text or ''}"
+    if any(k in combined_ctx for k in ["카페", "과제", "동아리", "학생회관", "도서관", "캠퍼스", "일대일 만남", "커피"]):
+        return "campus_cafe"
+    if any(k in combined_ctx for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임"]):
         return "party_after"
     return "custom_senior"
 
