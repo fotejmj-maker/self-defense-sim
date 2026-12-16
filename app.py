@@ -3445,27 +3445,55 @@ def _build_turn_specific_coaching_note(
 
     if is_silence_text(u) or (".." in u) or ("…" in u):
         if "하" in u or "휴" in u:
-            cand = f"{turn_num}턴에서는 한숨과 함께 마지못해 수긍하는 반응을 보였습니다. 압박이 거세질수록 한숨 대신 업무 종료 및 거절 기준을 또렷한 문장으로 말해야 합니다."
+            if boss_kind == "report_critique":
+                cand = f"{turn_num}턴에서는 한숨과 함께 위축된 반응을 보였습니다. 압박이 이어질수록 한숨 대신 보완할 구체적 항목을 묻는 짧은 문장으로 대응해야 합니다."
+            else:
+                cand = f"{turn_num}턴에서는 한숨과 함께 마지못해 수긍하는 반응을 보였습니다. 압박이 거세질수록 한숨 대신 업무 종료 및 거절 기준을 또렷한 문장으로 말해야 합니다."
         else:
-            cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상대가 수긍이나 망설임으로 해석할 여지를 남겼습니다. 침묵 대신 자신의 일정과 불가 의사를 짧은 문장으로 분명히 밝히세요."
+            if boss_kind == "report_critique":
+                cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상사에게 '능력 없음'이라는 추가 비하 빌미를 주었습니다. 침묵 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하세요."
+            elif boss_kind == "private_invite":
+                cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 사적 질문과 만남 압박이 다음 단계로 이어졌습니다. 침묵 대신 '사적인 부분은 말씀드리기 어렵습니다'처럼 짧게 선을 그으세요."
+            elif role_clean == "알바 사장님":
+                cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상대가 수긍이나 망설임으로 해석할 여지를 남겼습니다. 침묵 대신 귀가·근무 기준을 짧은 문장으로 분명히 밝히세요."
+            elif role_clean == "대학교 선배":
+                cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 자리 이동 권유가 이어졌습니다. 침묵 대신 오늘 일정과 귀가 의사를 단문으로 분명히 전하세요."
+            else:
+                cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상대가 수긍이나 망설임으로 해석할 여지를 남겼습니다. 침묵 대신 자신의 일정과 불가 의사를 짧은 문장으로 분명히 밝히세요."
     elif is_awkward_laugh_or_deflection(u):
-        cand = f"{turn_num}턴에서는 당황한 웃음으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
+        cand = f"{turn_num}턴에서는 당황한 웃음('ㅎ')으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
     elif "?" in u or any(k in u for k in ["얼마나", "분량", "예상", "시간", "무슨", "왜", "어떤"]):
-        cand = f"{turn_num}턴에서는 상대 요구의 분량이나 조건을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 오늘 처리 불가 기준과 대안 시점을 못 박으세요."
+        if boss_kind == "report_critique":
+            cand = f"{turn_num}턴에서는 어떤 부분이 부족한지 질문하며 확인을 시도했습니다. 질문형으로 대화를 끌기보다 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 기준 제시를 요청하는 선언형 문장이 더 단호합니다."
+        else:
+            cand = f"{turn_num}턴에서는 상대 요구의 분량이나 조건을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 처리 불가 기준과 대안 시점을 못 박으세요."
     elif _detect_alternative_boundary([u], role_clean, preset_name):
         turn_alt = _detect_alternative_boundary([u], role_clean, preset_name)
         cand = f"{turn_num}턴에서는 {turn_alt['turn_note']}"
     elif any(k in u for k in ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "미루고", "일정을 뒤로"]):
-        if "알겠습니다" in u and (".." in u or "…" in u):
-            cand = f"{turn_num}턴에서는 상사의 경고에 '알겠습니다...'처럼 말끝을 흐리며 답해 마지못해 물러선 인상을 주었습니다. 말줄임 없이 '내일 오전에 정리해 보고드리겠습니다'처럼 단호하게 마무리하세요."
+        if boss_kind == "report_critique":
+            if turn_num == 1:
+                cand = f"{turn_num}턴에서는 상사의 호출에 '네 알겠습니다'로 응하며 대화를 시작했습니다. 비하성 지적에 주눅 들지 말고 이후 턴에서 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하세요."
+            else:
+                cand = f"{turn_num}턴에서는 '다시 해오겠습니다'처럼 포괄적으로 수용하며 마무리했습니다. 추상적 비꼼에 무조건 수긍하기보다 '말씀해주신 기준으로 수정해 다시 보고드리겠습니다'처럼 구체적 기준을 짚어 대응하세요."
+        elif boss_kind == "overtime_push":
+            if "알겠습니다" in u and (".." in u or "…" in u):
+                cand = f"{turn_num}턴에서는 상사의 경고에 '알겠습니다...'처럼 말끝을 흐리며 답해 마지못해 물러선 인상을 주었습니다. 말줄임 없이 '내일 오전에 정리해 보고드리겠습니다'처럼 단호하게 마무리하세요."
+            else:
+                cand = f"{turn_num}턴에서는 결국 본인 일정을 뒤로 미루고 요구를 수용하는 표현을 사용했습니다. 상대의 재촉에 밀려 수용하기보다 기존 선약과 내일 오전 처리 가능 범위를 일관되게 유지하세요."
         else:
-            cand = f"{turn_num}턴에서는 결국 본인 일정을 뒤로 미루고 요구를 수용하는 표현을 사용했습니다. 상대의 재촉에 밀려 수용하기보다 기존 선약과 내일 오전 처리 가능 범위를 일관되게 유지하세요."
+            cand = f"{turn_num}턴에서는 상대의 요구를 그대로 수용하는 표현을 사용했습니다. 압박에 밀려 수긍하기보다 자신의 기준과 가능한 범위를 분명히 밝히세요."
     elif any(k in u for k in ["죄송", "선약이 있어서", "개인 일정", "바빠서"]):
-        cand = f"{turn_num}턴에서는 개인 사유나 미안함을 덧붙이며 거절해 상대에게 '개인 일정을 포기하라'는 반박 빌미를 주었습니다. 사유 해명을 줄이고 업무 기준만 간결히 전달하세요."
+        if boss_kind == "report_critique":
+            cand = f"{turn_num}턴에서는 사과 표현을 먼저 꺼내며 방어적으로 대응했습니다. 불필요한 사과 대신 보완할 구체적 업무 항목만 간결히 요청하세요."
+        else:
+            cand = f"{turn_num}턴에서는 개인 사유나 미안함을 덧붙이며 거절해 상대에게 반박 빌미를 주었습니다. 사유 해명을 줄이고 기준만 간결히 전달하세요."
     elif any(k in u for k in ["퇴근하겠습니다", "먼저 가겠습니다", "어렵습니다", "안 됩니다", "안 돼요", "괜찮습니다", "내일 오전"]):
         cand = f"{turn_num}턴에서는 비교적 분명하게 거절·대안 기준을 제시했습니다. 상대가 감정적으로 몰아붙이더라도 같은 기준을 흔들림 없이 반복해 마무리하는 것이 핵심입니다."
     else:
-        if boss_kind == "overtime_push":
+        if boss_kind == "report_critique":
+            cand = f"{turn_num}턴('{trigger_text}') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다."
+        elif boss_kind == "overtime_push":
             cand = f"{turn_num}턴('{trigger_text}') 상황에서는 모호하게 응대하기보다 오늘 정규 업무 종료와 내일 오전 처리 가능 일정을 명확히 구분해 전달해야 합니다."
         elif boss_kind == "private_invite":
             cand = f"{turn_num}턴('{trigger_text}') 상황에서는 사적 질문이나 만남 제안을 부드럽게 넘기려 하지 말고 공적인 업무 관계 선을 분명히 그어야 합니다."
@@ -3473,7 +3501,10 @@ def _build_turn_specific_coaching_note(
             cand = f"{turn_num}턴('{trigger_text}') 압박에 대해 둘러대지 않고 자신의 기준을 짧고 단호한 문장으로 밝히는 연습이 필요합니다."
 
     if cand in used:
-        cand = f"{turn_num}턴에서는 '{u[:18]}'처럼 반응하기보다, {trigger_text}에 맞춰 사유를 줄인 단문 거절로 선을 긋는 연습이 필요합니다."
+        if boss_kind == "report_critique":
+            cand = f"{turn_num}턴에서는 '{u[:18]}'처럼 반응하기보다, {trigger_text}에 맞춰 구체적 보완 기준을 요청하는 단문으로 대응하는 연습이 필요합니다."
+        else:
+            cand = f"{turn_num}턴에서는 '{u[:18]}'처럼 반응하기보다, {trigger_text}에 맞춰 사유를 줄인 단문 거절로 선을 긋는 연습이 필요합니다."
     used.add(cand)
     return cand
 

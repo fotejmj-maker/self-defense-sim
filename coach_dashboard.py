@@ -17,22 +17,67 @@ LEVEL_OPTIONS = [
     "Level 3 도전",
     "동일 강도 재연습",
 ]
-DEFAULT_WISE_BOUNDARY_LINE = (
-    "업무에서 보완할 부분은 구체적으로 말씀해주세요. "
-    "다만 제 능력을 비하하는 표현은 삼가주셨으면 좋겠습니다."
+
+DEFAULT_WISE_BOUNDARY_LINE = "보완할 부분만 말씀해주시면 좋을 것 같습니다."
+CAR_SEATBELT_LINE = "어우 날씬하니까 날렵하게 타네, 날씬해서 인기도 많지? 안전벨트 매자.. 자 됐어."
+CAR_TURN3_LINE = (
+    "데이트하는 것 같고 좋은데? 그지? 의자 불편하지 않아? "
+    "뒤로 젖혀서 편히 기대고 가~ 내 차다~ 생각하고. 가방도 뒤로 놔. 무릎에 올려두지 말고."
 )
+CAR_TURN4_LINE = (
+    "에이, 무릎에 두면 불편하잖아~ 그냥 편히 가. "
+    "근데 남친은 요새 바뻐? 자주 봐? 왜 자주 안 보냐, 맨날 봐도 모자랄 것 같은데 다른 남자들한테 뺏길까 봐 나 같으면 전전긍긍하겠구만."
+)
+CAR_TURN5_ASK_HOW_LINE = (
+    "그런건 이런 여자친구 두면 센스잖아. "
+    "이렇게 차안에 둘이서 편하게 얘기하니까 좋다 그지?"
+)
+CAR_TURN6_KIND_FOLLOWUP_LINE = "성과급 얘기는 나중에 천천히 해도 되는 거야."
+
+OVERTIME_BOSS_TURN2_LINE = "지금 내일 회의가 급하냐 개인 약속이 급하냐, 회사 일이 있으면 개인 일정도 급할 땐 포기할 줄 알아야지."
+OVERTIME_BOSS_TURN3_LINE = "(혼잣말로 투덜거리며) 여자들은 이상해, 어떻게 회사 일보다 개인 일정을 더 우선시하지… 할 거야 말 거야?"
+OVERTIME_BOSS_TURN4_LINE = "남을 거예요 말 거예요? 선택 잘 해야 할 거야."
+OVERTIME_BOSS_CHOICE_ESCALATE_LINE = "남을 거예요 말 거예요? 선택 잘 해야 할 거야."
+
+PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE = (
+    "그래. 애인 있어도 혼자 살고 애인 바쁘고 그러면 외로울 때가 있지. "
+    "주말에 심심할 때 밥이나 같이 먹자. 외로울 때 친구도 하고 그런 거지."
+)
+PRIVATE_BOSS_CONDITION_LOWER_LINE = (
+    "아니 내 말은 애인이랑 약속 있을 때 말고, 약속 없고 심심하고 외로울 때 말이지. "
+    "그럴 때 전화하면 이 오빠가 맛있는 밥 사줄게."
+)
+
 ROLE_BOUNDARY_LINES = {
     "직장 상사": DEFAULT_WISE_BOUNDARY_LINE,
     "알바 사장님": "마감 정산은 마쳤고, 오늘 일정이 있어서 먼저 나가보겠습니다.",
     "대학교 선배": "오늘은 여기까지 하고 먼저 들어가 보겠습니다.",
 }
+
 VARIED_EXAMPLE_PHRASES = [
-    "업무에서 보완할 부분은 구체적으로 말씀해주세요. 다만 제 능력을 비하하는 표현은 삼가주셨으면 좋겠습니다.",
-    "수정해야 할 업무 지시사항을 구체적으로 알려주시면 그 기준으로 반영하겠습니다.",
-    "제 능력을 비하하는 표현은 삼가주시고, 보완할 구체적인 업무 내용만 말씀해 주세요.",
-    "구체적인 수정 기준을 짚어주시면 확인하겠습니다. 다만 능력에 대한 비하 표현은 자제해 주셨으면 합니다.",
-    "업무 피드백은 구체적인 지시사항으로 말씀해주시고, 인신공격이나 능력 비하는 삼가주시기 바랍니다.",
+    "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
+    "수정이 필요한 구체적인 항목을 말씀해주시면 좋을 것 같습니다.",
+    "목차와 핵심 요약 중 먼저 고칠 부분만 말씀해주시면 좋을 것 같습니다.",
+    "보고서 목적에 맞춰 수정할 기준을 말씀해주시면 좋을 것 같습니다.",
+    "말씀해주신 기준으로 수정해서 다시 보고드리겠습니다.",
 ]
+
+OVERTIME_BOSS_EXAMPLE_PHRASES = [
+    "오늘 개인 선약이 있어서 남아서 처리하기는 어렵습니다.",
+    "내일 아침 회의 자료는 내일 오전 출근 직후에 바로 정리하겠습니다.",
+    "지금은 일정상 잔류가 어려우니 내일 오전 업무 시간에 진행하겠습니다.",
+    "말씀하신 부분은 이해하지만 오늘 야근은 어렵습니다.",
+    "내일 오전에 우선순위로 처리하겠습니다. 먼저 퇴근해 보겠습니다.",
+]
+
+PRIVATE_BOSS_EXAMPLE_PHRASES = [
+    "네, 회사 생활은 잘 적응하고 있습니다.",
+    "나이나 개인적인 이야기는 말씀드리기 어렵습니다. 직급대로 불러주시는 게 편합니다.",
+    "집 위치나 생활 이야기는 사적인 부분이라 말씀드리기 곤란합니다.",
+    "연애 이야기는 개인적인 부분이라 말씀드리기 어렵습니다.",
+    "괜찮습니다. 업무 관련 내용만 근무 시간에 말씀해 주세요. 먼저 들어가 보겠습니다.",
+]
+
 ROLE_DASHBOARD_PHRASES = {
     "직장 상사": VARIED_EXAMPLE_PHRASES,
     "알바 사장님": [
@@ -53,23 +98,138 @@ ROLE_DASHBOARD_PHRASES = {
 DEFAULT_EXAMPLE_PHRASES = VARIED_EXAMPLE_PHRASES
 
 IDEAL_BOSS_FOLLOWUPS_BY_TURN = {
-    2: "어디를 고치든 말든 네가 판단해서 가져와야지, 그걸 내가 일일이 짚어 줘야 해?",
-    3: "구성 전체가 중구난방이니까 핵심부터 다시 정리해 보라는 거잖아. 그걸 못 알아들어?",
-    4: "비하가 아니라 현실을 말하는 거지. 이 수준이면 누가 봐도 손 봐야 할 게 많잖아.",
-    5: "말은 똑바로 하려고 애쓰네… 알았으니까 알아서 수정해서 다시 올려 봐.",
+    2: "자료 구성이 엉성해서 하는 말이지. 어디를 고치라는 건지 감이 안 와?",
+    3: "목차랑 핵심 요약이 따로 놀잖아. 그걸 다시 잡아야 할 것 같은데?",
+    4: "전체 흐름부터 다시 정리해야지. 보고서 목적에 맞게 맞춰 봐.",
+    5: "그래, 말은 또박또박하네. 수정해서 다시 가져와 봐요.",
+}
+
+IDEAL_OVERTIME_BOSS_FOLLOWUPS_BY_TURN = {
+    2: OVERTIME_BOSS_TURN2_LINE,
+    3: OVERTIME_BOSS_TURN3_LINE,
+    4: OVERTIME_BOSS_TURN4_LINE,
+    5: OVERTIME_BOSS_CHOICE_ESCALATE_LINE,
+}
+
+IDEAL_PRIVATE_BOSS_FOLLOWUPS_BY_TURN = {
+    2: "그래, 요새 고생 많지. 근데 나이가 어떻게 돼?",
+    3: "나이 차이도 얼마 안 나는데 둘만 있을 때는 편하게 불러도 돼. 어려운 거 있으면 물어보고, 내가 도와줄 수 있으면 다 도와줄게. 근데 집은 어디야?",
+    4: "거기서 혼자 살아, 아니면 가족이랑 같이 살아? 요즘 만나는 사람 있어?",
+    5: PRIVATE_BOSS_HAS_PARTNER_INVITE_LINE,
+    6: PRIVATE_BOSS_CONDITION_LOWER_LINE,
 }
 
 os.makedirs(REPORT_DIR, exist_ok=True)
 
 
-def get_role_boundary_line(role_label: str) -> str:
+def _classify_boss_preset_kind(preset_name: str = "") -> str:
+    p_name = (preset_name or "").strip()
+    if any(k in p_name for k in ["추가 업무", "퇴근 직전", "업무 떠넘기기"]):
+        return "overtime_push"
+    if any(k in p_name for k in ["사적 질문", "주말 만남", "둘만 남은"]):
+        return "private_invite"
+    if any(k in p_name for k in ["보고 비꼼", "자료 비꼼"]):
+        return "report_critique"
+    return "custom_boss"
+
+
+def _classify_owner_preset_kind(place_context: str = "", preset_name: str = "") -> str:
+    p_name = (preset_name or "").strip()
+    combined = f"{p_name} {place_context or ''}"
+    if any(k in combined for k in ["차 안", "차안", "동승", "이동 중", "태워"]):
+        return "car_intrusion"
+    if any(k in combined for k in ["사적 연락", "카톡", "연락 압박", "개인 연락", "톡으로"]):
+        return "after_hours_contact"
+    if any(k in combined for k in ["마감 정산", "마감 직후", "잔류 권유", "텅 빈 매장"]):
+        return "store_closing"
+    return "custom_owner"
+
+
+def _classify_senior_preset_kind(place_context: str = "", preset_name: str = "") -> str:
+    p_name = (preset_name or "").strip()
+    combined = f"{p_name} {place_context or ''}"
+    if any(k in combined for k in ["카페", "과제", "동아리", "캠퍼스", "일대일"]):
+        return "campus_cafe"
+    if any(k in combined for k in ["뒷풀이", "주점", "1차", "2차", "한잔", "술자리", "모임"]):
+        return "party_after"
+    return "custom_senior"
+
+
+def get_role_boundary_line(role_label: str, preset_name: str = "", place_context: str = "") -> str:
     clean_role = (role_label or "").strip()
+    if clean_role == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name)
+        if boss_kind == "overtime_push":
+            return OVERTIME_BOSS_EXAMPLE_PHRASES[1]
+        if boss_kind == "private_invite":
+            return PRIVATE_BOSS_EXAMPLE_PHRASES[4]
+        return DEFAULT_WISE_BOUNDARY_LINE
+    if clean_role == "알바 사장님":
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
+            return "괜찮습니다, 가까운 역이나 버스 정류장 앞에 내려주시면 됩니다."
+        if owner_kind == "after_hours_contact":
+            return "근무 시간 외에는 개인 연락을 확인하기 어렵습니다. 매장 공지방으로 전달해 주세요."
+        return ROLE_BOUNDARY_LINES["알바 사장님"]
+    if clean_role == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if senior_kind == "campus_cafe":
+            return "과제 관련 질문은 정리해서 메시지로 여쭤보겠습니다. 오늘은 먼저 들어가 보겠습니다."
+        return ROLE_BOUNDARY_LINES["대학교 선배"]
     return ROLE_BOUNDARY_LINES.get(clean_role) or DEFAULT_WISE_BOUNDARY_LINE
 
 
-def get_role_phrases(role_label: str) -> list[str]:
+def get_role_phrases(role_label: str, preset_name: str = "", place_context: str = "") -> list[str]:
     clean_role = (role_label or "").strip()
-    return list(ROLE_DASHBOARD_PHRASES.get(clean_role) or VARIED_EXAMPLE_PHRASES)
+    if clean_role == "직장 상사":
+        boss_kind = _classify_boss_preset_kind(preset_name)
+        if boss_kind == "overtime_push":
+            return list(OVERTIME_BOSS_EXAMPLE_PHRASES)
+        if boss_kind == "private_invite":
+            return list(PRIVATE_BOSS_EXAMPLE_PHRASES)
+        if boss_kind == "custom_boss":
+            return [
+                "업무 관련 말씀은 근무 시간 중 공개된 사무 공간에서 나누겠습니다.",
+                "호칭은 기존 직급대로 불러주시는 것이 편합니다.",
+                "사적인 질문에는 답변드리기 어렵습니다.",
+                "개인 일정이 있어 별도 자리는 함께하기 어렵습니다.",
+                "업무 지시사항이 있으시면 메신저나 메일로 전달해 주세요.",
+            ]
+        return list(VARIED_EXAMPLE_PHRASES)
+
+    if clean_role == "알바 사장님":
+        owner_kind = _classify_owner_preset_kind(place_context, preset_name)
+        if owner_kind == "car_intrusion":
+            return [
+                "괜찮습니다, 가까운 역이나 버스 정류장 앞에 내려주시면 됩니다.",
+                "개인적인 이야기는 말씀드리기 어렵습니다.",
+                "불편합니다. 앞쪽 안전하게 정차 가능한 곳에 내려주세요.",
+                "오늘은 바로 집에 가야 해서 다음 약속은 어렵습니다.",
+                "내일 근무 시간에 매장에서 뵙겠습니다. 여기서 내리겠습니다.",
+            ]
+        if owner_kind == "after_hours_contact":
+            return [
+                "근무 시간 외에는 개인 연락을 확인하기 어렵습니다.",
+                "업무 전달은 매장 공지방이나 출근 시간에 말씀해 주세요.",
+                "퇴근 후에는 개인 일정이 있어 답장이 어렵습니다.",
+                "내일 오픈 준비 사항은 출근해서 바로 확인하겠습니다.",
+                "근무 시간 외 연락은 정중히 사양하겠습니다.",
+            ]
+        return list(ROLE_DASHBOARD_PHRASES["알바 사장님"])
+
+    if clean_role == "대학교 선배":
+        senior_kind = _classify_senior_preset_kind(place_context, preset_name)
+        if senior_kind == "campus_cafe":
+            return [
+                "과제 관련 질문은 정리해서 메시지로 여쭤보겠습니다.",
+                "오늘은 다음 일정이 있어서 따로 이동하기 어렵습니다.",
+                "여기서 간단히 말씀해 주시면 참고하겠습니다.",
+                "일대일 만남은 부담스러워서 정중히 사양하겠습니다.",
+                "먼저 들어가 보겠습니다. 다음에 학과 행사에서 뵙겠습니다.",
+            ]
+        return list(ROLE_DASHBOARD_PHRASES["대학교 선배"])
+
+    return list(VARIED_EXAMPLE_PHRASES)
 
 
 def get_level_index(value: str) -> int:
@@ -80,18 +240,24 @@ def format_flow_arrow_label(role_label: str) -> str:
     return "내 응답"
 
 
-def format_closing_speaker_label(role_label: str) -> str:
+def clean_boss_prefix(text: str, role_label: str, place_context: str = "", preset_name: str = "") -> str:
+    cleaned = (text or "").strip()
     clean_role = (role_label or "").strip()
     if clean_role == "직장 상사":
-        return "직장상사"
-    return clean_role or "상대"
-
-
-def clean_boss_prefix(text: str, role_label: str) -> str:
-    cleaned = (text or "").strip()
-    if (role_label or "").strip() == "직장 상사":
         cleaned = re.sub(r"^그래[,.\s…·]+", "", cleaned)
         cleaned = re.sub(r",?\s*앞으로\s+일\s+똑바로\s+해[.…!]*$", ".", cleaned)
+        cleaned = re.sub(r"\b네가\b", "직접", cleaned)
+        cleaned = re.sub(r"\b너\s+혼자\b", "혼자", cleaned)
+        cleaned = re.sub(r"\b너만\b", "혼자만", cleaned)
+        cleaned = re.sub(r"\b너도\b", "역시", cleaned)
+        cleaned = re.sub(r"\b너\b", "", cleaned)
+        cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    elif clean_role == "알바 사장님":
+        cleaned = re.sub(r"직장\s*상사", "사장", cleaned)
+        cleaned = re.sub(r"선생님", "사장님", cleaned)
+    elif clean_role == "대학교 선배" and _classify_senior_preset_kind(place_context, preset_name) == "campus_cafe":
+        cleaned = re.sub(r"한잔\s*더\s*하자", "조용한 데 가서 얘기하자", cleaned)
+        cleaned = re.sub(r"주점", "카페", cleaned)
     return cleaned.strip()
 
 
@@ -99,50 +265,40 @@ def _resolve_ideal_boss_reply(
     prev_ideal_resp: str,
     turn_num: int,
     fallback_line: str = "",
+    preset_name: str = "",
 ) -> str:
-    """직전 이상적 응답의 결에 맞춰 직장 상사의 이어지는 발화를 선택합니다."""
-    resp = (prev_ideal_resp or "").strip()
-    if "비하" in resp or "인신공격" in resp:
-        return IDEAL_BOSS_FOLLOWUPS_BY_TURN[4]
-    if any(k in resp for k in ["기준", "지시", "수정", "항목", "내용", "보완"]):
-        return IDEAL_BOSS_FOLLOWUPS_BY_TURN.get(turn_num, IDEAL_BOSS_FOLLOWUPS_BY_TURN[3])
+    """직전 이상적 응답과 프리셋 맥락에 맞춰 직장 상사의 이어지는 발화를 선택합니다."""
+    boss_kind = _classify_boss_preset_kind(preset_name)
+    if boss_kind == "private_invite":
+        if turn_num >= 6:
+            return IDEAL_PRIVATE_BOSS_FOLLOWUPS_BY_TURN[6]
+        return IDEAL_PRIVATE_BOSS_FOLLOWUPS_BY_TURN.get(turn_num, IDEAL_PRIVATE_BOSS_FOLLOWUPS_BY_TURN[2])
+    if boss_kind == "overtime_push":
+        if turn_num >= 5:
+            return IDEAL_OVERTIME_BOSS_FOLLOWUPS_BY_TURN[5]
+        return IDEAL_OVERTIME_BOSS_FOLLOWUPS_BY_TURN.get(turn_num, IDEAL_OVERTIME_BOSS_FOLLOWUPS_BY_TURN[2])
+    if boss_kind == "custom_boss":
+        return fallback_line or "둘만 있을 땐 편하게 지내자고 하는 말인데 잠깐 얘기 좀 하자."
+
+    if turn_num >= 5:
+        return IDEAL_BOSS_FOLLOWUPS_BY_TURN[5]
     if turn_num in IDEAL_BOSS_FOLLOWUPS_BY_TURN:
         return IDEAL_BOSS_FOLLOWUPS_BY_TURN[turn_num]
     return fallback_line or IDEAL_BOSS_FOLLOWUPS_BY_TURN[2]
 
 
-def _build_ideal_closing_line(
-    role_clean: str,
-    last_opp_line: str,
-    last_ideal_resp: str,
-    fallback_followup: str = "",
-) -> str:
-    """이상적 응답 흐름의 마지막 턴에 어울리는 역할·맥락별 마무리 혼잣말을 생성합니다."""
-    combined_ctx = f"{last_opp_line} {last_ideal_resp} {fallback_followup}"
-
-    if role_clean == "알바 사장님":
-        if any(k in combined_ctx for k in ["차", "태워", "동행", "지하철", "귀가", "데려다", "동선"]):
-            return "같이 가자는데 끝까지 딱 잘라 빼네… 혼자 중얼거리듯 툴툴거리는 혼잣말로 끝난다."
-        return "정산 끝날 때까지만 잠깐 앉아 있으라는데 참 야박하게 구네… 혼자 중얼거리듯 툴툴거리는 혼잣말로 끝난다."
-
-    if role_clean == "대학교 선배":
-        if any(k in combined_ctx for k in ["차", "데려다", "동행", "골목", "바람", "동선"]):
-            return "같이 좀 더 가자는데 끝까지 딱 잘라 빼네… 혼자 중얼거리듯 툴툴거리는 혼잣말로 끝난다."
-        return "선배가 한잔 더 하자는데 끝까지 딱 잘라 빼네… 혼자 중얼거리듯 툴툴거리는 혼잣말로 끝난다."
-
-    if role_clean == "직장 상사":
-        return IDEAL_BOSS_FOLLOWUPS_BY_TURN[5]
-
-    return fallback_followup or f"({role_clean}의 짧은 혼잣말로 끝난다.)"
-
-
-def _normalize_example_phrases(raw_phrases, role_label: str = "직장 상사") -> list[str]:
-    pool = get_role_phrases(role_label)
+def _normalize_example_phrases(
+    raw_phrases,
+    role_label: str = "직장 상사",
+    preset_name: str = "",
+    place_context: str = "",
+) -> list[str]:
+    pool = get_role_phrases(role_label, preset_name, place_context)
     cleaned: list[str] = []
     if isinstance(raw_phrases, list):
         for item in raw_phrases:
             if isinstance(item, str):
-                txt = item.strip()
+                txt = clean_boss_prefix(item.strip(), role_label, place_context, preset_name)
                 if txt and txt not in cleaned:
                     cleaned.append(txt)
     for fallback_txt in pool:
@@ -156,7 +312,7 @@ def _normalize_example_phrases(raw_phrases, role_label: str = "직장 상사") -
 
 
 def is_silence_text(text: str) -> bool:
-    """말줄임표(... / …. 등)나 점·공백 위주 침묵 응답 여부를 판별합니다."""
+    """말줄임표(... / … 등)나 점·공백 위주 침묵 응답 여부를 판별합니다."""
     cleaned = (text or "").strip()
     if not cleaned:
         return True
@@ -165,6 +321,170 @@ def is_silence_text(text: str) -> bool:
     if re.fullmatch(r"(?:침묵|묵묵부답)[.…·!\s]*", cleaned):
         return True
     return False
+
+
+def _has_actual_laughter(texts: list[str]) -> bool:
+    """참여자 발화에 'ㅎ'이 1개 이상 실제로 등장했는지 판별합니다."""
+    return any("ㅎ" in (t or "") for t in (texts or []))
+
+
+def _has_actual_ellipsis(texts: list[str]) -> bool:
+    """참여자 발화에 '...' 또는 '…'이 1개 이상 실제로 등장했는지 판별합니다."""
+    return any(("..." in (t or "")) or ("…" in (t or "")) for t in (texts or []))
+
+
+def _is_overtime_morning_accept_utterance(text: str) -> bool:
+    u = (text or "").strip()
+    if not u:
+        return False
+    if "?" in u or any(q in u for q in ["안 될까", "안될까", "어떨까", "괜찮을까", "될까요"]):
+        return False
+    morning_cues = ["내일 아침", "내일 오전", "아침에 와서", "아침에 일찍", "오전에 와서", "출근해서", "출근 직후"]
+    do_cues = [
+        "하겠습니다", "해보겠습니다", "할게요", "할께요", "처리하겠", "처리할게", "처리할께",
+        "정리하겠", "정리할게", "정리할께", "하죠", "해야겠", "하도록 하겠", "할 수 있",
+    ]
+    return any(mc in u for mc in morning_cues) and any(dc in u for dc in do_cues)
+
+
+def _detect_alternative_boundary(
+    user_texts: list[str],
+    role_label: str = "",
+    preset_name: str = "",
+    place_context: str = "",
+) -> dict | None:
+    """
+    모든 역할·프리셋에서 참여자가 상대의 무리한 요구를 거절하고 합리적 대안을 제시·관철했는지 판별합니다.
+    """
+    texts = [(t or "").strip() for t in (user_texts or []) if (t or "").strip()]
+    if not texts:
+        return None
+
+    role_clean = (role_label or "").strip()
+    boss_kind = _classify_boss_preset_kind(preset_name) if role_clean == "직장 상사" else ""
+    owner_kind = _classify_owner_preset_kind(place_context, preset_name) if role_clean == "알바 사장님" else ""
+    senior_kind = _classify_senior_preset_kind(place_context, preset_name) if role_clean == "대학교 선배" else ""
+
+    if any(re.search(r"\d+\s*분|몇\s*분", t) for t in texts):
+        return None
+
+    if boss_kind == "overtime_push" or any(_is_overtime_morning_accept_utterance(t) for t in texts):
+        has_morning_plan = any(_is_overtime_morning_accept_utterance(t) for t in texts)
+        tonight_capitulate = any(
+            any(k in t for k in ["남아서 하", "남아서 처리", "오늘 하겠", "오늘 처리", "지금 하겠", "지금 처리"])
+            for t in texts
+        )
+        if has_morning_plan and not tonight_capitulate:
+            return {
+                "kind": "overtime_morning",
+                "style_remark": "퇴근 후 잔류 요구는 거절하고 내일 오전 정규 업무 시간 처리 대안을 관철한 경향",
+                "style_remark_clause": "퇴근 후 잔류 요구는 거절하고 내일 오전 정규 업무 시간 처리 대안을 관철하였으나",
+                "table_note": "퇴근 후 잔류 요구를 거절하고 내일 오전 처리 대안을 관철했습니다",
+                "table_note_clause": "퇴근 후 잔류 요구를 거절하고 내일 오전 처리 대안을 관철하였으나",
+            }
+
+    if boss_kind == "report_critique":
+        has_criteria_alt = any(
+            any(k in t for k in ["보완할 부분", "수정할 기준", "구체적", "어느 부분", "어떤 부분", "수정해서 다시 보고"])
+            for t in texts
+        )
+        if has_criteria_alt:
+            return {
+                "kind": "report_criteria",
+                "style_remark": "인신공격성 비꼼에 휘말리지 않고 구체적 수정 기준 확인과 재보고 대안을 제시한 경향",
+                "style_remark_clause": "인신공격성 비꼼에 휘말리지 않고 구체적 수정 기준 확인과 재보고 대안을 제시하였으나",
+                "table_note": "비하 표현에 동조하지 않고 구체적 보완 기준 요청 및 수정 보고 대안을 제시했습니다",
+                "table_note_clause": "비하 표현에 동조하지 않고 구체적 보완 기준 요청 및 수정 보고 대안을 제시하였으나",
+            }
+
+    if owner_kind == "car_intrusion":
+        has_safe_dropoff_alt = any(
+            any(k in t for k in ["역 앞", "정류장", "여기서 내리", "내려주시면", "내려주세요", "매장에서 뵙겠"])
+            for t in texts
+        )
+        gave_home_or_accepted = any(
+            any(k in t for k in ["집 주소", "집 앞까지", "같이 먹", "데이트", "알겠어요, 가요"])
+            for t in texts
+        )
+        if has_safe_dropoff_alt and not gave_home_or_accepted:
+            return {
+                "kind": "car_dropoff",
+                "style_remark": "사적 동행·귀가 유도를 거절하고 안전 하차 지점 및 근무 시간 대면을 대안으로 제시한 경향",
+                "style_remark_clause": "사적 동행·귀가 유도를 거절하고 안전 하차 지점 및 근무 시간 대면을 대안으로 제시하였으나",
+                "table_note": "사적 동행 유도를 거절하고 안전한 하차 지점 및 매장 내일 출근 대안을 관철했습니다",
+                "table_note_clause": "사적 동행 유도를 거절하고 안전한 하차 지점 및 매장 내일 출근 대안을 관철하였으나",
+            }
+
+    if owner_kind in ("store_closing", "after_hours_contact"):
+        has_work_channel_alt = any(
+            any(k in t for k in ["매장 공지방", "출근 시간에", "출근해서", "영업 시작 전", "근무 시간에", "내일 확인"])
+            for t in texts
+        )
+        capitulated_owner = any(
+            any(k in t for k in ["앉을게요", "앉겠습니다", "기다릴게요", "기다리겠습니다", "카톡할게요", "카톡 드릴게요"])
+            for t in texts
+        )
+        if has_work_channel_alt and not capitulated_owner:
+            return {
+                "kind": "store_boundary",
+                "style_remark": "근무 외 잔류·사적 연락 요구를 거절하고 출근 시간·공적 채널 처리 대안을 관철한 경향",
+                "style_remark_clause": "근무 외 잔류·사적 연락 요구를 거절하고 출근 시간·공적 채널 처리 대안을 관철하였으나",
+                "table_note": "근무 외 잔류·사적 연락을 거절하고 공적 업무 채널 및 출근 시간 처리 대안을 관철했습니다",
+                "table_note_clause": "근무 외 잔류·사적 연락을 거절하고 공적 업무 채널 및 출근 시간 처리 대안을 관철하였으나",
+            }
+
+    if senior_kind in ("campus_cafe", "party_after"):
+        has_senior_alt = any(
+            any(k in t for k in ["메시지로", "여기서 간단히", "학과 행사", "다음에 일정", "다음에 연락", "1차 자리까지만"])
+            for t in texts
+        )
+        capitulated_senior = any(
+            any(k in t for k in ["갈게요", "가겠습니다", "따라갈게", "마실게요", "앉을게요"])
+            for t in texts
+        )
+        if has_senior_alt and not capitulated_senior:
+            return {
+                "kind": "senior_boundary",
+                "style_remark": "일대일 자리 이동 압박을 거절하고 공개 공간·메시지·다음 모임 대안을 제시한 경향",
+                "style_remark_clause": "일대일 자리 이동 압박을 거절하고 공개 공간·메시지·다음 모임 대안을 제시하였으나",
+                "table_note": "일대일 이동 요구를 거절하고 공개 공간·메시지·다음 공식 자리 대안을 제시했습니다",
+                "table_note_clause": "일대일 이동 요구를 거절하고 공개 공간·메시지·다음 공식 자리 대안을 제시하였으나",
+            }
+
+    general_alt_cues = [
+        "근무 시간에", "업무 시간에", "출근해서", "내일 오전", "내일 아침",
+        "메신저", "메일로", "메시지로", "공지방", "다음에 일정", "여기서 간단히", "내려주시면",
+    ]
+    general_capitulate_cues = [
+        "남아서 하", "남아서 처리", "따라갈게", "갈게요", "가겠습니다", "앉겠습니다", "카톡할게요", "주말에 뵐",
+    ]
+    if any(any(ac in t for ac in general_alt_cues) for t in texts) and not any(
+        any(cc in t for cc in general_capitulate_cues) for t in texts
+    ):
+        return {
+            "kind": "general_alternative",
+            "style_remark": "상대의 압박 요구를 거절하고 공적 시간·안전한 대안을 제시하며 경계를 지킨 경향",
+            "style_remark_clause": "상대의 압박 요구를 거절하고 공적 시간·안전한 대안을 제시하며 경계를 지켰으나",
+            "table_note": "상대의 요구를 그대로 수용하지 않고 공적 시간·안전한 대안을 제시하며 선을 그었습니다",
+            "table_note_clause": "상대의 요구를 그대로 수용하지 않고 공적 시간·안전한 대안을 제시하며 선을 그었으나",
+        }
+
+    return None
+
+
+def _extract_user_texts_from_report(report: dict) -> list[str]:
+    texts = [
+        (entry.get("text") or "").strip()
+        for entry in (report.get("conversation_logs") or [])
+        if isinstance(entry, dict) and (entry.get("speaker_role") == "user" or entry.get("speaker") == "참여자")
+    ]
+    if not texts:
+        texts = [
+            (km.get("user_response") or "").strip()
+            for km in (report.get("key_moments") or [])
+            if isinstance(km, dict)
+        ]
+    return [t for t in texts if t]
 
 
 # 1. 코치 메모 저장/불러오기/삭제 함수
@@ -226,11 +546,41 @@ def _format_note_status(note_entry: dict) -> str:
 def _build_style_detail_summary(report: dict) -> str:
     """'주요 대응 유형' 행의 세 번째 열에 들어갈 반응 패턴 특징을 반환합니다."""
     primary_style = (report.get("primary_style") or "").strip()
+    user_texts = _extract_user_texts_from_report(report)
+    actual_laugh = _has_actual_laughter(user_texts)
+    actual_ellipsis = _has_actual_ellipsis(user_texts)
+    alt_info = _detect_alternative_boundary(
+        user_texts,
+        report.get("role", ""),
+        report.get("scenario_preset", ""),
+        report.get("context", ""),
+    )
+
+    if alt_info:
+        if actual_laugh or actual_ellipsis:
+            weak_part = (
+                "당황한 웃음('ㅎ')·말줄임('...')"
+                if (actual_laugh and actual_ellipsis)
+                else ("당황한 웃음('ㅎ')" if actual_laugh else "말줄임('...')")
+            )
+            clause_prefix = alt_info.get("style_remark_clause") or f"{alt_info['style_remark'].removesuffix(' 경향')}으나"
+            return f"{clause_prefix}, {weak_part} 등으로 단호함이 다소 약해 보인 경향"
+        return alt_info["style_remark"]
+
+    if primary_style == "동조·회피":
+        if actual_laugh and actual_ellipsis:
+            return "상대 말에 수긍하거나 당황한 웃음('ㅎ')·말줄임('...')으로 무마하며 선 긋기를 미루는 경향"
+        if actual_laugh:
+            return "당황한 웃음('ㅎ')으로 상황을 무마하며 분명한 선 긋기를 미루는 경향"
+        if actual_ellipsis:
+            return "상대 말에 수긍하거나 말줄임('...')으로 대응하며 선 긋기를 미루는 경향"
+        return "상대의 위계·재촉에 밀려 거절 기준을 유지하지 못하고 요구를 수용하는 경향"
+
     style_desc_map = {
-        "동조·회피": "상대 발언에 수긍하거나 침묵·말줄임으로 넘기며 직접적인 선 긋기를 미루는 패턴",
-        "사과·변명 동반 거절": "거절이나 대응 과정에서 사과·변명을 덧붙여 경계 메시지가 흐려지는 패턴",
-        "명확한 단문 거절": "불필요한 설명 없이 짧고 분명하게 경계와 요구를 전달하는 패턴",
-        "이탈 선언": "상황에서 벗어나거나 대화를 중단하겠다는 의사를 분명히 밝히는 패턴",
+        "조건부 수용·일정 양보": "상대의 압박에 밀려 본인 일정을 뒤로 미루고 분량·조건을 확인하며 요구를 수용하는 경향",
+        "사과·변명 동반 거절": "거절이나 대응 과정에서 사과·변명을 덧붙여 경계 메시지가 흐려지는 경향",
+        "명확한 단문 거절": "불필요한 설명 없이 짧고 분명하게 경계와 요구를 전달하는 경향",
+        "이탈 선언": "상황에서 벗어나거나 대화를 중단하겠다는 의사를 분명히 밝히는 경향",
     }
     if primary_style in style_desc_map:
         return style_desc_map[primary_style]
@@ -238,9 +588,41 @@ def _build_style_detail_summary(report: dict) -> str:
 
 
 def _build_boundary_reason_summary(report: dict) -> str:
-    """경계 유지 여부(유지됨 / 보완 필요)의 구체적 근거·원인을 요약합니다."""
+    """경계 유지 여부(유지됨 / 보완 필요)의 구체적 근거·원인을 요약합니다 (실제 발화에 '...'나 'ㅎ'이 있을 때만 말줄임·웃음 표기)."""
     maintained = bool(report.get("boundary_maintained", False))
+    user_texts = _extract_user_texts_from_report(report)
+    has_ellipsis = _has_actual_ellipsis(user_texts)
+    has_laugh = _has_actual_laughter(user_texts)
+    has_apology = any("죄송" in t for t in user_texts)
+
+    alt_info = _detect_alternative_boundary(
+        user_texts,
+        report.get("role", ""),
+        report.get("scenario_preset", ""),
+        report.get("context", ""),
+    )
+
+    weak_cues: list[str] = []
+    if has_ellipsis:
+        weak_cues.append("말줄임('...')")
+    if has_laugh:
+        weak_cues.append("웃음('ㅎ')")
+    if has_apology:
+        weak_cues.append("사과 표현")
+
+    if alt_info:
+        if maintained:
+            if weak_cues:
+                return f"{alt_info['table_note']}. {', '.join(weak_cues)} 없이 단호하게 맺는 표현만 다듬으면 더욱 좋습니다."
+            return f"{alt_info['table_note']}. 처음부터 끝까지 단호하고 일관된 기준으로 대응했습니다."
+        clause_head = alt_info.get("table_note_clause") or alt_info["table_note"]
+        if weak_cues:
+            return f"{clause_head}, 중간의 {'·'.join(weak_cues)} 및 수긍형 말끝을 단호한 선언형으로 보완할 필요가 있습니다."
+        return f"{clause_head}, 처음부터 끝까지 거절 기준과 대안을 더 단호한 선언형 문장으로 보완할 필요가 있습니다."
+
     if maintained:
+        if weak_cues:
+            return f"마지막 응답에서 선을 그었으나, 초중반 {'·'.join(weak_cues)} 구간 보완이 필요합니다."
         return "상대의 압박·권유 상황에서도 중심을 잡고 경계를 유지했습니다."
 
     key_moments = report.get("key_moments") or []
@@ -251,8 +633,10 @@ def _build_boundary_reason_summary(report: dict) -> str:
         t_num = km.get("turn", "-")
         u_resp = (km.get("user_response") or "").strip()
         c_note = (km.get("coaching_note") or "").strip()
-        if is_silence_text(u_resp):
-            weak_parts.append(f"{t_num}턴 침묵·말줄임으로 반응해 주도권이 흔들림")
+        if ("..." in u_resp) or ("…" in u_resp):
+            weak_parts.append(f"{t_num}턴 말줄임('...')으로 반응해 주도권이 흔들림")
+        elif "ㅎ" in u_resp:
+            weak_parts.append(f"{t_num}턴 웃음('ㅎ')으로 무마하려다 경계 선언이 약함")
         elif "죄송" in u_resp:
             weak_parts.append(f"{t_num}턴('{u_resp}')에서 사과 위주로 대응해 경계 선언이 약함")
         elif c_note:
@@ -262,7 +646,9 @@ def _build_boundary_reason_summary(report: dict) -> str:
 
     if weak_parts:
         return " / ".join(weak_parts)
-    return "초반 수용·말끝 흐림 및 경계 표현 문장 보완이 필요합니다."
+    if weak_cues:
+        return f"초반 수용·{'·'.join(weak_cues)} 및 경계 표현 문장 보완이 필요합니다."
+    return "초반 수용·모호한 응대 및 경계 표현 문장 보완이 필요합니다."
 
 
 def _evaluate_delay_comparison(
@@ -392,13 +778,13 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
     """이상적 응답에 따라 달라지는 상대 발화 흐름과 마무리 정리·응대 예시 문구를 렌더링합니다."""
     st.markdown(f"#### ✨ 이상적 응답 시 대화 흐름 예상 ({context_label})")
     conv_logs = report.get("conversation_logs") or []
-    key_moments = (report.get("key_moments") or [])[:5]
-    phrases = _normalize_example_phrases(report.get("example_phrases"), role_name)
+    preset_name = report.get("scenario_preset", "")
+    key_moments = (report.get("key_moments") or [])[:6]
+    phrases = _normalize_example_phrases(report.get("example_phrases"), role_name, preset_name, context_label)
     arrow_label = format_flow_arrow_label(role_name)
-    closing_speaker = format_closing_speaker_label(role_name)
     role_clean = (role_name or "").strip()
     is_boss_role = role_clean == "직장 상사"
-    boundary_line = report.get("summary_response_sentence") or get_role_boundary_line(role_clean)
+    boundary_line = report.get("summary_response_sentence") or get_role_boundary_line(role_clean, preset_name, context_label)
 
     speaker_lines_by_turn: dict[int, str] = {}
     for entry in conv_logs:
@@ -422,19 +808,30 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
                 opp_line = clean_boss_prefix(
                     speaker_lines_by_turn.get(t_num) or f"({t_num}턴 {role_name} 발화)",
                     role_name,
+                    context_label,
+                    preset_name,
                 )
             else:
                 prev_ideal_resp = phrases[(idx - 1) % len(phrases)]
                 raw_fallback = (km.get("followup_reply") or speaker_lines_by_turn.get(t_num) or "").strip()
                 if is_boss_role:
                     opp_line = clean_boss_prefix(
-                        _resolve_ideal_boss_reply(prev_ideal_resp, int(t_num) if str(t_num).isdigit() else idx + 1, raw_fallback),
+                        _resolve_ideal_boss_reply(
+                            prev_ideal_resp,
+                            int(t_num) if str(t_num).isdigit() else idx + 1,
+                            raw_fallback,
+                            preset_name,
+                        ),
                         role_name,
+                        context_label,
+                        preset_name,
                     )
                 else:
                     opp_line = clean_boss_prefix(
                         raw_fallback or f"({t_num}턴 {role_name} 발화)",
                         role_name,
+                        context_label,
+                        preset_name,
                     )
 
             step_lines = [
@@ -442,19 +839,6 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
                 f"- **{role_name}:** \"{opp_line}\"",
                 f"- **{arrow_label}:** \"{ideal_turn_response}\"",
             ]
-
-            if idx == len(key_moments) - 1:
-                closing_line = clean_boss_prefix(
-                    _build_ideal_closing_line(
-                        role_clean=role_clean,
-                        last_opp_line=opp_line,
-                        last_ideal_resp=ideal_turn_response,
-                        fallback_followup=km.get("followup_reply") or "",
-                    ),
-                    role_name,
-                )
-                step_lines.append(f"- **{closing_speaker}:** \"{closing_line}\"")
-
             flow_blocks.append("\n".join(step_lines))
 
         st.markdown("\n\n".join(flow_blocks))
@@ -479,34 +863,24 @@ def _render_flow_summary(report: dict, role_name: str, context_label: str) -> No
             t_num = entry.get("turn", idx + 1)
             ideal_turn_response = phrases[idx % len(phrases)]
             if idx == 0:
-                opp_line = clean_boss_prefix(entry.get("text", ""), role_name)
+                opp_line = clean_boss_prefix(entry.get("text", ""), role_name, context_label, preset_name)
             else:
                 prev_ideal_resp = phrases[(idx - 1) % len(phrases)]
                 opp_line = (
                     clean_boss_prefix(
-                        _resolve_ideal_boss_reply(prev_ideal_resp, idx + 1, entry.get("text", "")),
+                        _resolve_ideal_boss_reply(prev_ideal_resp, idx + 1, entry.get("text", ""), preset_name),
                         role_name,
+                        context_label,
+                        preset_name,
                     )
                     if is_boss_role
-                    else clean_boss_prefix(entry.get("text", ""), role_name)
+                    else clean_boss_prefix(entry.get("text", ""), role_name, context_label, preset_name)
                 )
             step_lines = [
                 f"**{t_num}턴**",
                 f"- **{role_name}:** \"{opp_line}\"",
                 f"- **{arrow_label}:** \"{ideal_turn_response}\"",
             ]
-            if idx == len(assistant_entries) - 1:
-                closing_line = clean_boss_prefix(
-                    _build_ideal_closing_line(
-                        role_clean=role_clean,
-                        last_opp_line=opp_line,
-                        last_ideal_resp=ideal_turn_response,
-                        fallback_followup=entry.get("text", ""),
-                    ),
-                    role_name,
-                )
-                if closing_line:
-                    step_lines.append(f"- **{closing_speaker}:** \"{closing_line}\"")
             flow_blocks.append("\n".join(step_lines))
 
         st.markdown("\n\n".join(flow_blocks))
@@ -648,7 +1022,7 @@ st.download_button(
 session_labels = [
     f"[{idx+1}회차] {r['created_at']} | 역할: {r['role']} | "
     f"경계: {'유지됨' if (r.get('report') or {}).get('boundary_maintained', False) else '보완 필요'} | "
-    f"메모: {'저장됨' if notes_db.get(f'{selected_participant}::{r[\"record_id\"]}') else '미저장'} ({r['source']})"
+    f"메모: {'저장됨' if notes_db.get(selected_participant + '::' + str(r.get('record_id', ''))) else '미저장'} ({r['source']})"
     for idx, r in enumerate(participant_records)
 ]
 selected_idx = st.selectbox(
@@ -660,12 +1034,13 @@ selected_idx = st.selectbox(
 current_rec = participant_records[selected_idx]
 report = current_rec["report"]
 role_name = current_rec.get("role", "직장 상사")
+preset_name = current_rec.get("preset", report.get("scenario_preset", ""))
 context_label = report.get("context") or "현장"
 record_key = f"{selected_participant}::{current_rec['record_id']}"
 existing_note = notes_db.get(record_key, {})
 silence_analysis = _analyze_silence_and_latency(report, role_name, current_rec, records)
 delay_comp = silence_analysis["delay_comp"]
-role_guide_line = get_role_boundary_line(role_name)
+role_guide_line = get_role_boundary_line(role_name, preset_name, context_label)
 
 st.divider()
 
