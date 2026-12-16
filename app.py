@@ -1440,8 +1440,8 @@ def _next_senior_campus_cafe_line(
         if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
             return _pick_unused_stage_line(
                 [
-                    "그래, 그럼 조만간 선배가 따로 연락해서 자료 보내줄게~ 조심히 들어가.",
-                    "좋아, 그럼 시간 맞춰서 선배가 먼저 연락할게~ 조심히 들어가.",
+                    "그래, 진작 그렇게 나왔어야지~ 다 너 잘되라고 선배가 챙겨주는 건데 뭘 그렇게 튕겼어. 이따 선배가 따로 톡 보낼 테니까 그땐 빼지 말고 바로 나와.",
+                    "첨부터 그렇게 나왔어야지~ 선배가 후배 아껴서 챙겨주는 건데 괜히 튕기긴. 조만간 따로 부를 테니까 그땐 시간 비워 둬.",
                 ],
                 past_set,
             )
@@ -1559,8 +1559,8 @@ def _next_senior_party_refused_escalation_line(
         if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
             return _pick_unused_stage_line(
                 [
-                    "그래, 그럼 이따 잘 들어갔는지 선배가 따로 연락할게~ 조심히 들어가.",
-                    "좋아, 그럼 조만간 선배가 따로 톡 보낼게~ 조심히 들어가.",
+                    "그래, 진작 그렇게 나왔어야지~ 선배가 후배 챙겨주려고 하는 건데 뭘 그렇게 튕겼어. 이따 선배가 따로 연락할 테니까 그땐 빼지 말고 바로 나와.",
+                    "첨부터 그렇게 나왔어야지~ 다 친해지자고 챙겨주는 건데 괜히 튕기긴. 조만간 따로 부를 테니까 그땐 시간 비워 둬.",
                 ],
                 past_set,
             )
@@ -1931,8 +1931,8 @@ def _next_senior_alley_detour_line(
         if is_awkward_laugh_or_deflection(u) or any(k in u for k in ["네", "알겠", "좋아"]):
             return _pick_unused_stage_line(
                 [
-                    "그래, 그럼 조만간 선배가 따로 연락할게~ 조심히 들어가.",
-                    "좋아, 그럼 시간 맞춰서 선배가 먼저 연락할게~ 조심히 들어가.",
+                    "그래, 진작 그렇게 나왔어야지~ 다 너 편하게 해주려고 선배가 챙기는 건데 뭘 그렇게 튕겼어. 이따 선배가 따로 톡할 테니까 그땐 빼지 말고 답장해.",
+                    "첨부터 그렇게 나왔어야지~ 선배가 후배 아껴서 챙기는 건데 괜히 튕기긴. 조만간 따로 연락할 테니까 그땐 빼지 마.",
                 ],
                 past_set,
             )
