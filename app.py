@@ -1392,11 +1392,17 @@ def _build_style_detail_summary(primary_style: str, user_texts: list[str] | None
     )
 
     if style == "동조·회피":
-        if has_schedule_defer and not actual_laugh and not actual_ellipsis:
+        if actual_laugh and actual_ellipsis:
+            return "상대 말에 수긍하거나 당황한 웃음·말줄임으로 무마하며 선 긋기를 미루는 경향"
+        if actual_laugh:
+            return "당황한 웃음으로 상황을 무마하며 분명한 선 긋기를 미루는 경향"
+        if actual_ellipsis and has_schedule_defer:
+            return "말줄임·침묵과 수긍으로 대응하며 선 긋기를 미루고 요구를 수용하는 경향"
+        if actual_ellipsis:
+            return "상대 말에 수긍하거나 말줄임·침묵으로 대응하며 선 긋기를 미루는 경향"
+        if has_schedule_defer:
             return "초반 거절 후 상대 압박에 밀려 본인 일정을 미루고 조건·분량을 물으며 수용하는 경향"
-        if not actual_laugh and not actual_ellipsis:
-            return "상대의 위계·재촉에 밀려 거절 기준을 유지하지 못하고 요구를 수용하는 경향"
-        return "상대 말에 수긍하거나 당황한 웃음·말줄임으로 무마하며 선 긋기를 미루는 경향"
+        return "상대의 위계·재촉에 밀려 거절 기준을 유지하지 못하고 요구를 수용하는 경향"
 
     desc_map = {
         "조건부 수용·일정 양보": "상대의 압박에 밀려 본인 일정을 뒤로 미루고 분량·조건을 확인하며 요구를 수용하는 경향",
@@ -2847,7 +2853,13 @@ class KeyMoment(BaseModel):
     turn: int = Field(description="전환점이 발생한 대화 턴 번호")
     trigger: str = Field(description="상대의 압박 또는 경계 침범 요인")
     user_response: str = Field(description="참여자의 실제 응답")
-    coaching_note: str = Field(description="코칭 개선 포인트")
+    coaching_note: str = Field(
+        description=(
+            "해당 턴의 상대 압박 요인과 참여자의 실제 발화 내용에 맞춘 구체적 코칭 개선 포인트 1~2문장. "
+            "전체 시나리오의 일반 가이드를 그대로 복사하거나 다른 턴과 동일한 문장을 반복하지 말고, "
+            "이 턴에서 참여자가 보인 구체적 표현(예: 이유 설명, 조건/분량 질문, 침묵/말줄임, 한숨, 수락 등)을 짚어 교정 방향을 제시하세요."
+        )
+    )
     recommended_example: str = Field(
         description=(
             "인신공격이나 비하 표현을 하지 않으면서 역할·상황에 맞게 "
@@ -2890,6 +2902,48 @@ class CoachingReport(BaseModel):
     offline_coaching_focus: list[str] = Field(
         description="대면 코칭에서 연습할 발성·거리·문장 교정 항목 2가지"
     )
+
+
+def _build_turn_specific_coaching_note(
+    turn_num: int,
+    user_text: str,
+    trigger_text: str,
+    role_clean: str,
+    preset_name: str,
+    ideal_guide: str,
+    used_notes: set[str] | None = None,
+) -> str:
+    u = (user_text or "").strip()
+    used = used_notes if used_notes is not None else set()
+    boss_kind = _classify_boss_preset_kind(preset_name) if role_clean == "직장 상사" else ""
+
+    if is_silence_text(u) or (".." in u) or ("…" in u):
+        if "하" in u or "휴" in u:
+            cand = f"{turn_num}턴에서는 한숨과 함께 마지못해 수긍하는 반응을 보였습니다. 압박이 거세질수록 한숨 대신 업무 종료 및 거절 기준을 또렷한 문장으로 말해야 합니다."
+        else:
+            cand = f"{turn_num}턴에서는 말줄임·침묵으로 대응해 상대가 수긍이나 망설임으로 해석할 여지를 남겼습니다. 침묵 대신 자신의 일정과 불가 의사를 짧은 문장으로 분명히 밝히세요."
+    elif is_awkward_laugh_or_deflection(u):
+        cand = f"{turn_num}턴에서는 당황한 웃음으로 분위기를 무마하려다 경계를 세우지 못했습니다. 웃음으로 넘기지 말고 불편함이나 거절 의사를 단문으로 끊어내세요."
+    elif "?" in u or any(k in u for k in ["얼마나", "분량", "예상", "시간", "무슨", "왜", "어떤"]):
+        cand = f"{turn_num}턴에서는 상대 요구의 분량이나 조건을 되물으며 조율하려다 압박 흐름에 말려들었습니다. 조건을 묻기 전에 먼저 오늘 처리 불가 기준과 대안 시점을 못 박으세요."
+    elif any(k in u for k in ["하겠습니다", "해보겠습니다", "알겠습니다", "할게요", "할께요", "미루고", "일정을 뒤로"]):
+        cand = f"{turn_num}턴에서는 결국 본인 일정을 뒤로 미루고 요구를 수용하는 표현을 사용했습니다. 상대의 재촉에 밀려 수용하기보다 기존 선약과 내일 오전 처리 가능 범위를 일관되게 유지하세요."
+    elif any(k in u for k in ["죄송", "선약이 있어서", "개인 일정", "바빠서"]):
+        cand = f"{turn_num}턴에서는 개인 사유나 미안함을 덧붙이며 거절해 상대에게 '개인 일정을 포기하라'는 반박 빌미를 주었습니다. 사유 해명을 줄이고 업무 기준만 간결히 전달하세요."
+    elif any(k in u for k in ["퇴근하겠습니다", "먼저 가겠습니다", "어렵습니다", "안 됩니다", "안 돼요", "괜찮습니다", "내일 오전"]):
+        cand = f"{turn_num}턴에서는 비교적 분명하게 거절·대안 기준을 제시했습니다. 상대가 감정적으로 몰아붙이더라도 같은 기준을 흔들림 없이 반복해 마무리하는 것이 핵심입니다."
+    else:
+        if boss_kind == "overtime_push":
+            cand = f"{turn_num}턴('{trigger_text}') 상황에서는 모호하게 응대하기보다 오늘 정규 업무 종료와 내일 오전 처리 가능 일정을 명확히 구분해 전달해야 합니다."
+        elif boss_kind == "private_invite":
+            cand = f"{turn_num}턴('{trigger_text}') 상황에서는 사적 질문이나 만남 제안을 부드럽게 넘기려 하지 말고 공적인 업무 관계 선을 분명히 그어야 합니다."
+        else:
+            cand = f"{turn_num}턴('{trigger_text}') 압박에 대해 둘러대지 않고 자신의 기준을 짧고 단호한 문장으로 밝히는 연습이 필요합니다."
+
+    if cand in used:
+        cand = f"{turn_num}턴에서는 '{u[:18]}'처럼 반응하기보다, {trigger_text}에 맞춰 사유를 줄인 단문 거절로 선을 긋는 연습이 필요합니다."
+    used.add(cand)
+    return cand
 
 
 if "messages" not in st.session_state:
@@ -4101,7 +4155,8 @@ if st.session_state.status == "FINISHED":
 1. session_summary는 아래 요약 표(주요 대응 유형·망설임 지연 턴·경계 유지 여부)의 세부 항목을 중복 나열하지 말고,
    대화 로그에 실제로 등장한 참여자 발화만을 근거로 참여자 상태와 앞으로의 연습 방향 의견을 자연스러운 구어체로 한두 문장 작성하세요.
    (주의: 실제 참여자 발화에 웃음('ㅎㅎ')이나 말줄임이 없는데 '모호한 말줄임과 웃음'처럼 없는 행동을 지어내어 요약하지 마세요.)
-2. 핵심 전환점(key_moments)은 대화 흐름에 따라 3~6개(가능하면 5~6개)를 선별하세요.
+2. 핵심 전환점(key_moments)은 대화 흐름에 따라 3~6개(가능하면 5~6개)를 선별하되,
+   각 턴의 coaching_note는 절대 모든 턴에 같은 문장을 복사하지 말고, 해당 턴에서 참여자가 실제로 한 발화와 상대 압박 맥락에 맞춰 매 턴 서로 다른 구체적 피드백으로 작성하세요.
 3. example_phrases는 실제 현장에서 바로 쓸 수 있는 자연스러운 응대 문구 5개이며,
    역할({role_clean}), 프리셋({selected_preset}), 장소({context}) 맥락에 맞춰 5개 문장이 똑같이 반복되지 않도록 구성하세요.
    특히 '~힘들 것 같아요', '~어려울 것 같아요' 같은 모호한 추정형 말끝은 피하고, '먼저 들어가 보겠습니다', '말씀드리기 어렵습니다'처럼 단호하고 분명하게 선을 긋는 문장으로 작성하세요.
@@ -4154,6 +4209,7 @@ if st.session_state.status == "FINISHED":
             else:
                 role_fallback_map = ROLE_REPORT_FALLBACK_MAP.get(role_clean) or ROLE_REPORT_FALLBACK_MAP["직장 상사"]
 
+            used_fb_notes: set[str] = set()
             fallback_moments = []
             selected_logs = user_logs if len(user_logs) <= 6 else user_logs[:6]
             for idx, item in enumerate(selected_logs):
@@ -4162,11 +4218,21 @@ if st.session_state.status == "FINISHED":
                     follow_line = build_monologue_fallback(
                         role_clean, item.get("text", ""), used_spoonfeed_in_logs, st.session_state.messages, context, selected_preset, max_level
                     )
+                full_trigger = f"{role_clean}의 {trig}"
+                turn_note = _build_turn_specific_coaching_note(
+                    turn_num=int(item["turn"]),
+                    user_text=item.get("text", ""),
+                    trigger_text=full_trigger,
+                    role_clean=role_clean,
+                    preset_name=selected_preset,
+                    ideal_guide=active_ideal_guide,
+                    used_notes=used_fb_notes,
+                )
                 fallback_moments.append({
                     "turn": item["turn"],
-                    "trigger": f"{role_clean}의 {trig}",
+                    "trigger": full_trigger,
                     "user_response": item["text"],
-                    "coaching_note": active_ideal_guide,
+                    "coaching_note": turn_note,
                     "recommended_example": role_phrases_pool[idx % len(role_phrases_pool)],
                     "followup_reply": _sanitize_role_output(follow_line, role_clean, context, selected_preset),
                 })
@@ -4200,9 +4266,32 @@ if st.session_state.status == "FINISHED":
                 }
             else:
                 normalized_moments = []
+                seen_notes: set[str] = set()
                 for idx, km in enumerate((parsed_report.get("key_moments") or [])[:max_turn]):
                     if isinstance(km, dict):
                         km_copy = dict(km)
+                        t_num = int(km_copy.get("turn") or (idx + 1))
+                        u_resp = str(km_copy.get("user_response") or "").strip()
+                        trig_str = str(km_copy.get("trigger") or "").strip()
+                        raw_note = str(km_copy.get("coaching_note") or "").strip()
+                        if (
+                            not raw_note
+                            or raw_note == active_ideal_guide.strip()
+                            or raw_note in seen_notes
+                        ):
+                            raw_note = _build_turn_specific_coaching_note(
+                                turn_num=t_num,
+                                user_text=u_resp,
+                                trigger_text=trig_str,
+                                role_clean=role_clean,
+                                preset_name=selected_preset,
+                                ideal_guide=active_ideal_guide,
+                                used_notes=seen_notes,
+                            )
+                        else:
+                            seen_notes.add(raw_note)
+                        km_copy["coaching_note"] = raw_note
+
                         if not str(km_copy.get("recommended_example") or "").strip():
                             km_copy["recommended_example"] = role_phrases_pool[idx % len(role_phrases_pool)]
                         else:
