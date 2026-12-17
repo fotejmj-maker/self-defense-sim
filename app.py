@@ -3550,6 +3550,7 @@ with st.sidebar:
         placeholder="이름을 입력하세요 (예: 홍길동)",
         help="입력한 이름으로 코칭 요약 시트와 참여자 트래킹 기록이 저장됩니다.",
     ).strip()
+    render_privacy_notice_expander()
     participant_code = raw_participant_input or "참여자"
 
     role_options = list(SCENARIOS.keys())
@@ -4922,6 +4923,8 @@ def _render_readme_intro_page(has_api_key: bool, has_participant_name: bool, dep
         if st.button("안내를 확인했습니다 · 시뮬레이션 시작하기", type="primary", use_container_width=True):
             st.session_state["intro_acknowledged"] = True
             st.rerun()
+
+    render_limitations_and_copyright_footer()
     st.stop()
 
 
@@ -8728,18 +8731,18 @@ if st.session_state.status == "FINISHED":
         else:
             st.warning("`openpyxl` 패키지가 설치되어 있지 않아 Excel 다운로드를 생성할 수 없습니다. (`requirements.txt`에 `openpyxl` 추가 필요)")
 
-    with st.expander("코치 대시보드 연동용 원본 JSON 데이터 보기 / 다운로드"):
-        json_str = json.dumps(report, ensure_ascii=False, indent=2)
-        download_filename = (
-            f"{p_code_safe}_{file_stamp}_coaching_report.json"
-        )
-        st.code(json_str, language="json")
-        st.download_button(
-            label="JSON 파일 다운로드",
-            data=json_str,
-            file_name=download_filename,
-            mime="application/json"
-        )
+   # with st.expander("코치 대시보드 연동용 원본 JSON 데이터 보기 / 다운로드"):
+   #     json_str = json.dumps(report, ensure_ascii=False, indent=2)
+   #     download_filename = (
+   #         f"{p_code_safe}_{file_stamp}_coaching_report.json"
+   #     )
+   #     st.code(json_str, language="json")
+   #     st.download_button(
+   #         label="JSON 파일 다운로드",
+   #         data=json_str,
+   #         file_name=download_filename,
+   #         mime="application/json"
+   #     )
 
 
 render_limitations_and_copyright_footer()
