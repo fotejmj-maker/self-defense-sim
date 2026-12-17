@@ -8736,18 +8736,22 @@ if st.session_state.status == "FINISHED":
         else:
             st.warning("`openpyxl` 패키지가 설치되어 있지 않아 Excel 다운로드를 생성할 수 없습니다. (`requirements.txt`에 `openpyxl` 추가 필요)")
 
-   # with st.expander("코치 대시보드 연동용 원본 JSON 데이터 보기 / 다운로드"):
-   #     json_str = json.dumps(report, ensure_ascii=False, indent=2)
-   #     download_filename = (
-   #         f"{p_code_safe}_{file_stamp}_coaching_report.json"
-   #     )
-   #     st.code(json_str, language="json")
-   #     st.download_button(
-   #         label="JSON 파일 다운로드",
-   #         data=json_str,
-   #         file_name=download_filename,
-   #         mime="application/json"
-   #     )
+with st.expander("코치 대시보드 연동용 원본 JSON 데이터 보기 / 다운로드"):
+    safe_report = report if "report" in locals() and report is not None else {}
+    safe_p_code = p_code_safe if "p_code_safe" in locals() and p_code_safe else "participant"
+    safe_stamp = file_stamp if "file_stamp" in locals() and file_stamp else "session"
+
+    json_str = json.dumps(safe_report, ensure_ascii=False, indent=2)
+    download_filename = f"{safe_p_code}_{safe_stamp}_coaching_report.json"
+
+    st.code(json_str, language="json")
+    st.download_button(
+        label="JSON 파일 다운로드",
+        data=json_str,
+        file_name=download_filename,
+        mime="application/json",
+        key=f"download_coaching_report_{safe_p_code}_{safe_stamp}",
+    )
 
 
 render_limitations_and_copyright_footer()
