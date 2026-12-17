@@ -3514,7 +3514,12 @@ st.markdown(
         color: #0f172a !important;
         border-color: #94a3b8 !important;
     }
-    </style>
+[data-testid="stToolbarActions"],
+        .stAppDeployButton,
+        [data-testid="stActionButton"] {
+            display: none !important;
+        }
+       </style>
     """,
     unsafe_allow_html=True,
 )
