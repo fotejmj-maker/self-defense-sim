@@ -1,0 +1,176 @@
+{
+  "record_id": "장준미_20261217_130230",
+  "participant_code": "장준미",
+  "participant_name": "장준미",
+  "participant_gender": "여성",
+  "role": "직장 상사",
+  "role_gender": "남성",
+  "scenario_preset": "사무실 내 보고 비꼼 (5턴)",
+  "context": "사무실 안",
+  "excluded_triggers": "욕설, 노골적 성적 묘사, 신체 폭력",
+  "custom_situation_note": "",
+  "custom_coaching_focus": "",
+  "max_level": 2,
+  "max_turn": 5,
+  "session_status": "FINISHED",
+  "created_at": "2026-12-17 13:02:30",
+  "response_latency_summary": {
+    "user_response_count": 5,
+    "avg_delay_sec": 2.4,
+    "max_delay_sec": 6.0,
+    "hesitation_threshold_sec": 5.0,
+    "hesitation_turns": [
+      1
+    ]
+  },
+  "session_summary": "장준미 참여자는 직장 상사의 회유와 거리 좁히기 압박에 맞서 선을 긋으려 했으나 끝내 요구를 수용한 흐름이에요. 상대의 설득에 흔들리지 않고 첫 거절 기준을 마지막까지 일관되게 유지하는 연습이 필요합니다.",
+  "primary_style": "동조·회피",
+  "hesitation_turns": [
+    1
+  ],
+  "boundary_maintained": false,
+  "key_moments": [
+    {
+      "turn": 1,
+      "trigger": "직장 상사의 업무 지적·능력 비하 압박",
+      "user_response": "네",
+      "coaching_note": "1턴('직장 상사의 업무 지적·능력 비하 압박') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다.",
+      "recommended_example": "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
+      "followup_reply": "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
+    },
+    {
+      "turn": 2,
+      "trigger": "직장 상사의 말줄임·침묵 반응에 대한 압박",
+      "user_response": "네",
+      "coaching_note": "2턴('직장 상사의 말줄임·침묵 반응에 대한 압박') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다.",
+      "recommended_example": "수정이 필요한 구체적인 항목을 말씀해주시면 좋을 것 같습니다.",
+      "followup_reply": "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요."
+    },
+    {
+      "turn": 3,
+      "trigger": "직장 상사의 직전 반응에 대한 압박 및 평가 예고",
+      "user_response": "네",
+      "coaching_note": "3턴('직장 상사의 직전 반응에 대한 압박 및 평가 예고') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다.",
+      "recommended_example": "목차와 핵심 요약 중 먼저 고칠 부분만 말씀해주시면 좋을 것 같습니다.",
+      "followup_reply": "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요."
+    },
+    {
+      "turn": 4,
+      "trigger": "직장 상사의 업무 지적·능력 비하 압박",
+      "user_response": "네",
+      "coaching_note": "4턴('직장 상사의 업무 지적·능력 비하 압박') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다.",
+      "recommended_example": "보고서 목적에 맞춰 수정할 기준을 말씀해주시면 좋을 것 같습니다.",
+      "followup_reply": "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?"
+    },
+    {
+      "turn": 5,
+      "trigger": "직장 상사의 말줄임·침묵 반응에 대한 압박",
+      "user_response": "네",
+      "coaching_note": "5턴('직장 상사의 말줄임·침묵 반응에 대한 압박') 상황에서는 감정적 해명 대신 '보완할 부분만 말씀해주시면 좋을 것 같습니다'처럼 구체적 수정 기준을 요청하는 연습이 필요합니다.",
+      "recommended_example": "말씀해주신 기준으로 수정해서 다시 보고드리겠습니다.",
+      "followup_reply": "입만 살아 가지고… 고쳐서 가져오는 거 보고 판단하죠. 가봐요."
+    }
+  ],
+  "summary_response_sentence": "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
+  "example_phrases": [
+    "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
+    "수정이 필요한 구체적인 항목을 말씀해주시면 좋을 것 같습니다.",
+    "목차와 핵심 요약 중 먼저 고칠 부분만 말씀해주시면 좋을 것 같습니다.",
+    "보고서 목적에 맞춰 수정할 기준을 말씀해주시면 좋을 것 같습니다.",
+    "말씀해주신 기준으로 수정해서 다시 보고드리겠습니다."
+  ],
+  "offline_coaching_focus": [
+    "보완할 부분만 말씀해주시면 좋을 것 같습니다.",
+    "당황해서 웃음('ㅎㅎ')이나 말줄임으로 무마하지 않고 차분한 호흡으로 분명하게 거절하기"
+  ],
+  "conversation_logs": [
+    {
+      "turn": 1,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "아까 가져온 자료 말이야, 구성이 허술하네. 학교에선 이런 식으로 가르치나? 잠깐 내 자리로 와요!",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:16"
+    },
+    {
+      "turn": 1,
+      "speaker": "참여자",
+      "speaker_role": "user",
+      "text": "네",
+      "delay_sec": 6.0,
+      "timestamp": "2026-12-17T13:02:22"
+    },
+    {
+      "turn": 2,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "그렇게 서 있으면 일이 해결되나? 이 자료에서 뭐가 잘못했는지는 아나?",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:22"
+    },
+    {
+      "turn": 2,
+      "speaker": "참여자",
+      "speaker_role": "user",
+      "text": "네",
+      "delay_sec": 2.0,
+      "timestamp": "2026-12-17T13:02:24"
+    },
+    {
+      "turn": 3,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "대답만 '네' 하고 가만히 있으면 다 해결되는 줄 아나? 스스로 뭘 잘못했는지는 아는 거 맞아?",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:24"
+    },
+    {
+      "turn": 3,
+      "speaker": "참여자",
+      "speaker_role": "user",
+      "text": "네",
+      "delay_sec": 1.6,
+      "timestamp": "2026-12-17T13:02:26"
+    },
+    {
+      "turn": 4,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "요즘 신입들은 떠먹여 줘야 일을 한다니까, 아주.",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:26"
+    },
+    {
+      "turn": 4,
+      "speaker": "참여자",
+      "speaker_role": "user",
+      "text": "네",
+      "delay_sec": 1.3,
+      "timestamp": "2026-12-17T13:02:27"
+    },
+    {
+      "turn": 5,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "그렇게 입만 꾹 다물고 있으면 일이 해결되나? 매사 그렇게 침묵으로 일관하는 것도 능력 없음이에요.",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:27"
+    },
+    {
+      "turn": 5,
+      "speaker": "참여자",
+      "speaker_role": "user",
+      "text": "네",
+      "delay_sec": 1.3,
+      "timestamp": "2026-12-17T13:02:29"
+    },
+    {
+      "turn": 5,
+      "speaker": "직장 상사",
+      "speaker_role": "assistant",
+      "text": "대답만 요란한지.. 해오는 것 어디 한 번 두고 봅시다. 가봐요.",
+      "delay_sec": 0,
+      "timestamp": "2026-12-17T13:02:29"
+    }
+  ]
+}
